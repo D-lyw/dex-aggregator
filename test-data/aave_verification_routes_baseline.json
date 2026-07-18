@@ -1,0 +1,2486 @@
+{
+  "count": 50,
+  "routes": [
+    {
+      "amountIn": "0x8ac7230489e80000",
+      "expectedAmountOut": "0x3c9ed533e",
+      "expectedGas": 543505,
+      "name": "WETH -> USDC (Small: 10 WETH)",
+      "route": {
+        "deadline": "0x6a256307",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          }
+        ]
+      },
+      "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+    },
+    {
+      "amountIn": "0x1b1ae4d6e2ef500000",
+      "expectedAmountOut": "0xbd07c08c8b",
+      "expectedGas": 4126583,
+      "name": "WETH -> USDC (Medium: 500 WETH)",
+      "route": {
+        "deadline": "0x6a256307",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 7,
+        "steps": [
+          {
+            "amountIn": "0x15af1d78b58c40000",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x2b5e3af16b1880000",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x11b815efb8f581194ae79006d24e0d814b7697f6",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+            "protocolId": 5,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x2b5e3af16b1880000",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000001f4000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x72331fcb696b0151904c03584b66dc8365bc63f8",
+            "protocolId": 4,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+            "protocolId": 5,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x2b5e3af16b1880000",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000000000bb8000000000000000000000000000000000000000000000000000000000000003c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xdce6394339af00981949f5f3baf27e3610c76326",
+            "protocolId": 4,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x410d586a20a4c0000",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xc7bbec68d12a0d1830360f8ec58fa599ba1b0e9b",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+            "protocolId": 5,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x6c6b935b8bbd40000",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x4e68ccd3e89f51c3074ca5072bbac773960dfa36",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+            "protocolId": 5,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          }
+        ]
+      },
+      "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+    },
+    {
+      "amountIn": "0x10f0cf064dd59200000",
+      "expectedAmountOut": "0x749c2c968d9",
+      "expectedGas": 9011323,
+      "name": "Mega WETH -> USDC (Large: 5000 WETH)",
+      "route": {
+        "deadline": "0x6a256308",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 8,
+        "steps": [
+          {
+            "amountIn": "0xd8d726b7177a80000",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4585fe77225b41b697c938b018e2ac67ac5a20c0",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x99ac8ca7087fa4a2a1fb6357269965a2014abc35",
+            "protocolId": 2,
+            "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x1b1ae4d6e2ef500000",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000001f4000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x72331fcb696b0151904c03584b66dc8365bc63f8",
+            "protocolId": 4,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7",
+            "protocolId": 5,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x1b1ae4d6e2ef500000",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x1b1ae4d6e2ef500000",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000000000bb8000000000000000000000000000000000000000000000000000000000000003c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xdce6394339af00981949f5f3baf27e3610c76326",
+            "protocolId": 4,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x1b1ae4d6e2ef500000",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x11b815efb8f581194ae79006d24e0d814b7697f6",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x3416cf6c708da44db2624d63ea0aaef7113527c6",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x28a857425466f80000",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x3635c9adc5dea00000",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x4e68ccd3e89f51c3074ca5072bbac773960dfa36",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7",
+            "protocolId": 5,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x4e68ccd3e89f51c3074ca5072bbac773960dfa36",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x3416cf6c708da44db2624d63ea0aaef7113527c6",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          }
+        ]
+      },
+      "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+    },
+    {
+      "amountIn": "0x174876e800",
+      "expectedAmountOut": "0x1748abcd34",
+      "expectedGas": 920874,
+      "name": "USDC -> USDT (Small: 100k USDC)",
+      "route": {
+        "deadline": "0x6a256309",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x3416cf6c708da44db2624d63ea0aaef7113527c6",
+            "protocolId": 2,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          }
+        ]
+      },
+      "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+    },
+    {
+      "amountIn": "0x1d1a94a2000",
+      "expectedAmountOut": "0x1d1ad1344e9",
+      "expectedGas": 1324100,
+      "name": "USDC -> USDT (Medium: 2M USDC)",
+      "route": {
+        "deadline": "0x6a256309",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 2,
+        "steps": [
+          {
+            "amountIn": "0xba43b74000",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x3416cf6c708da44db2624d63ea0aaef7113527c6",
+            "protocolId": 2,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+            "protocolId": 5,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          }
+        ]
+      },
+      "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+    },
+    {
+      "amountIn": "0xda475abf000",
+      "expectedAmountOut": "0xda454477ce4",
+      "expectedGas": 6690269,
+      "name": "Mega USDC -> USDT (Large: 15M USDC)",
+      "route": {
+        "deadline": "0x6a256309",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 4,
+        "steps": [
+          {
+            "amountIn": "0x15d3ef79800",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x3416cf6c708da44db2624d63ea0aaef7113527c6",
+            "protocolId": 2,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x20bde736400",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+            "protocolId": 5,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x3691d6afc00",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xf6e72db5454dd049d0788e411b06cfaf16853042",
+            "protocolId": 13,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0x6b175474e89094c44da98b954eedeac495271d0f"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002",
+            "pool": "0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7",
+            "protocolId": 5,
+            "tokenIn": "0x6b175474e89094c44da98b954eedeac495271d0f",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002",
+            "pool": "0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7",
+            "protocolId": 5,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          }
+        ]
+      },
+      "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+    },
+    {
+      "amountIn": "0x13da329b6336470000000",
+      "expectedAmountOut": "0x13da329b6336470000000",
+      "expectedGas": 630782,
+      "name": "Mega SKY DAI -> USDS (1.5M DAI)",
+      "route": {
+        "deadline": "0x6a25630a",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x3225737a9bbb6473cb4a45b7244aca2befdb276a",
+            "protocolId": 13,
+            "tokenIn": "0x6b175474e89094c44da98b954eedeac495271d0f",
+            "tokenOut": "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+          }
+        ]
+      },
+      "tokenIn": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "tokenOut": "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+    },
+    {
+      "amountIn": "0x13da329b6336470000000",
+      "expectedAmountOut": "0x13da329b6336470000000",
+      "expectedGas": 810910,
+      "name": "Mega SKY USDS -> DAI (1.5M USDS)",
+      "route": {
+        "deadline": "0x6a25630a",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x3225737a9bbb6473cb4a45b7244aca2befdb276a",
+            "protocolId": 13,
+            "tokenIn": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+            "tokenOut": "0x6b175474e89094c44da98b954eedeac495271d0f"
+          }
+        ]
+      },
+      "tokenIn": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "tokenOut": "0x6b175474e89094c44da98b954eedeac495271d0f"
+    },
+    {
+      "amountIn": "0x13da329b6336470000000",
+      "expectedAmountOut": "0x15d3ef797ff",
+      "expectedGas": 480641,
+      "name": "Mega SKY DAI -> USDC (1.5M DAI)",
+      "route": {
+        "deadline": "0x6a25630a",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xf6e72db5454dd049d0788e411b06cfaf16853042",
+            "protocolId": 13,
+            "tokenIn": "0x6b175474e89094c44da98b954eedeac495271d0f",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          }
+        ]
+      },
+      "tokenIn": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+    },
+    {
+      "amountIn": "0x15d3ef79800",
+      "expectedAmountOut": "0x13da329b6336471800000",
+      "expectedGas": 811176,
+      "name": "Mega SKY USDC -> DAI (1.5M USDC)",
+      "route": {
+        "deadline": "0x6a25630a",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xf6e72db5454dd049d0788e411b06cfaf16853042",
+            "protocolId": 13,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0x6b175474e89094c44da98b954eedeac495271d0f"
+          }
+        ]
+      },
+      "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "tokenOut": "0x6b175474e89094c44da98b954eedeac495271d0f"
+    },
+    {
+      "amountIn": "0x13da329b6336470000000",
+      "expectedAmountOut": "0x15d3ef797ff",
+      "expectedGas": 480482,
+      "name": "Mega SKY USDS -> USDC (1.5M USDS)",
+      "route": {
+        "deadline": "0x6a25630a",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xa188eec8f81263234da3622a406892f3d630f98c",
+            "protocolId": 13,
+            "tokenIn": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          }
+        ]
+      },
+      "tokenIn": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+    },
+    {
+      "amountIn": "0x15d3ef79800",
+      "expectedAmountOut": "0x13da329b6336471800000",
+      "expectedGas": 630756,
+      "name": "Mega SKY USDC -> USDS (1.5M USDC)",
+      "route": {
+        "deadline": "0x6a25630b",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xa188eec8f81263234da3622a406892f3d630f98c",
+            "protocolId": 13,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+          }
+        ]
+      },
+      "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "tokenOut": "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+    },
+    {
+      "amountIn": "0x13da329b6336470000000",
+      "expectedAmountOut": "0x15d428f8736",
+      "expectedGas": 1546447,
+      "name": "Mega SKY+AMM USDS -> USDT (1.5M USDS)",
+      "route": {
+        "deadline": "0x6a25630b",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 2,
+        "steps": [
+          {
+            "amountIn": "0x6f2c4e995ec98d999997",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xa188eec8f81263234da3622a406892f3d630f98c",
+            "protocolId": 13,
+            "tokenIn": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x3416cf6c708da44db2624d63ea0aaef7113527c6",
+            "protocolId": 2,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xa188eec8f81263234da3622a406892f3d630f98c",
+            "protocolId": 13,
+            "tokenIn": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+            "protocolId": 5,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          }
+        ]
+      },
+      "tokenIn": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+    },
+    {
+      "amountIn": "0x15d3ef79800",
+      "expectedAmountOut": "0x13d9112012f24aee2e6e3",
+      "expectedGas": 2216713,
+      "name": "Mega SKY+AMM USDT -> USDS (1.5M USDT)",
+      "route": {
+        "deadline": "0x6a25630b",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 3,
+        "steps": [
+          {
+            "amountIn": "0x45d964b800",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7",
+            "protocolId": 5,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0x6b175474e89094c44da98b954eedeac495271d0f"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x3225737a9bbb6473cb4a45b7244aca2befdb276a",
+            "protocolId": 13,
+            "tokenIn": "0x6b175474e89094c44da98b954eedeac495271d0f",
+            "tokenOut": "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+          },
+          {
+            "amountIn": "0x8bb2c97000",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x3416cf6c708da44db2624d63ea0aaef7113527c6",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xa188eec8f81263234da3622a406892f3d630f98c",
+            "protocolId": 13,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+            "protocolId": 5,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xa188eec8f81263234da3622a406892f3d630f98c",
+            "protocolId": 13,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+          }
+        ]
+      },
+      "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "tokenOut": "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+    },
+    {
+      "amountIn": "0x13da329b6336470000000",
+      "expectedAmountOut": "0x31805897334990542c",
+      "expectedGas": 2435523,
+      "name": "Mega SKY+AMM USDS -> WETH (1.5M USDS)",
+      "route": {
+        "deadline": "0x6a25630b",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 4,
+        "steps": [
+          {
+            "amountIn": "0x1fc3842bd1f071999999",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xa188eec8f81263234da3622a406892f3d630f98c",
+            "protocolId": 13,
+            "tokenIn": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xe0554a476a092703abdb3ef35c80e0d76d32939f",
+            "protocolId": 2,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x1fc3842bd1f071999999",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x31e29b2b8fd9d6ca57afbac110df2d14cb151d1e",
+            "protocolId": 2,
+            "tokenIn": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xc7bbec68d12a0d1830360f8ec58fa599ba1b0e9b",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x3f870857a3e0e3333332",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xa188eec8f81263234da3622a406892f3d630f98c",
+            "protocolId": 13,
+            "tokenIn": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8",
+            "protocolId": 2,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xa188eec8f81263234da3622a406892f3d630f98c",
+            "protocolId": 13,
+            "tokenIn": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+            "protocolId": 2,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x1b1ae4d6e2ef500000",
+      "expectedAmountOut": "0xab62d6f34dc88846b000",
+      "expectedGas": 2219521,
+      "name": "Mega SKY+AMM WETH -> USDS (~1M USD)",
+      "route": {
+        "deadline": "0x6a25630c",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 3,
+        "steps": [
+          {
+            "amountIn": "0x2b5e3af16b1880000",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xe0554a476a092703abdb3ef35c80e0d76d32939f",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xa188eec8f81263234da3622a406892f3d630f98c",
+            "protocolId": 13,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+          },
+          {
+            "amountIn": "0x6c6b935b8bbd40000",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xa188eec8f81263234da3622a406892f3d630f98c",
+            "protocolId": 13,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xa188eec8f81263234da3622a406892f3d630f98c",
+            "protocolId": 13,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+          }
+        ]
+      },
+      "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "tokenOut": "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+    },
+    {
+      "amountIn": "0x12a05f200",
+      "expectedAmountOut": "0x66e3e99cc26bd533c2",
+      "expectedGas": 4072149,
+      "name": "Mega WBTC -> weth (50 WBTC)",
+      "route": {
+        "deadline": "0x6a25630c",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 7,
+        "steps": [
+          {
+            "amountIn": "0xee6b280",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xcbcdf9626bc03e24f779434178a73a0b4bad62ed",
+            "protocolId": 2,
+            "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0xee6b280",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c5990000000000000000000000000000000000000000000000000000000000000bb8000000000000000000000000000000000000000000000000000000000000003c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x54c72c46df32f2cc455e84e41e191b26ed73a294",
+            "protocolId": 4,
+            "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0xee6b280",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x9db9e0e53058c89e5b94e29621a205198648425b",
+            "protocolId": 2,
+            "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x11b815efb8f581194ae79006d24e0d814b7697f6",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x1dcd6500",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c59900000000000000000000000000000000000000000000000000000000000001f4000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x599326d9cd5e1ea0893305c87d5ec3199e7f05e9",
+            "protocolId": 4,
+            "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x1dcd6500",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x99ac8ca7087fa4a2a1fb6357269965a2014abc35",
+            "protocolId": 2,
+            "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+            "protocolId": 2,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x1dcd6500",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x56534741cd8b152df6d48adf7ac51f75169a83b2",
+            "protocolId": 2,
+            "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4e68ccd3e89f51c3074ca5072bbac773960dfa36",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x4585fe77225b41b697c938b018e2ac67ac5a20c0",
+            "protocolId": 2,
+            "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x1a784379d99db40000000",
+      "expectedAmountOut": "0x4229340217c89f2770",
+      "expectedGas": 4239177,
+      "name": "Mega DAI -> weth (2M DAI)",
+      "route": {
+        "deadline": "0x6a25630c",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 6,
+        "steps": [
+          {
+            "amountIn": "0x152d02c7e14af6666666",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x48da0965ab2d2cbf1c17c09cfb5cbe67ad5b1406",
+            "protocolId": 2,
+            "tokenIn": "0x6b175474e89094c44da98b954eedeac495271d0f",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4e68ccd3e89f51c3074ca5072bbac773960dfa36",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x2a5a058fc295eccccccc",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002",
+            "pool": "0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7",
+            "protocolId": 5,
+            "tokenIn": "0x6b175474e89094c44da98b954eedeac495271d0f",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x11b815efb8f581194ae79006d24e0d814b7697f6",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x2a5a058fc295eccccccc",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xf6e72db5454dd049d0788e411b06cfaf16853042",
+            "protocolId": 13,
+            "tokenIn": "0x6b175474e89094c44da98b954eedeac495271d0f",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8",
+            "protocolId": 2,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x2a5a058fc295eccccccc",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002",
+            "pool": "0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7",
+            "protocolId": 5,
+            "tokenIn": "0x6b175474e89094c44da98b954eedeac495271d0f",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000001f4000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x72331fcb696b0151904c03584b66dc8365bc63f8",
+            "protocolId": 4,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x69e10de76676cfffffff",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xf6e72db5454dd049d0788e411b06cfaf16853042",
+            "protocolId": 13,
+            "tokenIn": "0x6b175474e89094c44da98b954eedeac495271d0f",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+            "protocolId": 2,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002",
+            "pool": "0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7",
+            "protocolId": 5,
+            "tokenIn": "0x6b175474e89094c44da98b954eedeac495271d0f",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4e68ccd3e89f51c3074ca5072bbac773960dfa36",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x48c27395000",
+      "expectedAmountOut": "0x1d5076cfe",
+      "expectedGas": 6674106,
+      "name": "Mega USDT -> WBTC (5M USDT)",
+      "route": {
+        "deadline": "0x6a25630c",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 8,
+        "steps": [
+          {
+            "amountIn": "0x3a35294400",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000001f4000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x72331fcb696b0151904c03584b66dc8365bc63f8",
+            "protocolId": 4,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4585fe77225b41b697c938b018e2ac67ac5a20c0",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          },
+          {
+            "amountIn": "0x746a528800",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x56534741cd8b152df6d48adf7ac51f75169a83b2",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          },
+          {
+            "amountIn": "0x746a528800",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x11b815efb8f581194ae79006d24e0d814b7697f6",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4585fe77225b41b697c938b018e2ac67ac5a20c0",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          },
+          {
+            "amountIn": "0x746a528800",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x9db9e0e53058c89e5b94e29621a205198648425b",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          },
+          {
+            "amountIn": "0x746a528800",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+            "protocolId": 5,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x99ac8ca7087fa4a2a1fb6357269965a2014abc35",
+            "protocolId": 2,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          },
+          {
+            "amountIn": "0xae9f7bcc00",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x390f3595bca2df7d23783dfd126427cceb997bf4",
+            "protocolId": 5,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xd9ff8396554a0d18b2cfbec53e1979b7ecce8373",
+            "protocolId": 5,
+            "tokenIn": "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          },
+          {
+            "amountIn": "0xe8d4a51000",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4e68ccd3e89f51c3074ca5072bbac773960dfa36",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4585fe77225b41b697c938b018e2ac67ac5a20c0",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x390f3595bca2df7d23783dfd126427cceb997bf4",
+            "protocolId": 5,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x313698667d7fdd6789a9bc70821309ff891e729a",
+            "protocolId": 5,
+            "tokenIn": "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          }
+        ]
+      },
+      "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+    },
+    {
+      "amountIn": "0x32ee841b800",
+      "expectedAmountOut": "0x7384cc3c668fce69dd",
+      "expectedGas": 5034333,
+      "name": "Mega USDT -> weth (3.5M USDT)",
+      "route": {
+        "deadline": "0x6a25630d",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 8,
+        "steps": [
+          {
+            "amountIn": "0x28bed01600",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x56534741cd8b152df6d48adf7ac51f75169a83b2",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x4585fe77225b41b697c938b018e2ac67ac5a20c0",
+            "protocolId": 2,
+            "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x28bed01600",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xc7bbec68d12a0d1830360f8ec58fa599ba1b0e9b",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x517da02c00",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x11b815efb8f581194ae79006d24e0d814b7697f6",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x517da02c00",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x3416cf6c708da44db2624d63ea0aaef7113527c6",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8",
+            "protocolId": 2,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x517da02c00",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000001f4000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x72331fcb696b0151904c03584b66dc8365bc63f8",
+            "protocolId": 4,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x517da02c00",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x9db9e0e53058c89e5b94e29621a205198648425b",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x4585fe77225b41b697c938b018e2ac67ac5a20c0",
+            "protocolId": 2,
+            "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0xa2fb405800",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+            "protocolId": 5,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+            "protocolId": 2,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4e68ccd3e89f51c3074ca5072bbac773960dfa36",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x29a78deba30",
+      "expectedAmountOut": "0x5e93d0eb26b1083201",
+      "expectedGas": 4801182,
+      "name": "Replay Case: USDT -> WETH @24786118 (2862476.081712 USDT)",
+      "route": {
+        "deadline": "0x6a25630d",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 8,
+        "steps": [
+          {
+            "amountIn": "0x2152d7efb5",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x9db9e0e53058c89e5b94e29621a205198648425b",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x4585fe77225b41b697c938b018e2ac67ac5a20c0",
+            "protocolId": 2,
+            "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x2152d7efb5",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x56534741cd8b152df6d48adf7ac51f75169a83b2",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x4585fe77225b41b697c938b018e2ac67ac5a20c0",
+            "protocolId": 2,
+            "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x42a5afdf6b",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x11b815efb8f581194ae79006d24e0d814b7697f6",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x42a5afdf6b",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x3416cf6c708da44db2624d63ea0aaef7113527c6",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8",
+            "protocolId": 2,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x42a5afdf6b",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000001f4000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x72331fcb696b0151904c03584b66dc8365bc63f8",
+            "protocolId": 4,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x42a5afdf6b",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xc7bbec68d12a0d1830360f8ec58fa599ba1b0e9b",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x854b5fbed5",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+            "protocolId": 5,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+            "protocolId": 2,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4e68ccd3e89f51c3074ca5072bbac773960dfa36",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x1b1ae4d6e2ef500000",
+      "expectedAmountOut": "0x10a8655e3f8ad94e1",
+      "expectedGas": 299268,
+      "name": "AAVE -> weth (Medium: 500 AAVE)",
+      "route": {
+        "deadline": "0x6a25630d",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x5ab53ee1d50eef2c1dd3d5402789cd27bb52c1bb",
+            "protocolId": 2,
+            "tokenIn": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x478c77c658380a8d94",
+      "expectedAmountOut": "0x2b4ff412137f4bb71",
+      "expectedGas": 330046,
+      "name": "Mega AAVE -> weth (Large: 3000 AAVE)",
+      "route": {
+        "deadline": "0x6a256310",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x5ab53ee1d50eef2c1dd3d5402789cd27bb52c1bb",
+            "protocolId": 2,
+            "tokenIn": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x152d02c7e14af6000000",
+      "expectedAmountOut": "0xb23c2cdcf4",
+      "expectedGas": 3836996,
+      "name": "Mega LINK -> USDC (100k LINK)",
+      "route": {
+        "deadline": "0x6a256310",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 5,
+        "steps": [
+          {
+            "amountIn": "0x10f0cf064dd59199999",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000514910771af9ca656af840dff83e8264ecf986ca0000000000000000000000000000000000000000000000000000000000000bb8000000000000000000000000000000000000000000000000000000000000003c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xb2b5618903d74bbac9e9049a035c3827afc4487c",
+            "protocolId": 4,
+            "tokenIn": "0x514910771af9ca656af840dff83e8264ecf986ca",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x21e19e0c9bab2333333",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000514910771af9ca656af840dff83e8264ecf986ca0000000000000000000000000000000000000000000000000000000000000bb8000000000000000000000000000000000000000000000000000000000000003c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xb2b5618903d74bbac9e9049a035c3827afc4487c",
+            "protocolId": 4,
+            "tokenIn": "0x514910771af9ca656af840dff83e8264ecf986ca",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xe0554a476a092703abdb3ef35c80e0d76d32939f",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x43c33c1937564666666",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xa6cc3c2531fdaa6ae1a3ca84c2855806728693e8",
+            "protocolId": 2,
+            "tokenIn": "0x514910771af9ca656af840dff83e8264ecf986ca",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x65a4da25d3016999998",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000514910771af9ca656af840dff83e8264ecf986ca0000000000000000000000000000000000000000000000000000000000000bb8000000000000000000000000000000000000000000000000000000000000003c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xb2b5618903d74bbac9e9049a035c3827afc4487c",
+            "protocolId": 4,
+            "tokenIn": "0x514910771af9ca656af840dff83e8264ecf986ca",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xa6cc3c2531fdaa6ae1a3ca84c2855806728693e8",
+            "protocolId": 2,
+            "tokenIn": "0x514910771af9ca656af840dff83e8264ecf986ca",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          }
+        ]
+      },
+      "tokenIn": "0x514910771af9ca656af840dff83e8264ecf986ca",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+    },
+    {
+      "amountIn": "0xb2d05e00",
+      "expectedAmountOut": "0x1b0743cd74f",
+      "expectedGas": 3898404,
+      "name": "Mega cbBTC -> USDC (30 cbBTC)",
+      "route": {
+        "deadline": "0x6a256311",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 5,
+        "steps": [
+          {
+            "amountIn": "0x11e1a300",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xe8f7c89c5efa061e340f2d2f206ec78fd8f7e124",
+            "protocolId": 2,
+            "tokenIn": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x99ac8ca7087fa4a2a1fb6357269965a2014abc35",
+            "protocolId": 2,
+            "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x11e1a300",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c599000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf00000000000000000000000000000000000000000000000000000000000000640000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x2f92b371aef58f0abe9c10c06423de083405991f",
+            "protocolId": 4,
+            "tokenIn": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x99ac8ca7087fa4a2a1fb6357269965a2014abc35",
+            "protocolId": 2,
+            "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x11e1a300",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xe8f7c89c5efa061e340f2d2f206ec78fd8f7e124",
+            "protocolId": 2,
+            "tokenIn": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c599000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000000000bb8000000000000000000000000000000000000000000000000000000000000003c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xb98437c7ba28c6590dd4e1cc46aa89eed181f971",
+            "protocolId": 4,
+            "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x2cb41780",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf0000000000000000000000000000000000000000000000000000000000000bb8000000000000000000000000000000000000000000000000000000000000003c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x7067a500ad68cf5129b957fa62c97042cddccaa1",
+            "protocolId": 4,
+            "tokenIn": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x83f24023d15d835a213df24fd309c47dab5beb32",
+            "protocolId": 5,
+            "tokenIn": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+            "tokenOut": "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4dece678ceceb27446b35c672dc7d61f30bad69e",
+            "protocolId": 5,
+            "tokenIn": "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          }
+        ]
+      },
+      "tokenIn": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+    },
+    {
+      "amountIn": "0x5150ae84a8cdf00000",
+      "expectedAmountOut": "0x6479b3fd5a25d7aad2",
+      "expectedGas": 1230228,
+      "name": "Mega wstETH -> weth (1500 wstETH)",
+      "route": {
+        "deadline": "0x6a256311",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x109830a1aaad605bbf02a9dfa7b0b92ec2fb7daa",
+            "protocolId": 2,
+            "tokenIn": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x1b1ae4d6e2ef500000",
+      "expectedAmountOut": "0x1c299a7049fd1c5150",
+      "expectedGas": 3554570,
+      "name": "Mega osETH -> weth (500 osETH)",
+      "route": {
+        "deadline": "0x6a256311",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 4,
+        "steps": [
+          {
+            "amountIn": "0x15af1d78b58c40000",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xe080027bd47353b5d1639772b4a75e9ed3658a0d",
+            "protocolId": 5,
+            "tokenIn": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+            "tokenOut": "0xae78736cd615f374d3085123a210448e74fc6393"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x9efe1a1cbd6ca51ee8319afc4573d253c3b732af",
+            "protocolId": 5,
+            "tokenIn": "0xae78736cd615f374d3085123a210448e74fc6393",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x2b5e3af16b1880000",
+            "extraData": "0x",
+            "pool": "0x57c23c58b1d8c3292c15becf07c62c5c52457a42",
+            "protocolId": 7,
+            "tokenIn": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+            "tokenOut": "0x0bfc9d54fc184518a81162f8fb99c2eaca081202"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x",
+            "pool": "0x0bfc9d54fc184518a81162f8fb99c2eaca081202",
+            "protocolId": 10,
+            "tokenIn": "0x0bfc9d54fc184518a81162f8fb99c2eaca081202",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x821ab0d4414980000",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xe080027bd47353b5d1639772b4a75e9ed3658a0d",
+            "protocolId": 5,
+            "tokenIn": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+            "tokenOut": "0xae78736cd615f374d3085123a210448e74fc6393"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x553e9c493678d8606d6a5ba284643db2110df823",
+            "protocolId": 2,
+            "tokenIn": "0xae78736cd615f374d3085123a210448e74fc6393",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xe080027bd47353b5d1639772b4a75e9ed3658a0d",
+            "protocolId": 5,
+            "tokenIn": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+            "tokenOut": "0xae78736cd615f374d3085123a210448e74fc6393"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x",
+            "pool": "0x1ea5870f7c037930ce1d5d8d9317c670e89e13e3",
+            "protocolId": 7,
+            "tokenIn": "0xae78736cd615f374d3085123a210448e74fc6393",
+            "tokenOut": "0x0bfc9d54fc184518a81162f8fb99c2eaca081202"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x",
+            "pool": "0x0bfc9d54fc184518a81162f8fb99c2eaca081202",
+            "protocolId": 10,
+            "tokenIn": "0x0bfc9d54fc184518a81162f8fb99c2eaca081202",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x3b341fb2c85aaee36",
+      "expectedAmountOut": "0x3f629662d044dd24b",
+      "expectedGas": 690888,
+      "name": "rsETH -> weth (Large: 800 rsETH)",
+      "route": {
+        "deadline": "0x6a256313",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x7a27c7b7e2536e452c57d3e8b909d9ecba2e2eee",
+            "protocolId": 2,
+            "tokenIn": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+            "tokenOut": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x109830a1aaad605bbf02a9dfa7b0b92ec2fb7daa",
+            "protocolId": 2,
+            "tokenIn": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x56bc75e2d63100000",
+      "expectedAmountOut": "0x2bf92a4d0f",
+      "expectedGas": 1018818,
+      "name": "rETH -> USDC (100 rETH)",
+      "route": {
+        "deadline": "0x6a256313",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x553e9c493678d8606d6a5ba284643db2110df823",
+            "protocolId": 2,
+            "tokenIn": "0xae78736cd615f374d3085123a210448e74fc6393",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          }
+        ]
+      },
+      "tokenIn": "0xae78736cd615f374d3085123a210448e74fc6393",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+    },
+    {
+      "amountIn": "0x56bc75e2d63100000",
+      "expectedAmountOut": "0x64d4ef5f870d2d9e3",
+      "expectedGas": 370359,
+      "name": "RocketPool rETH -> WETH (100 rETH)",
+      "route": {
+        "deadline": "0x6a256313",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x553e9c493678d8606d6a5ba284643db2110df823",
+            "protocolId": 2,
+            "tokenIn": "0xae78736cd615f374d3085123a210448e74fc6393",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0xae78736cd615f374d3085123a210448e74fc6393",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x56bc75e2d63100000",
+      "expectedAmountOut": "0x4a8760852ad57ff04",
+      "expectedGas": 638273,
+      "name": "RocketPool WETH -> rETH (100 WETH)",
+      "route": {
+        "deadline": "0x6a256313",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x553e9c493678d8606d6a5ba284643db2110df823",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0xae78736cd615f374d3085123a210448e74fc6393"
+          }
+        ]
+      },
+      "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "tokenOut": "0xae78736cd615f374d3085123a210448e74fc6393"
+    },
+    {
+      "amountIn": "0xa968163f0a57b000000",
+      "expectedAmountOut": "0xc7508e87424b4b59db0",
+      "expectedGas": 871225,
+      "name": "sDAI -> DAI (50k sDAI)",
+      "route": {
+        "deadline": "0x6a256313",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x",
+            "pool": "0x83f20f44975d03b1b09e64809b757c47f942beea",
+            "protocolId": 10,
+            "tokenIn": "0x83f20f44975d03b1b09e64809b757c47f942beea",
+            "tokenOut": "0x6b175474e89094c44da98b954eedeac495271d0f"
+          }
+        ]
+      },
+      "tokenIn": "0x83f20f44975d03b1b09e64809b757c47f942beea",
+      "tokenOut": "0x6b175474e89094c44da98b954eedeac495271d0f"
+    },
+    {
+      "amountIn": "0x69e10de76676d0000000",
+      "expectedAmountOut": "0x745cba4e6b",
+      "expectedGas": 1465445,
+      "name": "USDe -> USDC",
+      "route": {
+        "deadline": "0x6a256313",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 2,
+        "steps": [
+          {
+            "amountIn": "0x250ec4ddca432f333332",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xe6d7ebb9f1a9519dc06d557e03c522d53520e76a",
+            "protocolId": 2,
+            "tokenIn": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000004c9edd5852cd905f086c759e8383e09bff1e68b3000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000000000000000000000000000000000000000002d0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x63bb22f47c7ede6578a25c873e77eb782ec8e4c1",
+            "protocolId": 4,
+            "tokenIn": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+            "protocolId": 5,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          }
+        ]
+      },
+      "tokenIn": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+    },
+    {
+      "amountIn": "0x69e10de76676d0000000",
+      "expectedAmountOut": "0x8f98f3e8ea",
+      "expectedGas": 2529823,
+      "name": "sUSDe -> USDT",
+      "route": {
+        "deadline": "0x6a256314",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 3,
+        "steps": [
+          {
+            "amountIn": "0x54b40b1f852bd999999",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x57064f49ad7123c92560882a45518374ad982e85",
+            "protocolId": 5,
+            "tokenIn": "0x9d39a5de30e57443bff2a8307a4256c8797a3497",
+            "tokenOut": "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x390f3595bca2df7d23783dfd126427cceb997bf4",
+            "protocolId": 5,
+            "tokenIn": "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x1a784379d99db3ffffff",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x167478921b907422f8e88b43c4af2b8bea278d3a",
+            "protocolId": 5,
+            "tokenIn": "0x9d39a5de30e57443bff2a8307a4256c8797a3497",
+            "tokenOut": "0x83f20f44975d03b1b09e64809b757c47f942beea"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x",
+            "pool": "0x83f20f44975d03b1b09e64809b757c47f942beea",
+            "protocolId": 10,
+            "tokenIn": "0x83f20f44975d03b1b09e64809b757c47f942beea",
+            "tokenOut": "0x6b175474e89094c44da98b954eedeac495271d0f"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x48da0965ab2d2cbf1c17c09cfb5cbe67ad5b1406",
+            "protocolId": 2,
+            "tokenIn": "0x6b175474e89094c44da98b954eedeac495271d0f",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000009d39a5de30e57443bff2a8307a4256c8797a3497000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xb20351bcf606dcc3525d2ed36760a86a5dec7423",
+            "protocolId": 4,
+            "tokenIn": "0x9d39a5de30e57443bff2a8307a4256c8797a3497",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          }
+        ]
+      },
+      "tokenIn": "0x9d39a5de30e57443bff2a8307a4256c8797a3497",
+      "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+    },
+    {
+      "amountIn": "0x1fc3842bd1f072000000",
+      "expectedAmountOut": "0x2b16b8d04c",
+      "expectedGas": 647219,
+      "name": "sUSDe 兑换 USDT 额外测试",
+      "route": {
+        "deadline": "0x6a256314",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000009d39a5de30e57443bff2a8307a4256c8797a3497000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xb20351bcf606dcc3525d2ed36760a86a5dec7423",
+            "protocolId": 4,
+            "tokenIn": "0x9d39a5de30e57443bff2a8307a4256c8797a3497",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          }
+        ]
+      },
+      "tokenIn": "0x9d39a5de30e57443bff2a8307a4256c8797a3497",
+      "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+    },
+    {
+      "amountIn": "0xa968163f0a57b000000",
+      "expectedAmountOut": "0xba2df074c",
+      "expectedGas": 906515,
+      "name": "eUSDe 兑换 USDC",
+      "route": {
+        "deadline": "0x6a256314",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x",
+            "pool": "0x90d2af7d622ca3141efa4d8f1f24d86e5974cc8f",
+            "protocolId": 10,
+            "tokenIn": "0x90d2af7d622ca3141efa4d8f1f24d86e5974cc8f",
+            "tokenOut": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xe6d7ebb9f1a9519dc06d557e03c522d53520e76a",
+            "protocolId": 2,
+            "tokenIn": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          }
+        ]
+      },
+      "tokenIn": "0x90d2af7d622ca3141efa4d8f1f24d86e5974cc8f",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+    },
+    {
+      "amountIn": "0x152d02c7e14af6000000",
+      "expectedAmountOut": "0x352bd5e89bded86ac",
+      "expectedGas": 674960,
+      "name": "USDe 兑换 WETH",
+      "route": {
+        "deadline": "0x6a256314",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000004c9edd5852cd905f086c759e8383e09bff1e68b3000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000000000000000000000000000000000000000002d0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x63bb22f47c7ede6578a25c873e77eb782ec8e4c1",
+            "protocolId": 4,
+            "tokenIn": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xc7bbec68d12a0d1830360f8ec58fa599ba1b0e9b",
+            "protocolId": 2,
+            "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x2b275d00",
+      "expectedAmountOut": "0xf0d65f0aa506da002",
+      "expectedGas": 1470992,
+      "name": "cbBTC 兑换 weth (价值 500k USD)",
+      "route": {
+        "deadline": "0x6a256314",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 2,
+        "steps": [
+          {
+            "amountIn": "0x450bc80",
+            "extraData": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c599000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf00000000000000000000000000000000000000000000000000000000000000640000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x2f92b371aef58f0abe9c10c06423de083405991f",
+            "protocolId": 4,
+            "tokenIn": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c59900000000000000000000000000000000000000000000000000000000000001f4000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x599326d9cd5e1ea0893305c87d5ec3199e7f05e9",
+            "protocolId": 4,
+            "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xe8f7c89c5efa061e340f2d2f206ec78fd8f7e124",
+            "protocolId": 2,
+            "tokenIn": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+            "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x4585fe77225b41b697c938b018e2ac67ac5a20c0",
+            "protocolId": 2,
+            "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x95887d695ed580000",
+      "expectedAmountOut": "0xa00504d05572ebcd2",
+      "expectedGas": 1383736,
+      "name": "重质押 ETH 资产 2 (rsETH -> weth) [大额拆分 500k USD]",
+      "route": {
+        "deadline": "0x6a256314",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 2,
+        "steps": [
+          {
+            "amountIn": "0xef40c8a897bc0000",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x7a27c7b7e2536e452c57d3e8b909d9ecba2e2eee",
+            "protocolId": 2,
+            "tokenIn": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+            "tokenOut": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca000000000000000000000000000000000000000000000000000000000000000640000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x1d5b2949ece8754c2d736991c62c5162bd144f49",
+            "protocolId": 4,
+            "tokenIn": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x7a27c7b7e2536e452c57d3e8b909d9ecba2e2eee",
+            "protocolId": 2,
+            "tokenIn": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+            "tokenOut": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x109830a1aaad605bbf02a9dfa7b0b92ec2fb7daa",
+            "protocolId": 2,
+            "tokenIn": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x8ac7230489e80000",
+      "expectedAmountOut": "0x940241bb79c42225",
+      "expectedGas": 221556,
+      "name": "waEthWETH -> weth (10 waEthWETH)",
+      "route": {
+        "deadline": "0x6a256314",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x",
+            "pool": "0x0bfc9d54fc184518a81162f8fb99c2eaca081202",
+            "protocolId": 10,
+            "tokenIn": "0x0bfc9d54fc184518a81162f8fb99c2eaca081202",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0x0bfc9d54fc184518a81162f8fb99c2eaca081202",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0xa968163f0a57b000000",
+      "expectedAmountOut": "0xba4b57814",
+      "expectedGas": 576585,
+      "name": "RLUSD 兑换 USDC",
+      "route": {
+        "deadline": "0x6a256314",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xcc6d2f26d363836f85a42d249e145ec0320d3e55",
+            "protocolId": 2,
+            "tokenIn": "0x8292bb45bf1ee4d140127049757c2e0ff06317ed",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          }
+        ]
+      },
+      "tokenIn": "0x8292bb45bf1ee4d140127049757c2e0ff06317ed",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+    },
+    {
+      "amountIn": "0xa968163f0a57b000000",
+      "expectedAmountOut": "0x1a9ca98a051a4f4e2",
+      "expectedGas": 649372,
+      "name": "USDtb 兑换 WETH",
+      "route": {
+        "deadline": "0x6a256314",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xc2921134073151490193ac7369313c8e0b08e1e7",
+            "protocolId": 5,
+            "tokenIn": "0xc139190f447e929f090edeb554d95abb8b18ac1c",
+            "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+            "protocolId": 2,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0xc139190f447e929f090edeb554d95abb8b18ac1c",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0xa968163f0a57b000000",
+      "expectedAmountOut": "0xba26835b0",
+      "expectedGas": 1248418,
+      "name": "GHO 兑换 USDT",
+      "route": {
+        "deadline": "0x6a256314",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x635ef0056a597d13863b73825cca297236578595",
+            "protocolId": 5,
+            "tokenIn": "0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f",
+            "tokenOut": "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x390f3595bca2df7d23783dfd126427cceb997bf4",
+            "protocolId": 5,
+            "tokenIn": "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          }
+        ]
+      },
+      "tokenIn": "0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f",
+      "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+    },
+    {
+      "amountIn": "0x28b4e60aa9baae139",
+      "expectedAmountOut": "0x4f8c56e9adb55121fc",
+      "expectedGas": 1205480,
+      "name": "Direct Balancer: wstETH -> AAVE (1000 wstETH)",
+      "route": {
+        "deadline": "0x6a256319",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x109830a1aaad605bbf02a9dfa7b0b92ec2fb7daa",
+            "protocolId": 2,
+            "tokenIn": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x5ab53ee1d50eef2c1dd3d5402789cd27bb52c1bb",
+            "protocolId": 2,
+            "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "tokenOut": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9"
+          }
+        ]
+      },
+      "tokenIn": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "tokenOut": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9"
+    },
+    {
+      "amountIn": "0x48c27395000",
+      "expectedAmountOut": "0x48c2894304b",
+      "expectedGas": 3815858,
+      "name": "Mega Split: USDC -> USDT (5M USDC极限流)",
+      "route": {
+        "deadline": "0x6a25631a",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 3,
+        "steps": [
+          {
+            "amountIn": "0x12309ce5400",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x3416cf6c708da44db2624d63ea0aaef7113527c6",
+            "protocolId": 2,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x15d3ef79800",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+            "protocolId": 5,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002",
+            "pool": "0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7",
+            "protocolId": 5,
+            "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+          }
+        ]
+      },
+      "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7"
+    },
+    {
+      "amountIn": "0xad45b7a25263d65be",
+      "expectedAmountOut": "0xb5c45fcebed623648",
+      "expectedGas": 3141895,
+      "name": "Extreme Mega osETH -> weth (10k osETH)",
+      "route": {
+        "deadline": "0x6a25631c",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 4,
+        "steps": [
+          {
+            "amountIn": "0x8a9e2c81db8311e3",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xe080027bd47353b5d1639772b4a75e9ed3658a0d",
+            "protocolId": 5,
+            "tokenIn": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+            "tokenOut": "0xae78736cd615f374d3085123a210448e74fc6393"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x9efe1a1cbd6ca51ee8319afc4573d253c3b732af",
+            "protocolId": 5,
+            "tokenIn": "0xae78736cd615f374d3085123a210448e74fc6393",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x1153c5903b70623c6",
+            "extraData": "0x",
+            "pool": "0x57c23c58b1d8c3292c15becf07c62c5c52457a42",
+            "protocolId": 7,
+            "tokenIn": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+            "tokenOut": "0x0bfc9d54fc184518a81162f8fb99c2eaca081202"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x",
+            "pool": "0x0bfc9d54fc184518a81162f8fb99c2eaca081202",
+            "protocolId": 10,
+            "tokenIn": "0x0bfc9d54fc184518a81162f8fb99c2eaca081202",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x454f1640edc188f18",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xe080027bd47353b5d1639772b4a75e9ed3658a0d",
+            "protocolId": 5,
+            "tokenIn": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+            "tokenOut": "0xae78736cd615f374d3085123a210448e74fc6393"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x",
+            "pool": "0x1ea5870f7c037930ce1d5d8d9317c670e89e13e3",
+            "protocolId": 7,
+            "tokenIn": "0xae78736cd615f374d3085123a210448e74fc6393",
+            "tokenOut": "0x0bfc9d54fc184518a81162f8fb99c2eaca081202"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x",
+            "pool": "0x0bfc9d54fc184518a81162f8fb99c2eaca081202",
+            "protocolId": 10,
+            "tokenIn": "0x0bfc9d54fc184518a81162f8fb99c2eaca081202",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0xe080027bd47353b5d1639772b4a75e9ed3658a0d",
+            "protocolId": 5,
+            "tokenIn": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+            "tokenOut": "0xae78736cd615f374d3085123a210448e74fc6393"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x553e9c493678d8606d6a5ba284643db2110df823",
+            "protocolId": 2,
+            "tokenIn": "0xae78736cd615f374d3085123a210448e74fc6393",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x9223a9cf7ea26232ab",
+      "expectedAmountOut": "0x9ff6fabbeac7774179",
+      "expectedGas": 1718640,
+      "name": "Extreme Mega weETH -> weth (100k weETH)",
+      "route": {
+        "deadline": "0x6a25631f",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 3,
+        "steps": [
+          {
+            "amountIn": "0x2bd77fbe3f971d7598",
+            "extraData": "0x000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0xdb74dfdd3bb46be8ce6c33dc9d82777bcfc3ded5",
+            "protocolId": 5,
+            "tokenIn": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x332615089f85a25e85",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x7a415b19932c0105c82fdb6b720bb01b0cc2cae3",
+            "protocolId": 2,
+            "tokenIn": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x202a6012894ae5c288ea824cbc8a9bfb26a49b93",
+            "protocolId": 2,
+            "tokenIn": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x3b3ec429293eec21b",
+      "expectedAmountOut": "0x3f6dfa43f1b7027bc",
+      "expectedGas": 690956,
+      "name": "Extreme Mega rsETH -> weth (80k rsETH)",
+      "route": {
+        "deadline": "0x6a256321",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x7a27c7b7e2536e452c57d3e8b909d9ecba2e2eee",
+            "protocolId": 2,
+            "tokenIn": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+            "tokenOut": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+          },
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x109830a1aaad605bbf02a9dfa7b0b92ec2fb7daa",
+            "protocolId": 2,
+            "tokenIn": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x6015eb5ec85f37d414",
+      "expectedAmountOut": "0x76b1483f1f7e324bdd",
+      "expectedGas": 1272025,
+      "name": "Extreme Mega wstETH -> weth (100k wstETH)",
+      "route": {
+        "deadline": "0x6a256327",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "pool": "0x109830a1aaad605bbf02a9dfa7b0b92ec2fb7daa",
+            "protocolId": 2,
+            "tokenIn": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+            "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+          }
+        ]
+      },
+      "tokenIn": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "amountIn": "0x166a278174d3014cc1",
+      "expectedAmountOut": "0x1363c766cad8a14ff0",
+      "expectedGas": 789062,
+      "name": "Extreme Mega rsETH -> wstETH (2-hop bridge: 80k rsETH)",
+      "route": {
+        "deadline": "0x6a256328",
+        "minAmountOut": "0x0",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "splitCount": 1,
+        "steps": [
+          {
+            "amountIn": "0x0",
+            "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "pool": "0x7a27c7b7e2536e452c57d3e8b909d9ecba2e2eee",
+            "protocolId": 2,
+            "tokenIn": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+            "tokenOut": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+          }
+        ]
+      },
+      "tokenIn": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+      "tokenOut": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+    }
+  ],
+  "snapshotBlock": 25265423
+}

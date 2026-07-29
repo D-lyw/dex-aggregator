@@ -714,7 +714,7 @@ where
                 18
             }
             None => {
-                tracing::warn!(
+                tracing::debug!(
                     "No AMM containing token_in {} found in cache. Defaulting to 18 decimals.",
                     token_in
                 );
@@ -774,7 +774,7 @@ where
 
         if evaluated.is_empty() {
             if !self.config.should_suppress_pair_alert(token_in, token_out) {
-                tracing::warn!(
+                tracing::debug!(
                     "compute_route: no valid path found for {} -> {}",
                     token_in,
                     token_out
@@ -971,7 +971,7 @@ where
                 18
             }
             None => {
-                tracing::warn!(
+                tracing::debug!(
                     "No AMM containing output_asset {} found in cache. Defaulting to 18 decimals.",
                     output_asset
                 );

@@ -820,8 +820,8 @@ dependencies = [
 
 [[package]]
 name = "amms"
-version = "1.10.21"
-source = "git+https://github.com/D-lyw/amms-rs.git#6bdb51eccae5bafa1304a37accb690ab316e5609"
+version = "1.11.3"
+source = "git+https://github.com/D-lyw/amms-rs.git#fca2d3adbda0d86e84944d064646019dbd5bedb6"
 dependencies = [
  "alloy",
  "async-stream",

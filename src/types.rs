@@ -444,7 +444,6 @@ impl CurvePoolType {
 
     /// 转换为 DexRouter Curve 类型 ID（与 DexRouter.CurvePoolType 枚举一致）
     pub fn to_type_id_v2(&self) -> u8 {
-        println!("DEBUG: CurvePoolType {:?} -> {}", self, self.to_type_id());
         self.to_type_id()
     }
 

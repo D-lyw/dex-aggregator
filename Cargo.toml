@@ -8,7 +8,7 @@ license = "MIT"
 
 [dependencies]
 alloy = { version = "=1.0.36", features = ["full"] }
-amms = { git = "https://github.com/D-lyw/amms-rs.git" }
+amms = { git = "https://github.com/D-lyw/amms-rs.git", rev = "0534436c5f8330d3366c634f2a8f09ab5a27831e" }
 anyhow = "1.0"
 async-trait = "0.1"
 clap = { version = "4.5", features = ["derive", "env"] }

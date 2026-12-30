@@ -820,8 +820,8 @@ dependencies = [
 
 [[package]]
 name = "amms"
-version = "1.11.3"
-source = "git+https://github.com/D-lyw/amms-rs.git#fca2d3adbda0d86e84944d064646019dbd5bedb6"
+version = "1.35.1"
+source = "git+https://github.com/D-lyw/amms-rs.git?rev=0534436c5f8330d3366c634f2a8f09ab5a27831e#0534436c5f8330d3366c634f2a8f09ab5a27831e"
 dependencies = [
  "alloy",
  "async-stream",
@@ -832,6 +832,7 @@ dependencies = [
  "futures",
  "itertools 0.14.0",
  "rayon",
+ "reqwest",
  "rug",
  "ruint",
  "serde",

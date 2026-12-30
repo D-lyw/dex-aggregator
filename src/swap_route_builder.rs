@@ -79,7 +79,7 @@ impl SwapRouteBuilder {
 
             let step = SwapStep {
                 protocol_id: hop.pool.protocol.to_protocol_id(),
-                pool: hop.pool.address,
+                pool: hop.pool.execution_pool_address(),
                 token_in: if hop.token_in_original.is_zero()
                     || hop.token_in_original == NATIVE_ETH_EEEE
                 {
@@ -111,7 +111,10 @@ impl SwapRouteBuilder {
                 // abi.encode(zeroForOne)
                 hop.zero_for_one.abi_encode()
             }
-            Protocol::UniswapV3 | Protocol::SushiswapV3 | Protocol::PancakeV3 => {
+            Protocol::UniswapV3
+            | Protocol::SushiswapV3
+            | Protocol::PancakeV3
+            | Protocol::MetadexSlipstreamV3 => {
                 // abi.encode(zeroForOne)
                 hop.zero_for_one.abi_encode()
             }
@@ -169,9 +172,18 @@ impl SwapRouteBuilder {
                 (hop.zero_for_one, fee).abi_encode()
             }
             Protocol::AerodromeV2 => Vec::new(),
+            Protocol::MetadexBasic => Vec::new(),
+            Protocol::FermiProp
+            | Protocol::StelaxisProp
+            | Protocol::TempestProp
+            | Protocol::KipseliProp
+            | Protocol::GoliathProp
+            | Protocol::BopAmmProp
+            | Protocol::JoltProp
+            | Protocol::TaurusFiProp => Vec::new(),
             Protocol::RocketPool => Vec::new(),
-            Protocol::Sky => {
-                // SKY 使用 zeroForOne 标志
+            Protocol::Sky | Protocol::MetricProp => {
+                // Metric: abi.encode(bool zeroForOne), consumed by DexRouter Protocol 23.
                 hop.zero_for_one.abi_encode()
             }
         };
@@ -186,7 +198,7 @@ impl SwapRouteBuilder {
         let pool_type_id: u8 = hop
             .pool
             .curve_pool_type
-            .map(|t| t.to_type_id_v2())
+            .map(|t| t.to_type_id())
             .unwrap_or(1);
 
         let i: u8 = hop.pool.get_token_index(hop.token_in_original).unwrap_or(0);
@@ -273,5 +285,378 @@ impl SwapRouteBuilder {
 
         // abi.encode(token0, token1, config, zeroForOne)
         (token0, token1, config_fixed, ekubo_zero_for_one).abi_encode()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::path_finder::{SwapHop, SwapPath};
+    use crate::pool_index::{
+        FermiPoolConfig, GoliathPoolConfig, KipseliPoolConfig, PoolInfo, StelaxisPoolConfig,
+        TempestPoolConfig, TokenInfo,
+    };
+    use alloy::primitives::address;
+    use std::sync::Arc;
+
+    #[test]
+    fn fermi_step_uses_router_and_empty_extra_data() {
+        let usdc = address!("a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48");
+        let weth = address!("c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2");
+        let router = address!("f6d5b2fefec7b420d9990b95790adfd3d4c4f977");
+        let virtual_addr = address!("ebdec197da91e9316fe0e52df29adb95804b78f2");
+
+        let pool = Arc::new(PoolInfo {
+            address: virtual_addr,
+            protocol: Protocol::FermiProp,
+            tokens: vec![
+                TokenInfo {
+                    address: usdc,
+                    normalized: usdc,
+                    index: 0,
+                },
+                TokenInfo {
+                    address: weth,
+                    normalized: weth,
+                    index: 1,
+                },
+            ],
+            fee_tier: Some(0),
+            curve_pool_type: None,
+            balancer_pool_type: None,
+            balancer_version: None,
+            vault_address: None,
+            pool_id: None,
+            hooks: None,
+            tick_spacing: None,
+            liquidity_usd: None,
+            factory: None,
+            factory_address: None,
+            pool_subtype: None,
+            fermi_config: Some(FermiPoolConfig {
+                oracle: Some(address!("10e1a2b624e14ac59426199e520320313a98b0be")),
+                router,
+                vault: Some(address!("585d44727129b9c69791b10238ca605932938b4f")),
+                base_asset: weth,
+                quote_asset: usdc,
+            }),
+            stelaxis_config: None,
+            tempest_config: None,
+            kipseli_config: None,
+            goliath_config: None,
+            bopamm_config: None,
+            jolt_config: None,
+            taurusfi_config: None,
+        });
+        let hop = SwapHop::new(pool, usdc, weth).expect("fermi hop");
+        let path = SwapPath { hops: vec![hop] };
+        let split = SplitResult::single(path, U256::from(1_000_000u64), U256::ZERO, 400_000);
+        let route = SwapRouteBuilder::new(weth).build(
+            split,
+            address!("00000000000000000000000000000000000000aa"),
+            u64::MAX,
+        );
+
+        assert_eq!(route.steps.len(), 1);
+        let step = &route.steps[0];
+        assert_eq!(step.protocol_id, 21);
+        assert_eq!(step.pool, router);
+        assert_ne!(step.pool, virtual_addr);
+        assert!(step.extra_data.is_empty());
+        assert_eq!(step.token_in, usdc);
+        assert_eq!(step.token_out, weth);
+    }
+
+    #[test]
+    fn stelaxis_step_uses_propamm_router_and_venue() {
+        let usdc = address!("a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48");
+        let weth = address!("c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2");
+        let venue = address!("77047af6cd8f7f84d96a020a2833d24916b75fde");
+        let virtual_addr = address!("d665e0e479ad3238b6d13d44451e5efa323acb46");
+
+        let pool = Arc::new(PoolInfo {
+            address: virtual_addr,
+            protocol: Protocol::StelaxisProp,
+            tokens: vec![
+                TokenInfo {
+                    address: usdc,
+                    normalized: usdc,
+                    index: 0,
+                },
+                TokenInfo {
+                    address: weth,
+                    normalized: weth,
+                    index: 1,
+                },
+            ],
+            fee_tier: Some(0),
+            curve_pool_type: None,
+            balancer_pool_type: None,
+            balancer_version: None,
+            vault_address: None,
+            pool_id: None,
+            hooks: None,
+            tick_spacing: None,
+            liquidity_usd: None,
+            factory: None,
+            factory_address: None,
+            pool_subtype: None,
+            fermi_config: None,
+            stelaxis_config: Some(StelaxisPoolConfig {
+                oracle: address!("07f04d0346a8b8584d4c35d88b4af42de34d8e71"),
+                router: venue,
+                treasury: Some(address!("b5378cf59f35e6e8bf5679ec6c22d1c5ff912433")),
+                base_asset: usdc,
+                quote_asset: weth,
+            }),
+            tempest_config: None,
+            kipseli_config: None,
+            goliath_config: None,
+            bopamm_config: None,
+            jolt_config: None,
+            taurusfi_config: None,
+        });
+        let hop = SwapHop::new(pool, usdc, weth).expect("stelaxis hop");
+        let path = SwapPath { hops: vec![hop] };
+        let split = SplitResult::single(path, U256::from(1_000_000u64), U256::ZERO, 400_000);
+        let route = SwapRouteBuilder::new(weth).build(
+            split,
+            address!("00000000000000000000000000000000000000aa"),
+            u64::MAX,
+        );
+
+        assert_eq!(route.steps.len(), 1);
+        let step = &route.steps[0];
+        assert_eq!(
+            step.protocol_id, 22,
+            "Stelaxis must use PropAMMRouter executor"
+        );
+        assert_eq!(step.pool, venue, "step.pool must be the Stelaxis venue");
+        assert_ne!(step.pool, virtual_addr);
+        assert!(step.extra_data.is_empty());
+        assert_eq!(step.token_in, usdc);
+        assert_eq!(step.token_out, weth);
+    }
+
+    #[test]
+    fn tempest_step_uses_propamm_router_and_venue() {
+        let weth = address!("c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2");
+        let usdt = address!("dac17f958d2ee523a2206206994597c13d831ec7");
+        let venue = address!("00000003f1ec2379e79f58e12ec6c4f51ee92149");
+        let virtual_addr = address!("b4913b3ce3c32e2c5686cc627cda9b603172c07f");
+
+        let pool = Arc::new(PoolInfo {
+            address: virtual_addr,
+            protocol: Protocol::TempestProp,
+            tokens: vec![
+                TokenInfo {
+                    address: weth,
+                    normalized: weth,
+                    index: 0,
+                },
+                TokenInfo {
+                    address: usdt,
+                    normalized: usdt,
+                    index: 1,
+                },
+            ],
+            fee_tier: Some(0),
+            curve_pool_type: None,
+            balancer_pool_type: None,
+            balancer_version: None,
+            vault_address: None,
+            pool_id: None,
+            hooks: None,
+            tick_spacing: None,
+            liquidity_usd: None,
+            factory: None,
+            factory_address: None,
+            pool_subtype: None,
+            fermi_config: None,
+            stelaxis_config: None,
+            tempest_config: Some(TempestPoolConfig {
+                venue,
+                oracle: address!("da7afeed021eafc1c1af9c362de477dad0396b81"),
+                vault: Some(address!("c9d748e601d9984a43da0b80e5b91dc28d31d9fb")),
+                base_asset: weth,
+                quote_asset: usdt,
+                lane_token0_to_token1: None,
+                lane_token1_to_token0: None,
+            }),
+            kipseli_config: None,
+            goliath_config: None,
+            bopamm_config: None,
+            jolt_config: None,
+            taurusfi_config: None,
+        });
+        let hop = SwapHop::new(pool, weth, usdt).expect("tempest hop");
+        let path = SwapPath { hops: vec![hop] };
+        let split = SplitResult::single(path, U256::from(1_000_000u64), U256::ZERO, 400_000);
+        let route = SwapRouteBuilder::new(weth).build(
+            split,
+            address!("00000000000000000000000000000000000000aa"),
+            u64::MAX,
+        );
+
+        assert_eq!(route.steps.len(), 1);
+        let step = &route.steps[0];
+        assert_eq!(
+            step.protocol_id, 22,
+            "Tempest must use PropAMMRouter executor"
+        );
+        assert_eq!(step.pool, venue, "step.pool must be the Tempest venue");
+        assert_ne!(step.pool, virtual_addr);
+        assert!(step.extra_data.is_empty());
+        assert_eq!(step.token_in, weth);
+        assert_eq!(step.token_out, usdt);
+    }
+
+    #[test]
+    fn kipseli_and_goliath_steps_use_propamm_router_and_venue() {
+        let usdc = address!("a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48");
+        let weth = address!("c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2");
+        let kipseli_venue = address!("71e790dd841c8a9061487cb3e78c288e75ce0b3d");
+        let goliath_venue = address!("4367985a63063fc970b009c6e599e9225181f551");
+        let kipseli_virtual = address!("b586718d0b5717378638d6edaef8b40b71b3184b");
+        let goliath_virtual = address!("a6c0e4db4a18669cc4f0de48ad5baa8eae809cbb");
+
+        let base = PoolInfo {
+            address: kipseli_virtual,
+            protocol: Protocol::KipseliProp,
+            tokens: vec![
+                TokenInfo {
+                    address: usdc,
+                    normalized: usdc,
+                    index: 0,
+                },
+                TokenInfo {
+                    address: weth,
+                    normalized: weth,
+                    index: 1,
+                },
+            ],
+            fee_tier: Some(0),
+            curve_pool_type: None,
+            balancer_pool_type: None,
+            balancer_version: None,
+            vault_address: None,
+            pool_id: None,
+            hooks: None,
+            tick_spacing: None,
+            liquidity_usd: None,
+            factory: None,
+            factory_address: None,
+            pool_subtype: None,
+            fermi_config: None,
+            stelaxis_config: None,
+            tempest_config: None,
+            kipseli_config: Some(KipseliPoolConfig {
+                venue: kipseli_venue,
+                base_asset: weth,
+                quote_asset: usdc,
+            }),
+            goliath_config: None,
+            bopamm_config: None,
+            jolt_config: None,
+            taurusfi_config: None,
+        };
+
+        let mut kipseli = base.clone();
+        kipseli.protocol = Protocol::KipseliProp;
+        kipseli.address = kipseli_virtual;
+
+        let mut goliath = base;
+        goliath.protocol = Protocol::GoliathProp;
+        goliath.address = goliath_virtual;
+        goliath.kipseli_config = None;
+        goliath.goliath_config = Some(GoliathPoolConfig {
+            venue: goliath_venue,
+            base_asset: weth,
+            quote_asset: usdc,
+        });
+
+        for (pool, venue, virtual_addr) in [
+            (kipseli, kipseli_venue, kipseli_virtual),
+            (goliath, goliath_venue, goliath_virtual),
+        ] {
+            let hop = SwapHop::new(Arc::new(pool), weth, usdc).expect("propAMM hop");
+            let path = SwapPath { hops: vec![hop] };
+            let split = SplitResult::single(path, U256::from(1_000_000u64), U256::ZERO, 400_000);
+            let route = SwapRouteBuilder::new(weth).build(
+                split,
+                address!("00000000000000000000000000000000000000aa"),
+                u64::MAX,
+            );
+
+            assert_eq!(route.steps.len(), 1);
+            let step = &route.steps[0];
+            assert_eq!(step.protocol_id, 22);
+            assert_eq!(step.pool, venue);
+            assert_ne!(step.pool, virtual_addr);
+            assert!(step.extra_data.is_empty());
+            assert_eq!(step.token_in, weth);
+            assert_eq!(step.token_out, usdc);
+        }
+    }
+
+    #[test]
+    fn new_propamm_steps_use_propamm_router_and_venue() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/test-data/pool_index_1.json");
+        let index = super::super::pool_index::PoolIndex::load_from_ndjson(
+            path,
+            super::super::types::AddressNormalizer::new(
+                address!("c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"),
+                Vec::new(),
+            ),
+        )
+        .expect("load mainnet pool index");
+        for protocol in [
+            Protocol::BopAmmProp,
+            Protocol::JoltProp,
+            Protocol::TaurusFiProp,
+            Protocol::MetricProp,
+        ] {
+            let pool = index
+                .get_all_pools()
+                .find(|p| p.protocol == protocol)
+                .unwrap_or_else(|| panic!("no pool for {protocol:?}"))
+                .clone();
+            let venue = pool.execution_pool_address();
+            let virtual_addr = pool.address;
+            let token_in = pool.tokens[0].normalized;
+            let token_out = pool.tokens[1].normalized;
+            let hop = SwapHop::new(pool, token_in, token_out).expect("propAMM hop");
+            let path = SwapPath { hops: vec![hop] };
+            let split = SplitResult::single(path, U256::from(1_000_000u64), U256::ZERO, 400_000);
+            let route = SwapRouteBuilder::new(address!("c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"))
+                .build(
+                    split,
+                    address!("00000000000000000000000000000000000000aa"),
+                    u64::MAX,
+                );
+            let step = &route.steps[0];
+            if protocol == Protocol::MetricProp {
+                assert_eq!(
+                    step.protocol_id, 23,
+                    "Metric must use Protocol 23 SimpleRouter"
+                );
+                assert_eq!(step.extra_data.len(), 32);
+                assert_eq!(
+                    step.extra_data[31], 1,
+                    "token0->token1 helper route must encode zeroForOne=true"
+                );
+            } else {
+                assert_eq!(step.protocol_id, 22, "{protocol:?} must use PropAMMRouter");
+                assert!(step.extra_data.is_empty());
+            }
+            assert_eq!(step.pool, venue, "{protocol:?} step.pool must be its venue");
+            if protocol == Protocol::MetricProp {
+                assert_eq!(step.pool, virtual_addr, "Metric pool uses its real address");
+            } else {
+                assert_ne!(step.pool, virtual_addr);
+            }
+            assert_eq!(step.token_in, token_in);
+            assert_eq!(step.token_out, token_out);
+        }
     }
 }

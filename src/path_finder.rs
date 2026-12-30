@@ -496,6 +496,14 @@ mod tests {
             factory: None,
             factory_address: None,
             pool_subtype: Some("LitePsmWrapper".to_string()),
+            fermi_config: None,
+            stelaxis_config: None,
+            tempest_config: None,
+            kipseli_config: None,
+            goliath_config: None,
+            bopamm_config: None,
+            jolt_config: None,
+            taurusfi_config: None,
         });
 
         let hop = SwapHop::new(pool, USDS, USDC).expect("hop should be created");

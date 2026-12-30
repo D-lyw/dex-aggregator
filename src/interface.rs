@@ -81,9 +81,13 @@ pub struct AggregatedSwapRoutes {
     pub input_to_output: SwapRoute,
     /// 剩余利润到 wrapped native 的 Swap 路由
     pub profit_to_native: SwapRoute,
-    /// 预估的 Gas 使用量
+    /// 预估的完整清算 Gas 使用量（input→output + profit→native）
     pub estimated_gas: u64,
-    /// 预估的 wrapped native 输出
+    /// input→output 这一条 SwapRoute 的预估 Gas
+    pub input_to_output_gas: u64,
+    /// profit→native 这一条 SwapRoute 的预估 Gas
+    pub profit_to_native_gas: u64,
+    /// 预估的 WETH 输出
     pub estimated_output: U256,
     /// 预估的 wrapped native 输出对应的 USD 价值
     pub estimated_output_usd: f64,
@@ -97,6 +101,8 @@ impl Default for AggregatedSwapRoutes {
             input_to_output: SwapRoute::empty(),
             profit_to_native: SwapRoute::empty(),
             estimated_gas: 0,
+            input_to_output_gas: 0,
+            profit_to_native_gas: 0,
             estimated_output: U256::ZERO,
             estimated_output_usd: 0.0,
             simulated_amount_out: U256::ZERO,

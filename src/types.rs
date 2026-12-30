@@ -227,6 +227,17 @@ pub enum Protocol {
     ERC4626,
     AerodromeV2,
     AerodromeSlipstream,
+    MetadexBasic,
+    MetadexSlipstreamV3,
+    FermiProp,
+    StelaxisProp,
+    TempestProp,
+    KipseliProp,
+    GoliathProp,
+    BopAmmProp,
+    JoltProp,
+    TaurusFiProp,
+    MetricProp,
     Sky,
     RocketPool,
     V2Style,
@@ -237,8 +248,10 @@ impl Protocol {
     pub fn from_dex_type(dex_type: &str) -> Option<Self> {
         match dex_type {
             "uniswap_v2" => Some(Self::UniswapV2),
+            "pancake_v2" | "ring_v2" => Some(Self::V2Style),
             "potatoswap_v2" | "lfg_swap_v2" | "dfsfun_v2" => Some(Self::V2Style),
             "uniswap_v3" => Some(Self::UniswapV3),
+            "lista_v3" => Some(Self::UniswapV3),
             "potatoswap_v3" | "dfsfun_v3" => Some(Self::UniswapV3),
             "uniswap_v4" => Some(Self::UniswapV4),
             "sushiswap_v2" => Some(Self::SushiswapV2),
@@ -249,6 +262,17 @@ impl Protocol {
             "erc4626" => Some(Self::ERC4626),
             "aerodrome_v2" => Some(Self::AerodromeV2),
             "aerodrome_slipstream" => Some(Self::AerodromeSlipstream),
+            "metadex_basic" | "MetadexBasic" => Some(Self::MetadexBasic),
+            "metadex_slipstream_v3" | "MetadexSlipstreamV3" => Some(Self::MetadexSlipstreamV3),
+            "fermi_prop" | "FermiProp" => Some(Self::FermiProp),
+            "stelaxis_prop" | "StelaxisProp" => Some(Self::StelaxisProp),
+            "tempest_prop" | "TempestProp" => Some(Self::TempestProp),
+            "kipseli_prop" | "KipseliProp" => Some(Self::KipseliProp),
+            "goliath_prop" | "GoliathProp" => Some(Self::GoliathProp),
+            "bop_amm_prop" | "bopamm_prop" | "BopAmmProp" => Some(Self::BopAmmProp),
+            "jolt_prop" | "JoltProp" => Some(Self::JoltProp),
+            "taurusfi_prop" | "TaurusFiProp" => Some(Self::TaurusFiProp),
+            "metric_prop" | "MetricProp" => Some(Self::MetricProp),
             "sky" => Some(Self::Sky),
             "rocketpool" => Some(Self::RocketPool),
             "v2_style" => Some(Self::V2Style),
@@ -274,6 +298,24 @@ impl Protocol {
             Self::ERC4626 => 220_000,
             Self::AerodromeV2 => 250_000,
             Self::AerodromeSlipstream => 250_000,
+            Self::MetadexBasic => 150_000,
+            Self::MetadexSlipstreamV3 => 250_000,
+            Self::FermiProp => 150_000,
+            // 2026-12-26 fork measurements (stateOverride-aligned, $1k notional):
+            // Stelaxis USDC->USDT ~185.6k, Tempest 5 single steps avg ~209.6k,
+            // Kipseli 3 single-step pairs avg ~510.5k, Goliath 4 pairs avg ~179.4k.
+            Self::StelaxisProp => 182_000,
+            Self::TempestProp => 206_000,
+            Self::KipseliProp => 500_000,
+            Self::GoliathProp => 176_000,
+            // New PropAMM venues: provisional flat base gas (stateOverride fork
+            // calibration pending; they execute through the same PropAMMRouter).
+            Self::BopAmmProp => 250_000,
+            Self::JoltProp => 250_000,
+            Self::TaurusFiProp => 250_000,
+            // Measured over 5 real Metric route replays (Protocol 23) on 2026-12-29:
+            // avg 250,216 gas (range 210,690..318,614).
+            Self::MetricProp => 250_000,
             Self::Sky => 150_000,        // SKY PSM: 固定汇率，低 gas
             Self::RocketPool => 180_000, // RocketPool burn + wrap WETH
         }
@@ -305,7 +347,8 @@ impl Protocol {
             | Self::UniswapV4
             | Self::PancakeV3
             | Self::AerodromeV2
-            | Self::AerodromeSlipstream => {
+            | Self::AerodromeSlipstream
+            | Self::MetadexSlipstreamV3 => {
                 let base = 1.0 + 0.35 * sqrt_ratio(amount_usd, 100_000.0);
                 if amount_usd <= 2_000_000.0 {
                     base.min(6.0)
@@ -327,8 +370,20 @@ impl Protocol {
                 let mult = 1.0 + 0.25 * sqrt_ratio(amount_usd, 200_000.0);
                 mult.min(3.0)
             }
+            // PropAMM taker swaps use a fixed lane/state path; measured gas was
+            // flat from $1k through $600k notional (10x/100x stress routes).
+            // Do not apply the amount-scaled sqrt multiplier to these venues.
+            Self::FermiProp
+            | Self::StelaxisProp
+            | Self::TempestProp
+            | Self::KipseliProp
+            | Self::GoliathProp
+            | Self::BopAmmProp
+            | Self::JoltProp
+            | Self::TaurusFiProp
+            | Self::MetricProp => 1.0,
             // V2 / Sushi V2 / V2Style
-            Self::UniswapV2 | Self::SushiswapV2 | Self::V2Style => {
+            Self::UniswapV2 | Self::SushiswapV2 | Self::V2Style | Self::MetadexBasic => {
                 let mult = 1.0 + 0.15 * sqrt_ratio(amount_usd, 200_000.0);
                 mult.min(2.2)
             }
@@ -355,6 +410,21 @@ impl Protocol {
             Self::ERC4626 => 10,
             Self::AerodromeV2 => 11,
             Self::AerodromeSlipstream => 12,
+            Self::MetadexSlipstreamV3 => 12,
+            Self::MetadexBasic => 20,
+            Self::FermiProp => 21,
+            // Stelaxis (and other Ethereum propAMMs) execute through the generic
+            // LambdaClass PropAMMRouter lane (protocol 22).
+            Self::StelaxisProp => 22,
+            Self::TempestProp => 22,
+            Self::KipseliProp => 22,
+            Self::GoliathProp => 22,
+            Self::BopAmmProp => 22,
+            Self::JoltProp => 22,
+            Self::TaurusFiProp => 22,
+            // Metric pools are not PropAMMRouter-whitelisted and use a non-standard
+            // swap() ABI; execute them via MetricOmmSimpleRouter.exactInputSingle.
+            Self::MetricProp => 23,
             Self::Sky => 13,
             Self::V2Style => 16,
             Self::RocketPool => 15,
@@ -378,6 +448,17 @@ impl Protocol {
                 | Self::FluidDex
                 | Self::AerodromeV2
                 | Self::AerodromeSlipstream
+                | Self::MetadexBasic
+                | Self::MetadexSlipstreamV3
+                | Self::FermiProp
+                | Self::StelaxisProp
+                | Self::TempestProp
+                | Self::KipseliProp
+                | Self::GoliathProp
+                | Self::BopAmmProp
+                | Self::JoltProp
+                | Self::TaurusFiProp
+                | Self::MetricProp
                 | Self::Sky
                 | Self::RocketPool // 固定汇率，零滑点，优先使用
                 | Self::V2Style
@@ -440,11 +521,6 @@ impl CurvePoolType {
             "TwoCryptoNG" => Some(Self::TwoCryptoNG),
             _ => None,
         }
-    }
-
-    /// 转换为 DexRouter Curve 类型 ID（与 DexRouter.CurvePoolType 枚举一致）
-    pub fn to_type_id_v2(&self) -> u8 {
-        self.to_type_id()
     }
 
     pub fn to_type_id(&self) -> u8 {
@@ -566,6 +642,126 @@ mod tests {
             Protocol::from_dex_type("dfsfun_v3"),
             Some(Protocol::UniswapV3)
         );
+    }
+
+    #[test]
+    fn test_metadex_and_new_ethereum_dex_type_aliases() {
+        assert_eq!(
+            Protocol::from_dex_type("metadex_basic"),
+            Some(Protocol::MetadexBasic)
+        );
+        assert_eq!(
+            Protocol::from_dex_type("MetadexBasic"),
+            Some(Protocol::MetadexBasic)
+        );
+        assert_eq!(
+            Protocol::from_dex_type("metadex_slipstream_v3"),
+            Some(Protocol::MetadexSlipstreamV3)
+        );
+        assert_eq!(
+            Protocol::from_dex_type("MetadexSlipstreamV3"),
+            Some(Protocol::MetadexSlipstreamV3)
+        );
+        assert_eq!(
+            Protocol::from_dex_type("pancake_v2"),
+            Some(Protocol::V2Style)
+        );
+        assert_eq!(Protocol::from_dex_type("ring_v2"), Some(Protocol::V2Style));
+        assert_eq!(
+            Protocol::from_dex_type("lista_v3"),
+            Some(Protocol::UniswapV3)
+        );
+
+        assert_eq!(Protocol::MetadexBasic.to_protocol_id(), 20);
+        assert_eq!(Protocol::MetadexSlipstreamV3.to_protocol_id(), 12);
+        assert_eq!(Protocol::V2Style.to_protocol_id(), 16);
+        assert_eq!(Protocol::UniswapV3.to_protocol_id(), 2);
+        assert_eq!(
+            Protocol::from_dex_type("fermi_prop"),
+            Some(Protocol::FermiProp)
+        );
+        assert_eq!(
+            Protocol::from_dex_type("FermiProp"),
+            Some(Protocol::FermiProp)
+        );
+        assert_eq!(Protocol::FermiProp.to_protocol_id(), 21);
+        assert!(Protocol::FermiProp.is_preferred());
+        assert_eq!(
+            Protocol::from_dex_type("bop_amm_prop"),
+            Some(Protocol::BopAmmProp)
+        );
+        assert_eq!(
+            Protocol::from_dex_type("bopamm_prop"),
+            Some(Protocol::BopAmmProp)
+        );
+        assert_eq!(
+            Protocol::from_dex_type("BopAmmProp"),
+            Some(Protocol::BopAmmProp)
+        );
+        assert_eq!(Protocol::BopAmmProp.to_protocol_id(), 22);
+        assert!(Protocol::BopAmmProp.is_preferred());
+        assert_eq!(
+            Protocol::from_dex_type("jolt_prop"),
+            Some(Protocol::JoltProp)
+        );
+        assert_eq!(Protocol::JoltProp.to_protocol_id(), 22);
+        assert!(Protocol::JoltProp.is_preferred());
+        assert_eq!(
+            Protocol::from_dex_type("taurusfi_prop"),
+            Some(Protocol::TaurusFiProp)
+        );
+        assert_eq!(Protocol::TaurusFiProp.to_protocol_id(), 22);
+        assert!(Protocol::TaurusFiProp.is_preferred());
+        assert_eq!(
+            Protocol::from_dex_type("metric_prop"),
+            Some(Protocol::MetricProp)
+        );
+        assert_eq!(Protocol::MetricProp.to_protocol_id(), 23);
+        assert!(Protocol::MetricProp.is_preferred());
+
+        assert_eq!(
+            Protocol::from_dex_type("stelaxis_prop"),
+            Some(Protocol::StelaxisProp)
+        );
+        assert_eq!(
+            Protocol::from_dex_type("StelaxisProp"),
+            Some(Protocol::StelaxisProp)
+        );
+        assert_eq!(Protocol::StelaxisProp.to_protocol_id(), 22);
+        assert!(Protocol::StelaxisProp.is_preferred());
+
+        assert_eq!(
+            Protocol::from_dex_type("tempest_prop"),
+            Some(Protocol::TempestProp)
+        );
+        assert_eq!(
+            Protocol::from_dex_type("TempestProp"),
+            Some(Protocol::TempestProp)
+        );
+        assert_eq!(Protocol::TempestProp.to_protocol_id(), 22);
+        assert!(Protocol::TempestProp.is_preferred());
+
+        assert_eq!(
+            Protocol::from_dex_type("kipseli_prop"),
+            Some(Protocol::KipseliProp)
+        );
+        assert_eq!(
+            Protocol::from_dex_type("KipseliProp"),
+            Some(Protocol::KipseliProp)
+        );
+        assert_eq!(Protocol::KipseliProp.to_protocol_id(), 22);
+        assert!(Protocol::KipseliProp.is_preferred());
+
+        assert_eq!(
+            Protocol::from_dex_type("goliath_prop"),
+            Some(Protocol::GoliathProp)
+        );
+        assert_eq!(
+            Protocol::from_dex_type("GoliathProp"),
+            Some(Protocol::GoliathProp)
+        );
+        assert_eq!(Protocol::GoliathProp.to_protocol_id(), 22);
+        assert!(Protocol::GoliathProp.is_preferred());
     }
 }
 

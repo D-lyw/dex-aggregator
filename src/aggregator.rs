@@ -100,7 +100,9 @@ where
                 .join("\n")
         );
         tracing::warn!("{}", body);
-        notifier.notify("⚠️ Token Decimals 异常", &body).await;
+        tokio::spawn(async move {
+            notifier.notify("⚠️ Token Decimals 异常", &body).await;
+        });
     }
 
     let valid_count = token_decimals.values().filter(|&&d| d > 0).count();
@@ -1110,7 +1112,7 @@ where
             let surplus_value_usd = surplus_output_amount.to::<u128>() as f64
                 / 10f64.powi(output_decimals as i32)
                 * output_token_price_usd;
-            let use_split_for_profit = surplus_value_usd >= SPLIT_ROUTING_THRESHOLD_USD;
+            let use_split_for_profit = surplus_value_usd >= self.config.split_routing_threshold_usd;
 
             // === 优化项: 反向同池复用 (Reverse Same-Pool Reuse) ===
             // 如果输入资产本身是 WETH，且 Step 1 只用了一条 1-hop 的路径
@@ -1238,6 +1240,18 @@ where
         eth_price_usd: f64,
     ) -> AggregatedSwapRoutes {
         let simulated_amount_out = U256::from(result.input_to_output.total_amount_out);
+        let input_to_output_gas: u64 = result
+            .input_to_output
+            .splits
+            .iter()
+            .map(|split| split.gas_estimate)
+            .sum();
+        let profit_to_native_gas: u64 = result
+            .profit_to_native
+            .splits
+            .iter()
+            .map(|split| split.gas_estimate)
+            .sum();
         let input_to_output =
             self.swap_route_builder
                 .build(result.input_to_output, recipient, deadline);
@@ -1251,6 +1265,8 @@ where
             input_to_output,
             profit_to_native,
             estimated_gas: result.total_gas_used,
+            input_to_output_gas,
+            profit_to_native_gas,
             estimated_output: result.total_profit_native,
             estimated_output_usd,
             simulated_amount_out,
@@ -1296,9 +1312,23 @@ where
                 ));
             }
 
-            let amm = state
-                .get(&step.pool)
-                .ok_or_else(|| anyhow::anyhow!("cached route pool missing: {}", step.pool))?;
+            // SwapStep.pool 是链上 DexRouter 实际调用的地址：多数协议与
+            // pool_index.address 一致；Fermi 则是真实 Router，而 StateSpace key 是
+            // 虚拟子池地址，需要反查回池索引中的地址后再查 AMM 状态。
+            let state_pool_address = if state.get(&step.pool).is_some() {
+                step.pool
+            } else {
+                self.pool_index
+                    .resolve_pool_address_for_execution(step.token_in, step.token_out, step.pool)
+                    .ok_or_else(|| anyhow::anyhow!("cached route pool missing: {}", step.pool))?
+            };
+            let amm = state.get(&state_pool_address).ok_or_else(|| {
+                anyhow::anyhow!(
+                    "cached route pool state missing: execution_pool={}, state_pool={}",
+                    step.pool,
+                    state_pool_address
+                )
+            })?;
             let amount_out = amm
                 .simulate_swap(step.token_in, step.token_out, amount_in)
                 .map_err(|e| anyhow::anyhow!("cached route step simulation failed: {}", e))?;
@@ -1417,7 +1447,7 @@ where
                     .unwrap_or(18) as i32,
             )
             * output_token_price_usd;
-        let split = target_output_usd >= SPLIT_ROUTING_THRESHOLD_USD;
+        let split = target_output_usd >= self.config.split_routing_threshold_usd;
 
         match self.compute_liquidation_route_internal(
             request.input_asset,
@@ -1493,7 +1523,7 @@ where
                     .unwrap_or(18) as i32,
             )
             * output_token_price_usd;
-        let use_split = target_output_value_usd >= SPLIT_ROUTING_THRESHOLD_USD;
+        let use_split = target_output_value_usd >= self.config.split_routing_threshold_usd;
 
         match self.compute_liquidation_route_internal(
             current_req.input_asset,
@@ -1555,7 +1585,7 @@ where
                                         .unwrap_or(18) as i32,
                                 )
                                 * output_token_price_usd;
-                            let split = mid_output_usd >= SPLIT_ROUTING_THRESHOLD_USD;
+                            let split = mid_output_usd >= self.config.split_routing_threshold_usd;
 
                             match self.compute_liquidation_route_internal(
                                 current_req.input_asset,
@@ -1616,7 +1646,7 @@ where
                                         .unwrap_or(18) as i32,
                                 )
                                 * output_token_price_usd;
-                            let split = left_output_usd >= SPLIT_ROUTING_THRESHOLD_USD;
+                            let split = left_output_usd >= self.config.split_routing_threshold_usd;
                             final_result = Some(self.compute_liquidation_route_internal(
                                 current_req.input_asset,
                                 current_req.output_asset,
@@ -1823,7 +1853,7 @@ where
                             .unwrap_or(18) as i32,
                     )
                     * output_token_price_usd;
-                let split = target_output_usd >= SPLIT_ROUTING_THRESHOLD_USD;
+                let split = target_output_usd >= self.config.split_routing_threshold_usd;
 
                 if let Ok(top_res) = self.compute_liquidation_route_internal(
                     request.input_asset,
@@ -1986,7 +2016,10 @@ where
                 request.input_amount,
                 request.target_output_amount
             );
-            self.notifier.notify("🚨 清算路由计算失败", &body).await;
+            let notifier = self.notifier.clone();
+            tokio::spawn(async move {
+                notifier.notify("🚨 清算路由计算失败", &body).await;
+            });
         }
 
         Ok(optimization_result)

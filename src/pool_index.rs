@@ -48,6 +48,109 @@ pub struct PoolInfo {
     pub factory_address: Option<Address>,
     /// 池子子类型 (Ekubo config 等)
     pub pool_subtype: Option<String>,
+    /// Fermi PropAMM 部署与报价方向配置（来自 poolindex JSON 的 config 字段）
+    pub fermi_config: Option<FermiPoolConfig>,
+    /// Stelaxis PropAMM 部署与报价方向配置（来自 poolindex JSON 的 config 字段）
+    pub stelaxis_config: Option<StelaxisPoolConfig>,
+    /// Tempest PropAMM 部署与报价方向配置（来自 poolindex JSON 的 config 字段）
+    pub tempest_config: Option<TempestPoolConfig>,
+    /// Kipseli PropAMM 部署与报价方向配置（来自 poolindex JSON 的 config 字段）
+    pub kipseli_config: Option<KipseliPoolConfig>,
+    /// Goliath PropAMM 部署与报价方向配置（来自 poolindex JSON 的 config 字段）
+    pub goliath_config: Option<GoliathPoolConfig>,
+    /// BopAmm PropAMM：address 是虚拟子池，链上执行使用 venue (BopAmm)。
+    pub bopamm_config: Option<BopAmmPoolConfig>,
+    /// Jolt PropAMM：address 是虚拟子池，链上执行使用 venue。
+    pub jolt_config: Option<JoltPoolConfig>,
+    /// TaurusFi PropAMM：address 是虚拟子池，链上执行使用 venue。
+    pub taurusfi_config: Option<TaurusFiPoolConfig>,
+}
+
+/// Fermi PropAMM 配置。
+///
+/// `address` 是 StateSpace 使用的虚拟子池 key；链上 DexRouter 执行时必须使用
+/// `router`。`base_asset` / `quote_asset` 是 Oracle 报价方向，不能使用排序后的
+/// token0/token1 替代。
+#[derive(Clone, Debug)]
+pub struct FermiPoolConfig {
+    pub oracle: Option<Address>,
+    pub router: Address,
+    pub vault: Option<Address>,
+    pub base_asset: Address,
+    pub quote_asset: Address,
+}
+
+/// Stelaxis PropAMM 配置。
+///
+/// `address` / `virtual_address` 是 StateSpace 使用的虚拟子池 key；链上执行时必须
+/// 使用 `router`（venue）。`base_asset` / `quote_asset` 是 oracle 的 pair 方向
+/// （对应 amms `token0` / `token1`），不能使用排序后的 token 替代。
+#[derive(Clone, Debug)]
+pub struct StelaxisPoolConfig {
+    pub oracle: Address,
+    pub router: Address,
+    pub treasury: Option<Address>,
+    pub base_asset: Address,
+    pub quote_asset: Address,
+}
+
+/// Tempest PropAMM 配置。
+///
+/// `address` / `virtual_address` 是 StateSpace 使用的虚拟子池 key；链上执行时必须
+/// 使用 `venue`。Tempest 的 `TempestPropPool::new` 会把 token 按地址排序，
+/// `base_asset` / `quote_asset` 提供 pair 语义，lane 编号由 amms 在初始化时链上解析。
+#[derive(Clone, Debug)]
+pub struct TempestPoolConfig {
+    pub venue: Address,
+    pub oracle: Address,
+    pub vault: Option<Address>,
+    pub base_asset: Address,
+    pub quote_asset: Address,
+    pub lane_token0_to_token1: Option<U256>,
+    pub lane_token1_to_token0: Option<U256>,
+}
+
+/// Kipseli PropAMM 配置。
+///
+/// `address` 是 StateSpace 使用的虚拟子池 key；链上执行必须使用 `venue`
+/// （KipseliPropAMMWrapper）。`base_asset` / `quote_asset` 是 poolindex 给出的
+/// 语义方向，amms 的 `KipseliPropPool::new` 会按地址排序并内部推导 chunk index。
+#[derive(Clone, Debug)]
+pub struct KipseliPoolConfig {
+    pub venue: Address,
+    pub base_asset: Address,
+    pub quote_asset: Address,
+}
+
+/// Goliath PropAMM 配置。
+///
+/// `address` 是 StateSpace 使用的虚拟子池 key；链上执行必须使用 `venue`
+/// （GoliathAMM）。Goliath 的 base/quote 方向不能由 token 地址排序推断，
+/// 必须保留 poolindex config 中的语义方向。
+#[derive(Clone, Debug)]
+pub struct GoliathPoolConfig {
+    pub venue: Address,
+    pub base_asset: Address,
+    pub quote_asset: Address,
+}
+
+/// BopAmm PropAMM 配置（poolindex 的 `bop_amm_prop` 记录）。
+/// `address` 是 asset/USDC 虚拟子池；执行入口是 `BopAmm` 核心合约 venue。
+#[derive(Clone, Debug)]
+pub struct BopAmmPoolConfig {
+    pub venue: Address,
+}
+
+/// Jolt PropAMM 配置。执行入口是 venue；base/quote 由 amms 按 token 排序内部推导。
+#[derive(Clone, Debug)]
+pub struct JoltPoolConfig {
+    pub venue: Address,
+}
+
+/// TaurusFi PropAMM 配置。执行入口是 venue；getPool 方向由 amms init 链上校正。
+#[derive(Clone, Debug)]
+pub struct TaurusFiPoolConfig {
+    pub venue: Address,
 }
 
 /// 代币信息
@@ -62,6 +165,55 @@ pub struct TokenInfo {
 }
 
 impl PoolInfo {
+    /// 链上 DexRouter `SwapStep.pool` 使用的池地址。
+    ///
+    /// Fermi 的 `address` 是虚拟子池地址（StateSpace key），链上执行必须传真实 Router。
+    pub fn execution_pool_address(&self) -> Address {
+        match self.protocol {
+            Protocol::FermiProp => self
+                .fermi_config
+                .as_ref()
+                .map(|cfg| cfg.router)
+                .unwrap_or(self.address),
+            Protocol::StelaxisProp => self
+                .stelaxis_config
+                .as_ref()
+                .map(|cfg| cfg.router)
+                .unwrap_or(self.address),
+            Protocol::TempestProp => self
+                .tempest_config
+                .as_ref()
+                .map(|cfg| cfg.venue)
+                .unwrap_or(self.address),
+            Protocol::KipseliProp => self
+                .kipseli_config
+                .as_ref()
+                .map(|cfg| cfg.venue)
+                .unwrap_or(self.address),
+            Protocol::GoliathProp => self
+                .goliath_config
+                .as_ref()
+                .map(|cfg| cfg.venue)
+                .unwrap_or(self.address),
+            Protocol::BopAmmProp => self
+                .bopamm_config
+                .as_ref()
+                .map(|cfg| cfg.venue)
+                .unwrap_or(self.address),
+            Protocol::JoltProp => self
+                .jolt_config
+                .as_ref()
+                .map(|cfg| cfg.venue)
+                .unwrap_or(self.address),
+            Protocol::TaurusFiProp => self
+                .taurusfi_config
+                .as_ref()
+                .map(|cfg| cfg.venue)
+                .unwrap_or(self.address),
+            _ => self.address,
+        }
+    }
+
     /// 获取协议优先级（数值越小优先级越高）
     /// 用于在有限的搜索空间中优先选择高质量/高流动性的协议
     pub fn protocol_priority(&self) -> u8 {
@@ -72,6 +224,17 @@ impl PoolInfo {
             Protocol::UniswapV4 => 1,
             Protocol::AerodromeSlipstream => 1,
             Protocol::AerodromeV2 => 1,
+            Protocol::MetadexSlipstreamV3 => 1,
+            Protocol::MetadexBasic => 1,
+            Protocol::FermiProp => 0,
+            Protocol::StelaxisProp => 0,
+            Protocol::TempestProp => 0,
+            Protocol::KipseliProp => 0,
+            Protocol::GoliathProp => 0,
+            Protocol::BopAmmProp => 0,
+            Protocol::JoltProp => 0,
+            Protocol::TaurusFiProp => 0,
+            Protocol::MetricProp => 0,
             // Tier 2: 稳定币/特定资产优势协议
             Protocol::Curve => 2,
 
@@ -205,9 +368,7 @@ impl PoolIndex {
 
         // 按协议优先级排序
         // 确保在路径查找限制池子数量时（如 Bridge Path 取前 10），优先保留高质量协议
-        for pools in pair_to_pools.values_mut() {
-            pools.sort_by_key(|p| p.protocol_priority());
-        }
+        sort_pools_by_priority_and_liquidity(&mut pair_to_pools);
 
         tracing::info!(
             "Loaded {} pools, {} pairs, {} tokens",
@@ -245,6 +406,25 @@ impl PoolIndex {
     /// 根据地址获取池子信息
     pub fn get_pool_by_address(&self, address: Address) -> Option<Arc<PoolInfo>> {
         self.all_pools.get(&address).cloned()
+    }
+
+    /// 将链上 SwapStep 的 pool 地址解析为 pool_index / StateSpace 的池地址。
+    ///
+    /// 绝大多数协议两者一致；Fermi 的 `SwapStep.pool` 是真实 Router，而
+    /// StateSpace key 是虚拟子池地址，需要按 token 对 + Router 反查。
+    pub fn resolve_pool_address_for_execution(
+        &self,
+        token_in: Address,
+        token_out: Address,
+        execution_pool: Address,
+    ) -> Option<Address> {
+        if let Some(pool) = self.get_pool_by_address(execution_pool) {
+            return Some(pool.address);
+        }
+        self.get_pools_for_pair(token_in, token_out)
+            .iter()
+            .find(|pool| pool.execution_pool_address() == execution_pool)
+            .map(|pool| pool.address)
     }
 
     /// 获取所有已索引的 token
@@ -301,9 +481,7 @@ impl PoolIndex {
             }
         }
 
-        for pools in pair_to_pools.values_mut() {
-            pools.sort_by_key(|p| p.protocol_priority());
-        }
+        sort_pools_by_priority_and_liquidity(&mut pair_to_pools);
 
         Self {
             normalizer: self.normalizer.clone(),
@@ -311,6 +489,22 @@ impl PoolIndex {
             all_pools,
             token_to_pools,
         }
+    }
+}
+
+fn sort_pools_by_priority_and_liquidity(
+    pair_to_pools: &mut HashMap<TokenPair, Vec<Arc<PoolInfo>>>,
+) {
+    for pools in pair_to_pools.values_mut() {
+        pools.sort_by(|a, b| {
+            a.protocol_priority()
+                .cmp(&b.protocol_priority())
+                .then_with(|| {
+                    b.liquidity_usd
+                        .unwrap_or(0.0)
+                        .total_cmp(&a.liquidity_usd.unwrap_or(0.0))
+                })
+        });
     }
 }
 
@@ -356,6 +550,62 @@ struct RawPoolJson {
     /// Ekubo config (used as pool_subtype if pool_subtype is None)
     #[serde(default)]
     config: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct RawFermiConfig {
+    #[serde(default)]
+    oracle: Option<String>,
+    router: String,
+    #[serde(default)]
+    vault: Option<String>,
+    base_asset: String,
+    quote_asset: String,
+}
+
+#[derive(Deserialize)]
+struct RawStelaxisConfig {
+    oracle: String,
+    router: String,
+    #[serde(default)]
+    treasury: Option<String>,
+    base_asset: String,
+    quote_asset: String,
+}
+
+#[derive(Deserialize)]
+struct RawTempestConfig {
+    venue: String,
+    oracle: String,
+    #[serde(default)]
+    vault: Option<String>,
+    base_asset: String,
+    quote_asset: String,
+    #[serde(default)]
+    lane_token0_to_token1: Option<String>,
+    #[serde(default)]
+    lane_token1_to_token0: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct RawKipseliConfig {
+    venue: String,
+    base_asset: String,
+    quote_asset: String,
+}
+
+#[derive(Deserialize)]
+struct RawGoliathConfig {
+    venue: String,
+    base_asset: String,
+    quote_asset: String,
+}
+
+/// 三种新 PropAMM 在 poolindex 中的 config 都有 `venue` 字段（其余附加字段忽略）。
+/// `jolt_prop` 还含 owner/vault/virtual_address，`bop_amm_prop` 还含 asset_configs 等。
+#[derive(Deserialize)]
+struct RawVenueConfig {
+    venue: String,
 }
 
 #[derive(Deserialize)]
@@ -493,6 +743,92 @@ fn parse_pool_json_with_normalizer(
         .and_then(|h| Address::from_str(h.trim()).ok())
         .filter(|a| *a != Address::ZERO);
 
+    let fermi_config = if protocol == Protocol::FermiProp {
+        parse_fermi_config(raw.config.as_deref())
+    } else {
+        None
+    };
+    if protocol == Protocol::FermiProp && fermi_config.is_none() {
+        warn!(
+            address = %address,
+            "Fermi pool missing valid config JSON (router/base_asset/quote_asset)"
+        );
+    }
+
+    let stelaxis_config = if protocol == Protocol::StelaxisProp {
+        parse_stelaxis_config(raw.config.as_deref())
+    } else {
+        None
+    };
+    if protocol == Protocol::StelaxisProp && stelaxis_config.is_none() {
+        warn!(
+            address = %address,
+            "Stelaxis pool missing valid config JSON (router/oracle/base_asset/quote_asset)"
+        );
+    }
+
+    let tempest_config = if protocol == Protocol::TempestProp {
+        parse_tempest_config(raw.config.as_deref())
+    } else {
+        None
+    };
+    if protocol == Protocol::TempestProp && tempest_config.is_none() {
+        warn!(
+            address = %address,
+            "Tempest pool missing valid config JSON (venue/oracle/base_asset/quote_asset)"
+        );
+    }
+
+    let kipseli_config = if protocol == Protocol::KipseliProp {
+        parse_kipseli_config(raw.config.as_deref())
+    } else {
+        None
+    };
+    if protocol == Protocol::KipseliProp && kipseli_config.is_none() {
+        warn!(
+            address = %address,
+            "Kipseli pool missing valid config JSON (venue/base_asset/quote_asset)"
+        );
+    }
+
+    let goliath_config = if protocol == Protocol::GoliathProp {
+        parse_goliath_config(raw.config.as_deref())
+    } else {
+        None
+    };
+    if protocol == Protocol::GoliathProp && goliath_config.is_none() {
+        warn!(
+            address = %address,
+            "Goliath pool missing valid config JSON (venue/base_asset/quote_asset)"
+        );
+    }
+
+    let bopamm_config = if protocol == Protocol::BopAmmProp {
+        parse_venue_config(raw.config.as_deref(), "BopAmm").map(|venue| BopAmmPoolConfig { venue })
+    } else {
+        None
+    };
+    if protocol == Protocol::BopAmmProp && bopamm_config.is_none() {
+        warn!(address = %address, "BopAmm pool missing valid config JSON (venue)");
+    }
+    let jolt_config = if protocol == Protocol::JoltProp {
+        parse_venue_config(raw.config.as_deref(), "Jolt").map(|venue| JoltPoolConfig { venue })
+    } else {
+        None
+    };
+    if protocol == Protocol::JoltProp && jolt_config.is_none() {
+        warn!(address = %address, "Jolt pool missing valid config JSON (venue)");
+    }
+    let taurusfi_config = if protocol == Protocol::TaurusFiProp {
+        parse_venue_config(raw.config.as_deref(), "TaurusFi")
+            .map(|venue| TaurusFiPoolConfig { venue })
+    } else {
+        None
+    };
+    if protocol == Protocol::TaurusFiProp && taurusfi_config.is_none() {
+        warn!(address = %address, "TaurusFi pool missing valid config JSON (venue)");
+    }
+
     let vault_address = raw
         .vault_address
         .as_ref()
@@ -547,6 +883,11 @@ fn parse_pool_json_with_normalizer(
             | Protocol::ERC4626
             | Protocol::Sky
             | Protocol::RocketPool
+            | Protocol::StelaxisProp
+            // Metric pool getImmutables() deliberately uses base/quote order
+            // (e.g. WETH <> USDC is NOT ascending address order). zeroForOne
+            // must follow the real token0/token1 indices.
+            | Protocol::MetricProp
     );
 
     if needs_sorting && tokens.len() >= 2 {
@@ -640,6 +981,37 @@ fn parse_pool_json_with_normalizer(
                 address
             }
         }
+        Protocol::FermiProp => {
+            // Fermi 的 address 是 poolindex 生成的虚拟子池地址（StateSpace key），
+            // 必须与 amms 的 virtual_address 一致；链上执行地址由
+            // `execution_pool_address()` 返回 config.router。
+            address
+        }
+        Protocol::StelaxisProp => {
+            // Stelaxis 的 address 是 poolindex 生成的虚拟子池地址（StateSpace key）；
+            // 链上执行地址（venue/router）由 `execution_pool_address()` 返回 config.router。
+            address
+        }
+        Protocol::TempestProp => {
+            // Tempest 的 address 是 poolindex 生成的虚拟子池地址（StateSpace key）；
+            // 链上执行地址（venue）由 `execution_pool_address()` 返回 config.venue。
+            address
+        }
+        Protocol::KipseliProp => {
+            // Kipseli 的 address 是 poolindex 生成的虚拟子池地址（StateSpace key）；
+            // 链上执行地址（wrapper）由 `execution_pool_address()` 返回 config.venue。
+            address
+        }
+        Protocol::GoliathProp => {
+            // Goliath 的 address 是 poolindex 生成的虚拟子池地址（StateSpace key）；
+            // 链上执行地址（GoliathAMM）由 `execution_pool_address()` 返回 config.venue。
+            address
+        }
+        Protocol::BopAmmProp | Protocol::JoltProp | Protocol::TaurusFiProp => {
+            // 三者 address 都是 poolindex 生成的虚拟子池地址（StateSpace key）；
+            // 链上执行使用 config.venue，与 amms 虚拟地址约定一致。
+            address
+        }
         // All other protocols use the standard pool contract address
         _ => address,
     };
@@ -676,7 +1048,185 @@ fn parse_pool_json_with_normalizer(
             .as_ref()
             .map(|s| s.trim().to_string())
             .or_else(|| raw.config.as_ref().map(|s| s.trim().to_string())),
+        fermi_config,
+        stelaxis_config,
+        tempest_config,
+        kipseli_config,
+        goliath_config,
+        bopamm_config,
+        jolt_config,
+        taurusfi_config,
     })
+}
+
+fn parse_fermi_config(config_str: Option<&str>) -> Option<FermiPoolConfig> {
+    let config_str = config_str?;
+    let parsed: RawFermiConfig = match serde_json::from_str(config_str) {
+        Ok(value) => value,
+        Err(e) => {
+            warn!(error = %e, "Failed to parse Fermi config JSON");
+            return None;
+        }
+    };
+
+    fn parse_address(field: &str, value: &str) -> Option<Address> {
+        match Address::from_str(value.trim()) {
+            Ok(addr) => Some(addr),
+            Err(e) => {
+                warn!(field, value, error = %e, "Invalid Fermi config address");
+                None
+            }
+        }
+    }
+
+    Some(FermiPoolConfig {
+        oracle: match parsed.oracle.as_deref() {
+            Some(value) => Some(parse_address("oracle", value)?),
+            None => None,
+        },
+        router: parse_address("router", &parsed.router)?,
+        vault: match parsed.vault.as_deref() {
+            Some(value) => Some(parse_address("vault", value)?),
+            None => None,
+        },
+        base_asset: parse_address("base_asset", &parsed.base_asset)?,
+        quote_asset: parse_address("quote_asset", &parsed.quote_asset)?,
+    })
+}
+
+fn parse_stelaxis_config(config_str: Option<&str>) -> Option<StelaxisPoolConfig> {
+    let config_str = config_str?;
+    let parsed: RawStelaxisConfig = match serde_json::from_str(config_str) {
+        Ok(value) => value,
+        Err(e) => {
+            warn!(error = %e, "Failed to parse Stelaxis config JSON");
+            return None;
+        }
+    };
+
+    fn parse_address(field: &str, value: &str) -> Option<Address> {
+        match Address::from_str(value.trim()) {
+            Ok(addr) => Some(addr),
+            Err(e) => {
+                warn!(field, value, error = %e, "Invalid Stelaxis config address");
+                None
+            }
+        }
+    }
+
+    Some(StelaxisPoolConfig {
+        oracle: parse_address("oracle", &parsed.oracle)?,
+        router: parse_address("router", &parsed.router)?,
+        treasury: match parsed.treasury.as_deref() {
+            Some(value) => Some(parse_address("treasury", value)?),
+            None => None,
+        },
+        base_asset: parse_address("base_asset", &parsed.base_asset)?,
+        quote_asset: parse_address("quote_asset", &parsed.quote_asset)?,
+    })
+}
+
+fn parse_tempest_config(config_str: Option<&str>) -> Option<TempestPoolConfig> {
+    let config_str = config_str?;
+    let parsed: RawTempestConfig = match serde_json::from_str(config_str) {
+        Ok(value) => value,
+        Err(e) => {
+            warn!(error = %e, "Failed to parse Tempest config JSON");
+            return None;
+        }
+    };
+
+    fn parse_address(field: &str, value: &str) -> Option<Address> {
+        match Address::from_str(value.trim()) {
+            Ok(addr) => Some(addr),
+            Err(e) => {
+                warn!(field, value, error = %e, "Invalid Tempest config address");
+                None
+            }
+        }
+    }
+
+    let parse_lane = |field: &str, value: Option<&str>| -> Option<U256> {
+        let value = value?;
+        match U256::from_str(value.trim()) {
+            Ok(lane) => Some(lane),
+            Err(e) => {
+                warn!(field, value, error = %e, "Invalid Tempest lane value");
+                None
+            }
+        }
+    };
+
+    Some(TempestPoolConfig {
+        venue: parse_address("venue", &parsed.venue)?,
+        oracle: parse_address("oracle", &parsed.oracle)?,
+        vault: match parsed.vault.as_deref() {
+            Some(value) => Some(parse_address("vault", value)?),
+            None => None,
+        },
+        base_asset: parse_address("base_asset", &parsed.base_asset)?,
+        quote_asset: parse_address("quote_asset", &parsed.quote_asset)?,
+        lane_token0_to_token1: parse_lane(
+            "lane_token0_to_token1",
+            parsed.lane_token0_to_token1.as_deref(),
+        ),
+        lane_token1_to_token0: parse_lane(
+            "lane_token1_to_token0",
+            parsed.lane_token1_to_token0.as_deref(),
+        ),
+    })
+}
+
+fn parse_kipseli_config(config_str: Option<&str>) -> Option<KipseliPoolConfig> {
+    let config_str = config_str?;
+    let parsed: RawKipseliConfig = match serde_json::from_str(config_str) {
+        Ok(value) => value,
+        Err(e) => {
+            warn!(error = %e, "Failed to parse Kipseli config JSON");
+            return None;
+        }
+    };
+
+    Some(KipseliPoolConfig {
+        venue: Address::from_str(parsed.venue.trim()).ok()?,
+        base_asset: Address::from_str(parsed.base_asset.trim()).ok()?,
+        quote_asset: Address::from_str(parsed.quote_asset.trim()).ok()?,
+    })
+}
+
+fn parse_goliath_config(config_str: Option<&str>) -> Option<GoliathPoolConfig> {
+    let config_str = config_str?;
+    let parsed: RawGoliathConfig = match serde_json::from_str(config_str) {
+        Ok(value) => value,
+        Err(e) => {
+            warn!(error = %e, "Failed to parse Goliath config JSON");
+            return None;
+        }
+    };
+
+    Some(GoliathPoolConfig {
+        venue: Address::from_str(parsed.venue.trim()).ok()?,
+        base_asset: Address::from_str(parsed.base_asset.trim()).ok()?,
+        quote_asset: Address::from_str(parsed.quote_asset.trim()).ok()?,
+    })
+}
+
+fn parse_venue_config(config_str: Option<&str>, protocol: &str) -> Option<Address> {
+    let config_str = config_str?;
+    let parsed: RawVenueConfig = match serde_json::from_str(config_str) {
+        Ok(value) => value,
+        Err(e) => {
+            warn!(error = %e, protocol, "Failed to parse venue config JSON");
+            return None;
+        }
+    };
+    match Address::from_str(parsed.venue.trim()) {
+        Ok(venue) => Some(venue),
+        Err(e) => {
+            warn!(error = %e, protocol, "Invalid venue in config JSON");
+            None
+        }
+    }
 }
 
 #[cfg(test)]
@@ -813,6 +1363,27 @@ mod tests {
     }
 
     #[test]
+    fn test_metadex_pools_parse_with_liquidity_and_fields() {
+        let basic = parse_pool_json(
+            r#"{"pool_type":"standard","dex_type":"metadex_basic","address":"0x0eae71e147add28db8533d957817ff4e0857261a","token0":"0x9bf2b2f57a2968a0e81546ed50cbbbb7c9d6e05e","token1":"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48","fee_tier":10,"total_liquidity_usd":3001.5,"config":"{\"stable\":true}"}"#,
+        )
+        .unwrap();
+        assert_eq!(basic.protocol, Protocol::MetadexBasic);
+        assert_eq!(basic.fee_tier, Some(10));
+        assert_eq!(basic.liquidity_usd, Some(3001.5));
+        assert_eq!(basic.tokens.len(), 2);
+
+        let slipstream = parse_pool_json(
+            r#"{"pool_type":"standard","dex_type":"metadex_slipstream_v3","address":"0x2d90ebffc87bbe29e4d78e7627adfe9d0f3d7978","token0":"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48","token1":"0xdac17f958d2ee523a2206206994597c13d831ec7","fee_tier":10,"tick_spacing":1,"total_liquidity_usd":4743738.25}"#,
+        )
+        .unwrap();
+        assert_eq!(slipstream.protocol, Protocol::MetadexSlipstreamV3);
+        assert_eq!(slipstream.fee_tier, Some(10));
+        assert_eq!(slipstream.tick_spacing, Some(1));
+        assert_eq!(slipstream.liquidity_usd, Some(4743738.25));
+    }
+
+    #[test]
     fn test_rocketpool_token_order_preserved() {
         let json = r#"{"pool_type":"standard","dex_type":"rocketpool","address":"0xce15294273cfb9d9b628f4d61636623decdf4fdc","token0":"0xae78736cd615f374d3085123a210448e74fc6393","token1":"0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}"#;
 
@@ -920,5 +1491,222 @@ mod tests {
                 .len(),
             0
         );
+    }
+
+    #[test]
+    fn test_parse_fermi_pool_config_and_execution_address() {
+        let json = r#"{"address":"0xebdec197da91e9316fe0e52df29adb95804b78f2","config":"{\"base_asset\":\"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2\",\"oracle\":\"0x10e1a2b624e14ac59426199e520320313a98b0be\",\"quote_asset\":\"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48\",\"router\":\"0xf6d5b2fefec7b420d9990b95790adfd3d4c4f977\",\"vault\":\"0x585d44727129b9c69791b10238ca605932938b4f\",\"virtual_address\":\"0xebdec197da91e9316fe0e52df29adb95804b78f2\"}","created_at_block":0,"dex_type":"fermi_prop","factory":"0x10e1a2b624e14ac59426199e520320313a98b0be","fee_tier":0,"hooks":"0x0000000000000000000000000000000000000000","pool_type":"standard","token0":"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48","token1":"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2","total_liquidity_usd":2233726.537426347}"#;
+
+        let usdc = Address::from_str("0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48").unwrap();
+        let weth = Address::from_str("0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2").unwrap();
+        let router = Address::from_str("0xf6d5b2fefec7b420d9990b95790adfd3d4c4f977").unwrap();
+        let virtual_addr = Address::from_str("0xebdec197da91e9316fe0e52df29adb95804b78f2").unwrap();
+
+        let pool = Arc::new(parse_pool_json(json).unwrap());
+        assert_eq!(pool.protocol, Protocol::FermiProp);
+        assert_eq!(pool.address, virtual_addr);
+        assert_eq!(pool.execution_pool_address(), router);
+        assert!(pool.supports_swap(usdc, weth));
+        let cfg = pool.fermi_config.as_ref().expect("fermi config");
+        assert_eq!(cfg.router, router);
+        assert_eq!(cfg.base_asset, weth);
+        assert_eq!(cfg.quote_asset, usdc);
+        assert_eq!(cfg.oracle, Some(pool.factory.unwrap()));
+
+        let mut pair_to_pools = HashMap::new();
+        let mut all_pools = HashMap::new();
+        let mut token_to_pools = HashMap::new();
+        all_pools.insert(pool.address, pool.clone());
+        for pair in pool.get_pairs() {
+            pair_to_pools
+                .entry(pair)
+                .or_insert_with(Vec::new)
+                .push(pool.clone());
+        }
+        for token in &pool.tokens {
+            token_to_pools
+                .entry(token.normalized)
+                .or_insert_with(Vec::new)
+                .push(pool.clone());
+        }
+        let index = PoolIndex {
+            normalizer: AddressNormalizer::default(),
+            pair_to_pools,
+            all_pools,
+            token_to_pools,
+        };
+        assert_eq!(
+            index.resolve_pool_address_for_execution(usdc, weth, router),
+            Some(virtual_addr)
+        );
+    }
+
+    #[test]
+    fn test_parse_stelaxis_pool_config_and_execution_address() {
+        let json = r#"{"address":"0xd665e0e479ad3238b6d13d44451e5efa323acb46","config":"{\"base_asset\":\"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48\",\"oracle\":\"0x07f04d0346a8b8584d4c35d88b4af42de34d8e71\",\"quote_asset\":\"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2\",\"router\":\"0x77047af6cd8f7f84d96a020a2833d24916b75fde\",\"treasury\":\"0xb5378cf59f35e6e8bf5679ec6c22d1c5ff912433\",\"virtual_address\":\"0xd665e0e479ad3238b6d13d44451e5efa323acb46\"}","created_at_block":0,"dex_type":"stelaxis_prop","factory":"0x77047af6cd8f7f84d96a020a2833d24916b75fde","fee_tier":0,"hooks":"0x0000000000000000000000000000000000000000","pool_type":"standard","token0":"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48","token1":"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2","total_liquidity_usd":541807.888749631}"#;
+
+        let usdc = Address::from_str("0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48").unwrap();
+        let weth = Address::from_str("0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2").unwrap();
+        let venue = Address::from_str("0x77047af6cd8f7f84d96a020a2833d24916b75fde").unwrap();
+        let oracle = Address::from_str("0x07f04d0346a8b8584d4c35d88b4af42de34d8e71").unwrap();
+        let treasury = Address::from_str("0xb5378cf59f35e6e8bf5679ec6c22d1c5ff912433").unwrap();
+        let virtual_addr = Address::from_str("0xd665e0e479ad3238b6d13d44451e5efa323acb46").unwrap();
+
+        let pool = Arc::new(parse_pool_json(json).unwrap());
+        assert_eq!(pool.protocol, Protocol::StelaxisProp);
+        assert_eq!(pool.address, virtual_addr);
+        assert_eq!(pool.execution_pool_address(), venue);
+        assert!(pool.supports_swap(usdc, weth));
+
+        let cfg = pool.stelaxis_config.as_ref().expect("stelaxis config");
+        assert_eq!(cfg.router, venue);
+        assert_eq!(cfg.oracle, oracle);
+        assert_eq!(cfg.treasury, Some(treasury));
+        assert_eq!(cfg.base_asset, usdc);
+        assert_eq!(cfg.quote_asset, weth);
+
+        // Only the protocol-specific state-space virtual address is indexed; execution
+        // must resolve back to the shared Stelaxis venue through the token pair.
+        let mut pair_to_pools = HashMap::new();
+        let mut all_pools = HashMap::new();
+        let mut token_to_pools = HashMap::new();
+        all_pools.insert(pool.address, pool.clone());
+        for pair in pool.get_pairs() {
+            pair_to_pools
+                .entry(pair)
+                .or_insert_with(Vec::new)
+                .push(pool.clone());
+        }
+        for token in &pool.tokens {
+            token_to_pools
+                .entry(token.normalized)
+                .or_insert_with(Vec::new)
+                .push(pool.clone());
+        }
+        let index = PoolIndex {
+            normalizer: AddressNormalizer::default(),
+            pair_to_pools,
+            all_pools,
+            token_to_pools,
+        };
+        assert_eq!(
+            index.resolve_pool_address_for_execution(usdc, weth, venue),
+            Some(virtual_addr)
+        );
+    }
+
+    #[test]
+    fn test_stelaxis_tokens_keep_base_quote_order() {
+        let json = r#"{"address":"0xd665e0e479ad3238b6d13d44451e5efa323acb46","config":"{\"base_asset\":\"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2\",\"oracle\":\"0x07f04d0346a8b8584d4c35d88b4af42de34d8e71\",\"quote_asset\":\"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48\",\"router\":\"0x77047af6cd8f7f84d96a020a2833d24916b75fde\",\"virtual_address\":\"0xd665e0e479ad3238b6d13d44451e5efa323acb46\"}","created_at_block":0,"dex_type":"stelaxis_prop","factory":"0x77047af6cd8f7f84d96a020a2833d24916b75fde","fee_tier":0,"hooks":"0x0000000000000000000000000000000000000000","pool_type":"standard","token0":"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2","token1":"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48","total_liquidity_usd":1.0}"#;
+
+        let weth = Address::from_str("0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2").unwrap();
+        let usdc = Address::from_str("0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48").unwrap();
+        let pool = parse_pool_json(json).unwrap();
+
+        // Stelaxis uses the oracle pair order (token0 = base_asset), which is not
+        // necessarily sorted by address.
+        assert_eq!(pool.tokens[0].address, weth);
+        assert_eq!(pool.tokens[1].address, usdc);
+        let cfg = pool.stelaxis_config.as_ref().expect("stelaxis config");
+        assert_eq!(cfg.base_asset, weth);
+        assert_eq!(cfg.quote_asset, usdc);
+    }
+
+    #[test]
+    fn test_parse_tempest_pool_config_and_execution_address() {
+        let json = r#"{"address":"0xb4913b3ce3c32e2c5686cc627cda9b603172c07f","config":"{\"base_asset\":\"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2\",\"lane_token0_to_token1\":\"19533097958289467245621717962141163844889401528174516477139368974713356542800\",\"lane_token1_to_token0\":\"19533097958289467245621717962141163844889401528174516477139368974713356542800\",\"oracle\":\"0xda7afeed021eafc1c1af9c362de477dad0396b81\",\"quote_asset\":\"0xdac17f958d2ee523a2206206994597c13d831ec7\",\"vault\":\"0xc9d748e601d9984a43da0b80e5b91dc28d31d9fb\",\"venue\":\"0x00000003f1ec2379e79f58e12ec6c4f51ee92149\",\"virtual_address\":\"0xb4913b3ce3c32e2c5686cc627cda9b603172c07f\"}","created_at_block":0,"dex_type":"tempest_prop","factory":"0x00000003f1ec2379e79f58e12ec6c4f51ee92149","fee_tier":0,"hooks":"0x0000000000000000000000000000000000000000","pool_type":"standard","token0":"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2","token1":"0xdac17f958d2ee523a2206206994597c13d831ec7","total_liquidity_usd":55453.4898139792}"#;
+
+        let weth = Address::from_str("0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2").unwrap();
+        let usdt = Address::from_str("0xdac17f958d2ee523a2206206994597c13d831ec7").unwrap();
+        let venue = Address::from_str("0x00000003f1ec2379e79f58e12ec6c4f51ee92149").unwrap();
+        let oracle = Address::from_str("0xda7afeed021eafc1c1af9c362de477dad0396b81").unwrap();
+        let vault = Address::from_str("0xc9d748e601d9984a43da0b80e5b91dc28d31d9fb").unwrap();
+        let virtual_addr = Address::from_str("0xb4913b3ce3c32e2c5686cc627cda9b603172c07f").unwrap();
+
+        let pool = Arc::new(parse_pool_json(json).unwrap());
+        assert_eq!(pool.protocol, Protocol::TempestProp);
+        assert_eq!(pool.address, virtual_addr);
+        assert_eq!(pool.execution_pool_address(), venue);
+        assert!(pool.supports_swap(weth, usdt));
+
+        let cfg = pool.tempest_config.as_ref().expect("tempest config");
+        assert_eq!(cfg.venue, venue);
+        assert_eq!(cfg.oracle, oracle);
+        assert_eq!(cfg.vault, Some(vault));
+        assert_eq!(cfg.base_asset, weth);
+        assert_eq!(cfg.quote_asset, usdt);
+        let expected_lane = U256::from_str(
+            "19533097958289467245621717962141163844889401528174516477139368974713356542800",
+        )
+        .unwrap();
+        assert_eq!(cfg.lane_token0_to_token1, Some(expected_lane));
+        assert_eq!(cfg.lane_token1_to_token0, Some(expected_lane));
+
+        let mut pair_to_pools = HashMap::new();
+        let mut all_pools = HashMap::new();
+        let mut token_to_pools = HashMap::new();
+        all_pools.insert(pool.address, pool.clone());
+        for pair in pool.get_pairs() {
+            pair_to_pools
+                .entry(pair)
+                .or_insert_with(Vec::new)
+                .push(pool.clone());
+        }
+        for token in &pool.tokens {
+            token_to_pools
+                .entry(token.normalized)
+                .or_insert_with(Vec::new)
+                .push(pool.clone());
+        }
+        let index = PoolIndex {
+            normalizer: AddressNormalizer::default(),
+            pair_to_pools,
+            all_pools,
+            token_to_pools,
+        };
+        assert_eq!(
+            index.resolve_pool_address_for_execution(weth, usdt, venue),
+            Some(virtual_addr)
+        );
+    }
+
+    #[test]
+    fn test_parse_kipseli_pool_config_and_execution_address() {
+        let json = r#"{"address":"0xb586718d0b5717378638d6edaef8b40b71b3184b","config":"{\"base_asset\":\"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2\",\"quote_asset\":\"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48\",\"venue\":\"0x71e790dd841c8a9061487cb3e78c288e75ce0b3d\",\"virtual_address\":\"0xb586718d0b5717378638d6edaef8b40b71b3184b\"}","dex_type":"kipseli_prop","pool_type":"standard","token0":"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48","token1":"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"}"#;
+
+        let usdc = Address::from_str("0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48").unwrap();
+        let weth = Address::from_str("0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2").unwrap();
+        let venue = Address::from_str("0x71e790dd841c8a9061487cb3e78c288e75ce0b3d").unwrap();
+        let virtual_addr = Address::from_str("0xb586718d0b5717378638d6edaef8b40b71b3184b").unwrap();
+
+        let pool = parse_pool_json(json).unwrap();
+        assert_eq!(pool.protocol, Protocol::KipseliProp);
+        assert_eq!(pool.address, virtual_addr);
+        assert_eq!(pool.execution_pool_address(), venue);
+        let cfg = pool.kipseli_config.as_ref().expect("kipseli config");
+        assert_eq!(cfg.venue, venue);
+        assert_eq!(cfg.base_asset, weth);
+        assert_eq!(cfg.quote_asset, usdc);
+        assert!(pool.supports_swap(usdc, weth));
+    }
+
+    #[test]
+    fn test_parse_goliath_pool_config_and_execution_address() {
+        let json = r#"{"address":"0xa6c0e4db4a18669cc4f0de48ad5baa8eae809cbb","config":"{\"base_asset\":\"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2\",\"quote_asset\":\"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48\",\"venue\":\"0x4367985a63063fc970b009c6e599e9225181f551\",\"virtual_address\":\"0xa6c0e4db4a18669cc4f0de48ad5baa8eae809cbb\"}","dex_type":"goliath_prop","pool_type":"standard","token0":"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48","token1":"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"}"#;
+
+        let usdc = Address::from_str("0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48").unwrap();
+        let weth = Address::from_str("0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2").unwrap();
+        let venue = Address::from_str("0x4367985a63063fc970b009c6e599e9225181f551").unwrap();
+        let virtual_addr = Address::from_str("0xa6c0e4db4a18669cc4f0de48ad5baa8eae809cbb").unwrap();
+
+        let pool = parse_pool_json(json).unwrap();
+        assert_eq!(pool.protocol, Protocol::GoliathProp);
+        assert_eq!(pool.address, virtual_addr);
+        assert_eq!(pool.execution_pool_address(), venue);
+        let cfg = pool.goliath_config.as_ref().expect("goliath config");
+        assert_eq!(cfg.venue, venue);
+        assert_eq!(cfg.base_asset, weth);
+        assert_eq!(cfg.quote_asset, usdc);
+        assert!(pool.supports_swap(usdc, weth));
     }
 }

@@ -13,11 +13,11 @@ pub mod types;
 
 pub use aggregator::DexAggregator;
 pub use amm_builder::{build_amm_from_pool_info, build_amms_from_pool_index};
-pub use config::{AmmSyncIntervals, DexAggregatorConfig, RfqConfig, RfqProviderKind};
+pub use config::{AmmSyncIntervals, DexAggregatorConfig, RfqConfig, RfqMode, RfqProviderKind};
 pub use interface::{
-    AggregatedSwapRoutes, CandidateComparison, ExecutionPlan, LocalCandidate, OutputDowngradeInfo,
-    RouteBatchRequest, RouteCalculationRequest, RouteCalculator, RouteDecision,
-    RouteOptimizationResult, RouteRequest, SwapRoute, SwapStep,
+    AggregatedSwapRoutes, AmmRouterCandidate, CandidateComparison, ExecutionPlan,
+    OutputDowngradeInfo, RouteBatchRequest, RouteCalculationRequest, RouteCalculator,
+    RouteDecision, RouteOptimizationResult, RouteRequest, SwapRoute, SwapStep,
 };
 pub use notifier::{DexAggregatorNotifier, NoopDexAggregatorNotifier};
 pub use path_finder::{DirectPoolFinder, SwapPath};

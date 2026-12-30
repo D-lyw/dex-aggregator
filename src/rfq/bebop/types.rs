@@ -5,7 +5,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use alloy::primitives::{Address, Bytes, U256};
+use alloy::primitives::{Address, Bytes, I256, U256};
 use alloy::sol;
 use alloy::sol_types::SolCall;
 use serde::Deserialize;
@@ -16,9 +16,8 @@ sol! {
     // Bebop `Order.Aggregate` — on-chain ABI struct passed to
     // `BebopSettlement.swapAggregate(Order.Aggregate, MakerSignature[], uint256)`.
     //
-    // Field order/types must match the verified BebopSettlement ABI. Verify with:
-    //   cast sig "swapAggregate((uint256,address,address[],uint256[],address[][],address[][],uint256[][],uint256[][],address,bytes,uint256),(bytes,uint256)[],uint256)"
-    // before mainnet use.
+    // Field order/types must match the verified BebopSettlement ABI. Selector of
+    // `swapAggregate` below: 0xa2f74893 (keccak of the canonical signature).
     struct BebopAggregateOrder {
         uint256 expiry;
         address taker_address;
@@ -42,6 +41,49 @@ sol! {
         BebopAggregateOrder order,
         BebopMakerSignature[] makersSignatures,
         uint256 filledTakerAmount
+    ) external payable;
+
+    // --- BebopRouter (0xBeb0009A...) — 新版默认入口 ------------------------
+    //
+    // 官方文档（router-migration-guide）说明：Standard approval 时 v3 quote 返回
+    // 的 tx.data 调用 BebopRouter.swap，其中 `bebopPmmCalldata` 是原
+    // BebopSettlement.swapSingle / swapAggregate 的 calldata。Selector 已用
+    // keccak 核对：swap(...) = 0x9586d0e8，与官方 Quote 文档响应样例一致。
+    //
+    // 注意：`BebopHook[] hooks` 在 sol! 中不能与 `Hook` 同名冲突，这里叫 BebopHook，
+    // 但结构（4 个字段的顺序/类型）与合约中的 `Hook` 完全一致，selector 因此不变。
+    struct BebopRouterOrder {
+        uint256 from_amount;
+        uint256 to_amount;
+        int256 limit_amount;
+        address from_token;
+        address to_token;
+        address pmm_from_token;
+        address pmm_to_token;
+        address tokens_owner;
+        address receiver;
+        address origin_address;
+        address oracle;
+        address checker;
+        uint256 info;
+        uint256 router_nonce;
+        uint256 unsigned_flags;
+    }
+
+    struct BebopHook {
+        address target_contract;
+        bytes data;
+        bytes hook_signature;
+        uint256 flags;
+    }
+
+    function swap(
+        int256 exact_amount,
+        BebopRouterOrder order,
+        bytes extra_info,
+        bytes router_signature,
+        bytes bebop_pmm_calldata,
+        BebopHook[] hooks
     ) external payable;
 }
 
@@ -149,6 +191,95 @@ pub fn decode_swap_aggregate(calldata: &[u8]) -> Result<DecodedAggregateOrder, R
     })
 }
 
+/// Which entry point the provider's `tx.data` calls.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExecEntry {
+    /// 直接调用 `BebopSettlement.swapAggregate`（赢家交易即此形态）。
+    SettlementSwapAggregate,
+    /// 调用 `BebopRouter.swap`，其 `bebopPmmCalldata` 为 `swapAggregate`。
+    RouterSwap,
+}
+
+/// 外层 `BebopRouter.swap` 的解码结果（仅用于校验）。
+#[derive(Debug, Clone)]
+pub struct DecodedRouterSwap {
+    pub exact_amount: I256,
+    pub from_token: Address,
+    pub to_token: Address,
+    pub tokens_owner: Address,
+    pub receiver: Address,
+    pub limit_amount: I256,
+    pub hook_count: usize,
+}
+
+/// 校验用：`tx.data` 的完整解码结果（外层入口 + 内层 aggregate 订单）。
+#[derive(Debug, Clone)]
+pub struct DecodedExec {
+    pub entry: ExecEntry,
+    pub aggregate: DecodedAggregateOrder,
+    pub router: Option<DecodedRouterSwap>,
+}
+
+/// 解码 `tx.data`：接受
+/// - `BebopSettlement.swapAggregate`（直接调用），或
+/// - `BebopRouter.swap(...)` 且内层 `bebopPmmCalldata` 为 `swapAggregate`。
+///
+/// 其它入口（`swapSingle` / `swapMulti` / `settle`）暂不解码，直接拒绝。
+pub fn decode_exec_calldata(calldata: &[u8]) -> Result<DecodedExec, RfqError> {
+    if calldata.len() < 4 {
+        return Err(RfqError::Decode("calldata shorter than 4 bytes".into()));
+    }
+    let selector = &calldata[..4];
+
+    if selector == swapAggregateCall::SELECTOR {
+        let aggregate = decode_swap_aggregate(calldata)?;
+        return Ok(DecodedExec {
+            entry: ExecEntry::SettlementSwapAggregate,
+            aggregate,
+            router: None,
+        });
+    }
+
+    if selector == swapCall::SELECTOR {
+        let call = swapCall::abi_decode(calldata)
+            .map_err(|e| RfqError::Decode(format!("BebopRouter.swap decode failed: {e}")))?;
+        let inner = call.bebop_pmm_calldata.as_ref();
+        if inner.len() < 4 || &inner[..4] != swapAggregateCall::SELECTOR {
+            let sel = if inner.len() >= 4 {
+                hex::encode(&inner[..4])
+            } else {
+                "<short>".to_string()
+            };
+            return Err(RfqError::Decode(format!(
+                "BebopRouter.swap inner bebopPmmCalldata selector 0x{sel} is not swapAggregate \
+                 (only swapAggregate is supported)"
+            )));
+        }
+        let aggregate = decode_swap_aggregate(inner)?;
+        let router = DecodedRouterSwap {
+            exact_amount: call.exact_amount,
+            from_token: call.order.from_token,
+            to_token: call.order.to_token,
+            tokens_owner: call.order.tokens_owner,
+            receiver: call.order.receiver,
+            limit_amount: call.order.limit_amount,
+            hook_count: call.hooks.len(),
+        };
+        return Ok(DecodedExec {
+            entry: ExecEntry::RouterSwap,
+            aggregate,
+            router: Some(router),
+        });
+    }
+
+    Err(RfqError::Decode(format!(
+        "unsupported selector 0x{} (supported: swapAggregate 0x{}, BebopRouter.swap 0x{})",
+        hex::encode(selector),
+        hex::encode(swapAggregateCall::SELECTOR),
+        hex::encode(swapCall::SELECTOR),
+    )))
+}
+
 /// Response DTO of `GET /pmm/{network}/v3/quote`.
 ///
 /// Address-keyed maps are kept as `String -> ...` and parsed explicitly so that
@@ -165,6 +296,15 @@ pub struct BebopQuoteResponse {
     pub sell_tokens: HashMap<String, BebopTokenAmount>,
     pub buy_tokens: HashMap<String, BebopTokenAmount>,
     pub tx: BebopTxData,
+    // 以下是 v3 quote 响应中的冗余字段（可选解析，存在时做交叉校验）。
+    #[serde(default)]
+    pub taker: Option<String>,
+    #[serde(default)]
+    pub receiver: Option<String>,
+    #[serde(default)]
+    pub settlement_address: Option<String>,
+    #[serde(default)]
+    pub onchain_order_type: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

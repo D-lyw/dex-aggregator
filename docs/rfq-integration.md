@@ -1,5 +1,9 @@
 # RFQ Integration Design — Bebop RFQ
 
+> **命名更新（实现阶段）**：本文中的 `ExecutionPlan::Local` / `LocalCandidate` / `local_original` / `local_*`
+> 在代码中已统一更名为 `ExecutionPlan::AmmRouter` / `AmmRouterCandidate` / `amm_router_original` / `amm_router_*`
+> （选择标签 `selected` 为 `"amm_router"` / `"rfq"` / `"amm_router_fallback"` / `"amm_router_shadow_rfq"`）。语义不变。
+
 Status: design baseline for `feat/rfq-integration`  
 Scope: shared `dex-aggregator` crate (the Aave adapter is a separate downstream migration)
 

@@ -1,11 +1,11 @@
 //! DEX Aggregator runtime.
 
 use crate::amm_builder::build_amms_from_pool_index;
-use crate::config::{DexAggregatorConfig, RfqConfig};
+use crate::config::{DexAggregatorConfig, RfqConfig, RfqMode};
 use crate::interface::{
-    AggregatedSwapRoutes, CandidateComparison, ExecutionPlan, LocalCandidate, OutputDowngradeInfo,
-    RouteBatchRequest, RouteCalculationRequest, RouteCalculator, RouteDecision,
-    RouteOptimizationResult, RouteRequest,
+    AggregatedSwapRoutes, AmmRouterCandidate, CandidateComparison, ExecutionPlan,
+    OutputDowngradeInfo, RouteBatchRequest, RouteCalculationRequest, RouteCalculator,
+    RouteDecision, RouteOptimizationResult, RouteRequest,
 };
 use crate::notifier::{DexAggregatorNotifier, NoopDexAggregatorNotifier};
 use crate::path_finder::{DirectPoolFinder, SwapPath};
@@ -382,11 +382,21 @@ where
         // （例如 Base/Arbitrum 可配置为 4，以降低单笔路由 gas）
         aggregator.split_optimizer.shared_params.max_splits = config.split_max_splits.max(1);
 
-        // 可选 RFQ provider：仅在配置启用时构建（构造期注入，trait object 不可序列化）。
+        // 可选 RFQ provider：仅在配置启用（mode != Off）时构建（构造期注入，trait
+        // object 不可序列化）。`from_config` 内部先跑 `RfqConfig::validate`，
+        // 半配置（taker 为 0 / 白名单为空）在此直接失败并退回"仅本地"。
         if let Some(rfq_cfg) = aggregator.rfq_config.clone() {
-            if rfq_cfg.enabled {
+            if rfq_cfg.mode.is_enabled() {
                 match crate::rfq::BebopRfqProvider::from_config(&rfq_cfg, config.chain_id) {
-                    Ok(provider) => aggregator.rfq_provider = Some(Arc::new(provider)),
+                    Ok(provider) => {
+                        tracing::info!(
+                            mode = rfq_cfg.mode.as_str(),
+                            network = %rfq_cfg.api_network,
+                            taker = %rfq_cfg.taker,
+                            "RFQ provider 已启用（Bebop）"
+                        );
+                        aggregator.rfq_provider = Some(Arc::new(provider));
+                    }
                     Err(err) => {
                         tracing::warn!(
                             error = %err,
@@ -1000,18 +1010,61 @@ where
         target_output_value_usd >= self.config.split_routing_threshold_usd
     }
 
-    /// 本地原始规模（不降级）完整方案 → [`LocalCandidate`]。
+    /// 1→N 报价的 `buy_tokens_ratios`（顺序 `[output_asset, wrapped_native]`）。
+    ///
+    /// - 单输出（`output_asset == wrapped_native`）：不需要比例，返回 `Some(vec![])`；
+    /// - 配置了 `RfqConfig.buy_tokens_ratios`：直接使用（已在 `validate` 里检查过）；
+    /// - 否则按 USD 目标自动计算：`债务占比 = target_usd * (1+缓冲) / input_usd`，
+    ///   其余给 WETH。返回 `None` 表示预期无正剩余 → 不发起 RFQ 请求。
+    fn build_rfq_buy_ratios(
+        &self,
+        cfg: &RfqConfig,
+        route: &RouteRequest,
+        pricing: &RoutePricingContext,
+        weth: Address,
+    ) -> Option<Vec<f64>> {
+        let output_count = if weth == route.output_asset { 1 } else { 2 };
+        if output_count == 1 {
+            return Some(Vec::new());
+        }
+        if let Some(ratios) = &cfg.buy_tokens_ratios {
+            return Some(ratios.clone());
+        }
+        let output_decimals = self
+            .token_decimals
+            .get(&route.output_asset)
+            .copied()
+            .unwrap_or(18);
+        let input_decimals = self
+            .token_decimals
+            .get(&route.input_asset)
+            .copied()
+            .unwrap_or(18);
+        let target_output_value_usd =
+            crate::rfq::raw_amount_to_f64(route.target_output_amount, output_decimals)
+                * pricing.output_token_price_usd;
+        let input_value_usd = crate::rfq::raw_amount_to_f64(route.input_amount, input_decimals)
+            * pricing.input_token_price_usd;
+        crate::rfq::compute_buy_ratios(
+            target_output_value_usd,
+            input_value_usd,
+            cfg.debt_ratio_buffer_bps,
+            output_count,
+        )
+    }
+
+    /// 本地原始规模（不降级）完整方案 → [`AmmRouterCandidate`]。
     ///
     /// 使用现有 `compute_liquidation_route`（同步、原始 input/target、不降级、
     /// 不三分），失败（如 `InsufficientOutput`）返回 `None`。
-    fn compute_local_original_candidate(
+    fn compute_amm_router_original_candidate(
         &self,
         request: &RouteRequest,
         pricing: &RoutePricingContext,
         state: &StateSpace,
         weth: Address,
         use_split: bool,
-    ) -> Option<LocalCandidate> {
+    ) -> Option<AmmRouterCandidate> {
         match self.compute_liquidation_route(
             request.input_asset,
             request.output_asset,
@@ -1025,7 +1078,7 @@ where
             state,
             use_split,
         ) {
-            Ok(result) => Some(self.into_local_candidate(
+            Ok(result) => Some(self.into_amm_router_candidate(
                 result,
                 request.recipient,
                 request.input_amount,
@@ -1039,15 +1092,15 @@ where
                     output_asset = %request.output_asset,
                     input_amount = %request.input_amount,
                     error = %err,
-                    "local_original candidate unavailable (original-scale)"
+                    "amm_router original-scale candidate unavailable"
                 );
                 None
             }
         }
     }
 
-    /// `LiquidationResult` → 可执行的 [`LocalCandidate`]（复用 `build_swap_routes`）。
-    fn into_local_candidate(
+    /// `LiquidationResult` → 可执行的 [`AmmRouterCandidate`]（复用 `build_swap_routes`）。
+    fn into_amm_router_candidate(
         &self,
         result: LiquidationResult,
         recipient: Address,
@@ -1055,11 +1108,11 @@ where
         target_output_amount: U256,
         output_asset: Address,
         pricing: &RoutePricingContext,
-    ) -> LocalCandidate {
+    ) -> AmmRouterCandidate {
         let deadline = Self::make_deadline();
         let routes =
             self.build_swap_routes(result, recipient, deadline, pricing.native_token_price_usd);
-        let econ = crate::rfq::local_economics(
+        let econ = crate::rfq::amm_router_economics(
             &routes,
             pricing.gas_price_wei,
             pricing.native_token_price_usd,
@@ -1084,7 +1137,7 @@ where
             new_target_output_usd,
         };
 
-        LocalCandidate {
+        AmmRouterCandidate {
             routes,
             downgrade_info,
             gross_profit_usd,
@@ -2336,12 +2389,13 @@ where
 
     /// 本地原始规模方案 + RFQ 方案 并行计算，按统一口径择优。
     ///
-    /// - `local_original`：现有 `compute_liquidation_route` 在原始 input/target
+    /// - `amm_router_original`：现有 `compute_liquidation_route` 在原始 input/target
     ///   下的同步结果（不降级）；不可行时为 `None`。
     /// - `rfq`：一次 `/quote` 请求（原始数量，超时/失败不拖累本地）；通过校验与
     ///   债务硬门槛才有值。
-    /// - 两者都不可行时才走现有降级路径（`fallback_local`）。
-    /// - 无 provider（或 `RfqConfig.enabled == false`）时退化为旧本地路径。
+    /// - 两者都不可行时才走现有降级路径（`fallback_amm_router`）。
+    /// - 无 provider（或 `RfqConfig.mode == RfqMode::Off`）时退化为旧本地路径；
+    /// - `RfqMode::Shadow` 时照常请求/比较但 `selected` 只用本地方案。
     async fn calculate_execution_candidates(
         &self,
         request: RouteCalculationRequest,
@@ -2349,7 +2403,7 @@ where
     ) -> anyhow::Result<RouteDecision> {
         let rfq_ready = matches!(
             (self.rfq_provider.as_ref(), self.rfq_config.as_ref()),
-            (Some(_), Some(cfg)) if cfg.enabled
+            (Some(_), Some(cfg)) if cfg.mode.is_enabled()
         );
 
         // 无 RFQ provider / 未启用：与旧 `calculate_routes` 行为一致（本地路径）。
@@ -2358,13 +2412,13 @@ where
             let routes = result.routes.clone();
             let downgrade_info = result.downgrade_info.clone();
             return Ok(RouteDecision {
-                local_original: None,
+                amm_router_original: None,
                 rfq: None,
-                selected: Some(ExecutionPlan::Local {
+                selected: Some(ExecutionPlan::AmmRouter {
                     routes,
                     downgrade_info,
                 }),
-                fallback_local: None,
+                fallback_amm_router: None,
                 comparison: None,
             });
         }
@@ -2389,25 +2443,31 @@ where
         };
 
         // 2) 在原始数量上只发一次 RFQ 请求（先 spawn，不 await）。
-        let rfq_request = RfqQuoteRequest {
-            chain_id: self.config.chain_id,
-            taker: rfq_cfg.taker,
-            receiver: route.recipient,
-            token_in: route.input_asset,
-            amount_in: route.input_amount,
-            output_asset: route.output_asset,
-            wrapped_native: weth,
-            target_output_amount: route.target_output_amount,
-            target_block_ts: ctx.target_block_ts,
-        };
-        let pending_rfq = PendingRfqQuote::spawn(provider, rfq_request);
+        //    1→2（债务资产 + WETH）需要 `buy_tokens_ratios`；预期无正剩余时直接跳过
+        //    RFQ（硬门槛必然失败），不浪费配额。
+        let buy_ratios = self.build_rfq_buy_ratios(&rfq_cfg, &route, &pricing, weth);
+        let pending_rfq = buy_ratios.map(|ratios| {
+            let rfq_request = RfqQuoteRequest {
+                chain_id: self.config.chain_id,
+                taker: rfq_cfg.taker,
+                receiver: route.recipient,
+                token_in: route.input_asset,
+                amount_in: route.input_amount,
+                output_asset: route.output_asset,
+                wrapped_native: weth,
+                target_output_amount: route.target_output_amount,
+                target_block_ts: ctx.target_block_ts,
+                buy_ratios: ratios,
+            };
+            PendingRfqQuote::spawn(provider, rfq_request)
+        });
 
         // 3) 本地原始规模（不降级）完整方案：同步 CPU 计算。
         //    多线程 runtime 上用 block_in_place，让 spawn 的 RFQ 任务可继续推进；
         //    current-thread runtime 直接计算（之后等待 RFQ 仍受 deadline 约束）。
         let use_split = self.use_split_for_request(&route, &pricing);
-        let compute_local = || {
-            self.compute_local_original_candidate(
+        let compute_amm_router = || {
+            self.compute_amm_router_original_candidate(
                 &route,
                 &pricing,
                 &state_snapshot,
@@ -2415,31 +2475,40 @@ where
                 use_split,
             )
         };
-        let local_original = if runtime_is_multi_thread() {
-            tokio::task::block_in_place(compute_local)
+        let amm_router_original = if runtime_is_multi_thread() {
+            tokio::task::block_in_place(compute_amm_router)
         } else {
-            compute_local()
+            compute_amm_router()
         };
 
         // 4) 在调用方 deadline 内回收 RFQ 结果（超时/错误 → None，不影响本地）。
-        let rfq_result = pending_rfq.wait_until(ctx.deadline).await;
+        let rfq_result = match pending_rfq {
+            Some(pending) => Some(pending.wait_until(ctx.deadline).await),
+            None => None,
+        };
 
         // 5) RFQ 候选：统一口径评估（含债务硬门槛）。
         let mut comparison = CandidateComparison::default();
-        if let Some(local) = &local_original {
-            comparison.local_gross_usd = Some(local.gross_profit_usd);
-            comparison.local_gas_cost_usd = Some(local.gas_cost_usd);
-            comparison.local_net_usd = Some(local.net_profit_usd);
-            comparison.local_gas = Some(local.routes.estimated_gas);
+        if let Some(amm_router) = &amm_router_original {
+            comparison.amm_router_gross_usd = Some(amm_router.gross_profit_usd);
+            comparison.amm_router_gas_cost_usd = Some(amm_router.gas_cost_usd);
+            comparison.amm_router_net_usd = Some(amm_router.net_profit_usd);
+            comparison.amm_router_gas = Some(amm_router.routes.estimated_gas);
         }
 
         let mut rfq_plan: Option<BebopRfqPlan> = None;
 
         match rfq_result {
-            Err(reason) => {
+            None => {
+                comparison.rfq_reason = Some(
+                    "skipped: no expected surplus for the 1->N split (check prices / target / buy_tokens_ratios)"
+                        .to_string(),
+                );
+            }
+            Some(Err(reason)) => {
                 comparison.rfq_reason = Some(reason);
             }
-            Ok(quote) => {
+            Some(Ok(quote)) => {
                 comparison.rfq_quote_id = Some(quote.quote_id.clone());
                 match self.evaluate_rfq_quote(&quote, &route, &pricing, weth) {
                     Err(reason) => {
@@ -2461,6 +2530,7 @@ where
                             exec_to: quote.exec_to,
                             exec_calldata: quote.exec_calldata.clone(),
                             approval_target: quote.approval_target,
+                            approval_type: quote.approval_type.clone(),
                             expiry: quote.expiry,
                             gas_estimate: econ.gas_units,
                         });
@@ -2470,16 +2540,28 @@ where
         }
 
         // 6) 原始规模择优；两者都不可行 → 现有降级路径（RFQ 不在降级规模重试）。
-        let mut fallback_local = None;
-        let selected = match crate::rfq::select_plan(
-            local_original.as_ref(),
-            rfq_plan
-                .as_ref()
-                .map(|plan| (plan, comparison.rfq_net_usd.unwrap_or(f64::NEG_INFINITY))),
-            rfq_cfg.comparison_margin_usd,
-        ) {
+        //    Shadow（影子模式）：照常请求/评估并记录 comparison 与 `rfq` 候选，但
+        //    `selected` 只用本地方案（RFQ 永远不会被选中）。
+        let shadow = rfq_cfg.mode == RfqMode::Shadow;
+        let mut fallback_amm_router = None;
+        let selection = if shadow {
+            crate::rfq::select_plan(amm_router_original.as_ref(), None, 0.0)
+        } else {
+            crate::rfq::select_plan(
+                amm_router_original.as_ref(),
+                rfq_plan
+                    .as_ref()
+                    .map(|plan| (plan, comparison.rfq_net_usd.unwrap_or(f64::NEG_INFINITY))),
+                rfq_cfg.comparison_margin_usd,
+            )
+        };
+        let selected = match selection {
             Some((plan, label)) => {
-                comparison.selected = Some(label.to_string());
+                comparison.selected = Some(if shadow && label == "amm_router" {
+                    "amm_router_shadow_rfq".to_string()
+                } else {
+                    label.to_string()
+                });
                 Some(plan)
             }
             None => {
@@ -2492,12 +2574,12 @@ where
                     pricing.output_token_price_usd,
                     &state_snapshot,
                 )?;
-                comparison.selected = Some("local_fallback".to_string());
-                let plan = Some(ExecutionPlan::Local {
+                comparison.selected = Some("amm_router_fallback".to_string());
+                let plan = Some(ExecutionPlan::AmmRouter {
                     routes: fallback.routes.clone(),
                     downgrade_info: fallback.downgrade_info.clone(),
                 });
-                fallback_local = Some(fallback);
+                fallback_amm_router = Some(fallback);
                 plan
             }
         };
@@ -2506,7 +2588,7 @@ where
             input_asset = %route.input_asset,
             output_asset = %route.output_asset,
             amount_in = %route.input_amount,
-            local_net_usd = ?comparison.local_net_usd,
+            amm_router_net_usd = ?comparison.amm_router_net_usd,
             rfq_net_usd = ?comparison.rfq_net_usd,
             rfq_reason = ?comparison.rfq_reason,
             selected = ?comparison.selected,
@@ -2514,10 +2596,10 @@ where
         );
 
         Ok(RouteDecision {
-            local_original,
+            amm_router_original,
             rfq: rfq_plan,
             selected,
-            fallback_local,
+            fallback_amm_router,
             comparison: Some(comparison),
         })
     }

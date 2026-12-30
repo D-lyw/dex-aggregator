@@ -186,28 +186,35 @@ pub struct RouteBatchRequest {
     pub pricing: Arc<RoutePricingSnapshot>,
 }
 
-// ==================== RFQ 候选与决策类型 ====================
+// ==================== AMM Router / RFQ 两个候选与决策类型 ====================
+//
+// 命名约定（与 `amms-rs` 池子路由对齐的术语）：
+// - `AmmRouter*`：原有的本地路由计算方式——用 `amms-rs` 的池子状态做 simulate_swap，
+//   在多池/多跳/拆分里算出的 AMM Router 方案（即旧 `calculate_routes` 的结果）；
+// - `Rfq*`：Bebop RFQ 做市商报价路径（1→N 签名订单）。
+// 两者是并列的"完整执行候选"，最终只会选一个（不做 AMM+RFQ 混合）。
 
-/// 本地 AMM 原始规模（不降级）候选方案及其经济指标。
+/// AMM Router 候选：`amms-rs` 池子路由在**原始规模**（不降级）下的完整方案及其经济指标。
 ///
-/// 与 RFQ 候选使用同一套美元口径（见 `crate::rfq::local_economics`）：
+/// 与 RFQ 候选使用同一套美元口径（见 `crate::rfq::amm_router_economics`）：
 /// `net_profit_usd = gross_profit_usd - gas_cost_usd`。
 #[derive(Debug, Clone)]
-pub struct LocalCandidate {
+pub struct AmmRouterCandidate {
     pub routes: AggregatedSwapRoutes,
     pub downgrade_info: OutputDowngradeInfo,
     /// 毛利润 USD（= `routes.estimated_output_usd`，即 output→wrapped native 的产出）。
     pub gross_profit_usd: f64,
-    /// 本地路由 gas 成本 USD。
+    /// AMM Router 路由 gas 成本 USD。
     pub gas_cost_usd: f64,
     /// 毛利润扣 gas：`gross_profit_usd - gas_cost_usd`。
     pub net_profit_usd: f64,
 }
 
-/// 最终执行方案（互斥：本地 AMM 路由 或 RFQ 订单，不做 AMM+RFQ 混合）。
+/// 最终执行方案：两种**互斥**的完整路径——AMM Router 池子路由，或 RFQ 订单。
 #[derive(Debug, Clone)]
 pub enum ExecutionPlan {
-    Local {
+    /// 原有 AMM Router 路径（`AggregatedSwapRoutes`，沿用现有执行入口）。
+    AmmRouter {
         routes: AggregatedSwapRoutes,
         downgrade_info: OutputDowngradeInfo,
     },
@@ -216,14 +223,14 @@ pub enum ExecutionPlan {
     Rfq(BebopRfqPlan),
 }
 
-/// 两个候选的完整比较明细（统一口径），用于日志/监控/回放。
+/// 两个候选（AMM Router vs RFQ）的完整比较明细（统一口径），用于日志/监控/回放。
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CandidateComparison {
-    pub local_gross_usd: Option<f64>,
-    pub local_gas_cost_usd: Option<f64>,
-    pub local_net_usd: Option<f64>,
-    /// 本地路由 gas 用量（`AggregatedSwapRoutes.estimated_gas`）。
-    pub local_gas: Option<u64>,
+    pub amm_router_gross_usd: Option<f64>,
+    pub amm_router_gas_cost_usd: Option<f64>,
+    pub amm_router_net_usd: Option<f64>,
+    /// AMM Router 路由 gas 用量（`AggregatedSwapRoutes.estimated_gas`）。
+    pub amm_router_gas: Option<u64>,
     pub rfq_quote_id: Option<String>,
     pub rfq_gross_usd: Option<f64>,
     pub rfq_gas_cost_usd: Option<f64>,
@@ -232,21 +239,23 @@ pub struct CandidateComparison {
     pub rfq_gas: Option<u64>,
     /// RFQ 候选不可用原因（超时、provider 错误、校验失败、债务不足等）。
     pub rfq_reason: Option<String>,
-    /// 最终选择：`"local"` / `"rfq"` / `"local_fallback"`。
+    /// 最终选择：`"amm_router"` / `"rfq"` / `"amm_router_fallback"` /
+    /// `"amm_router_shadow_rfq"`（`RfqMode::Shadow` 下 RFQ 只观察不采用）。
     pub selected: Option<String>,
 }
 
 /// 一次机会的完整决策：两个候选 + 选择 + 旧降级回退结果 + 比较明细。
 #[derive(Debug, Clone)]
 pub struct RouteDecision {
-    /// 本地原始规模（不降级）候选；不可行时为 `None`。
-    pub local_original: Option<LocalCandidate>,
+    /// AMM Router 原始规模（不降级）候选；不可行时为 `None`。
+    pub amm_router_original: Option<AmmRouterCandidate>,
     /// RFQ 候选；未请求/超时/校验失败/债务不足时为 `None`。
     pub rfq: Option<BebopRfqPlan>,
     /// 最终选中的执行方案。
     pub selected: Option<ExecutionPlan>,
-    /// 仅当两个原始规模候选都不可行时，走现有降级路径产生的回退结果。
-    pub fallback_local: Option<RouteOptimizationResult>,
+    /// 仅当两个原始规模候选都不可行时，走现有降级路径（二分/三分缩小规模）产生的
+    /// AMM Router 回退结果。
+    pub fallback_amm_router: Option<RouteOptimizationResult>,
     /// 比较明细。
     pub comparison: Option<CandidateComparison>,
 }
@@ -276,10 +285,10 @@ pub trait RouteCalculator: Send + Sync {
         cached_routes: &AggregatedSwapRoutes,
     ) -> anyhow::Result<RouteOptimizationResult>;
 
-    /// 返回本地 + RFQ 两个完整候选与最终选择（统一口径比较）。
+    /// 返回 AMM Router + RFQ 两个完整候选与最终选择（统一口径比较）。
     ///
-    /// 默认实现只调用 `calculate_routes`（保持旧本地路径行为），
-    /// `DexAggregator` 覆写它来并行计算本地原始规模方案与 RFQ 方案。
+    /// 默认实现只调用 `calculate_routes`（即纯 AMM Router 路径，保持旧行为），
+    /// `DexAggregator` 覆写它来并行计算 AMM Router 原始规模方案与 RFQ 方案。
     /// 不修改 `RouteRequest`（其字段被外部以 struct literal 构造）。
     async fn calculate_execution_candidates(
         &self,
@@ -290,13 +299,13 @@ pub trait RouteCalculator: Send + Sync {
         let routes = result.routes.clone();
         let downgrade_info = result.downgrade_info.clone();
         Ok(RouteDecision {
-            local_original: None,
+            amm_router_original: None,
             rfq: None,
-            selected: Some(ExecutionPlan::Local {
+            selected: Some(ExecutionPlan::AmmRouter {
                 routes,
                 downgrade_info,
             }),
-            fallback_local: None,
+            fallback_amm_router: None,
             comparison: None,
         })
     }

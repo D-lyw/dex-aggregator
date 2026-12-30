@@ -2,13 +2,21 @@
 //!
 //! Treat the provider response as untrusted input. `tx.data` is decoded only to
 //! validate; the quote's original bytes are returned untouched (`exec_calldata`).
+//!
+//! Supported `tx.data` entries (see [`ExecEntry`]):
+//! - `BebopSettlement.swapAggregate` (direct, the form used by the observed
+//!   winner transaction);
+//! - `BebopRouter.swap(...)` whose inner `bebopPmmCalldata` is `swapAggregate`
+//!   (current v3 quote default for Standard approvals; only accepted when the
+//!   order has a single output token because the router only forwards
+//!   `order.toToken` to `order.receiver`).
 
 use std::collections::{BTreeMap, HashMap};
 
 use alloy::primitives::{Address, U256};
 
 use crate::rfq::bebop::types::{
-    decode_swap_aggregate, parse_address, parse_hex_bytes, parse_u256, BebopQuoteResponse,
+    decode_exec_calldata, parse_address, parse_hex_bytes, parse_u256, BebopQuoteResponse,
     BebopTokenAmount,
 };
 use crate::rfq::{RfqError, RfqQuote, RfqQuoteRequest};
@@ -24,27 +32,35 @@ pub struct BebopValidationConfig<'a> {
     pub approval_target_whitelist: &'a [Address],
     /// Minimum remaining seconds between `target_block_ts` and quote expiry.
     pub expiry_safety_secs: u64,
+    /// Allowed `approvalType` values (case-insensitive; default `["Standard"]`).
+    pub allowed_approval_types: &'a [String],
+    /// Conservative gas estimate used when the response omits `tx.gas`.
+    pub default_gas_estimate: u64,
 }
 
 /// Validate a provider response and turn it into an executable [`RfqQuote`].
 ///
 /// Checks (see `docs/rfq-integration.md` §7):
-/// 1. `expiry > target_block_ts + safety`;
-/// 2. decodes `tx.data` (only `swapAggregate` is supported for now);
-/// 3. `taker == config.taker`;
-/// 4. `receiver == request.receiver` (non-zero);
-/// 5. sell token/amount exactly equals the request;
-/// 6. buy token set equals `{output_asset, wrapped_native}` (deduplicated);
-/// 7. aggregated buy amounts match the response JSON numbers exactly;
-/// 8. `tx.to` and `approval_target` are whitelisted;
-/// 9. chain id matches;
-/// 10. `filledTakerAmount` is either 0 (full fill) or exactly `amount_in`.
+/// 0. response sanity: non-empty quoteId, zero-address rejection, chain id;
+/// 1. `approvalType` is allowed (defence against Permit2 / gasless responses);
+/// 2. `tx.to` and `approval_target` are whitelisted;
+/// 3. `tx.data` decodes (direct `swapAggregate`, or `BebopRouter.swap` wrapping
+///    `swapAggregate`);
+/// 4. expiry: `decoded.expiry == response.expiry` and
+///    `expiry > target_block_ts + expiry_safety_secs`;
+/// 5. taker / receiver (decoded order, plus the response echo fields if present);
+/// 6. sell token / amount exactly equal the request;
+/// 7. buy token set equals `{output_asset, wrapped_native}` (deduplicated);
+/// 8. aggregated buy amounts equal the response JSON numbers exactly;
+/// 9. `filledTakerAmount` is either 0 (full fill) or exactly `amount_in`;
+/// 10. router-wrapped form: order fields match (`tokensOwner`, `fromToken`,
+///     `toToken`, `receiver`, `exactAmount`), no hooks, single output only.
 pub fn validate_quote_response(
     resp: &BebopQuoteResponse,
     request: &RfqQuoteRequest,
     cfg: &BebopValidationConfig<'_>,
 ) -> Result<RfqQuote, RfqError> {
-    // --- 0) request sanity -------------------------------------------------
+    // --- 0) request / response sanity --------------------------------------
     if resp.quote_id.trim().is_empty() {
         return Err(RfqError::Validation("response quoteId is empty".into()));
     }
@@ -71,7 +87,25 @@ pub fn validate_quote_response(
         )));
     }
 
-    // --- 1) whitelists (never trust provider-supplied addresses) ----------
+    // --- 1) approval type ---------------------------------------------------
+    let approval_type = resp
+        .approval_type
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| RfqError::Validation("response approvalType is missing".into()))?;
+    if !cfg
+        .allowed_approval_types
+        .iter()
+        .any(|t| t.eq_ignore_ascii_case(approval_type))
+    {
+        return Err(RfqError::Validation(format!(
+            "approvalType `{approval_type}` not in allowed set {:?}",
+            cfg.allowed_approval_types
+        )));
+    }
+
+    // --- 2) whitelists (never trust provider-supplied addresses) -----------
     let exec_to = parse_address(&resp.tx.to)?;
     if !cfg.settlement_whitelist.contains(&exec_to) {
         return Err(RfqError::Validation(format!(
@@ -85,11 +119,104 @@ pub fn validate_quote_response(
         )));
     }
 
-    // --- 2) decode calldata ------------------------------------------------
-    let calldata = parse_hex_bytes(&resp.tx.data)?;
-    let decoded = decode_swap_aggregate(calldata.as_ref())?;
+    // --- 2b) response echo fields (optional, cross-checked when present) ---
+    if let Some(t) = &resp.taker {
+        let a = parse_address(t)?;
+        if a != request.taker {
+            return Err(RfqError::Validation(format!(
+                "response taker mismatch: response={a} expected={}",
+                request.taker
+            )));
+        }
+    }
+    if let Some(r) = &resp.receiver {
+        let a = parse_address(r)?;
+        if a != request.receiver {
+            return Err(RfqError::Validation(format!(
+                "response receiver mismatch: response={a} expected={}",
+                request.receiver
+            )));
+        }
+    }
+    if let Some(s) = &resp.settlement_address {
+        let a = parse_address(s)?;
+        if a != exec_to {
+            return Err(RfqError::Validation(format!(
+                "response settlementAddress {a} != tx.to {exec_to}"
+            )));
+        }
+    }
+    if let Some(t) = &resp.onchain_order_type {
+        if !t.trim().eq_ignore_ascii_case("AggregateOrder") {
+            return Err(RfqError::Validation(format!(
+                "onchainOrderType `{t}` unsupported (only AggregateOrder)"
+            )));
+        }
+    }
 
-    // --- 3) expiry ---------------------------------------------------------
+    // --- 3) decode calldata ------------------------------------------------
+    let calldata = parse_hex_bytes(&resp.tx.data)?;
+    let decoded_exec = decode_exec_calldata(calldata.as_ref())?;
+    let decoded = &decoded_exec.aggregate;
+
+    // --- 3b) router-wrapped form: outer order checks -----------------------
+    if let Some(router) = &decoded_exec.router {
+        if router.hook_count > 0 {
+            return Err(RfqError::Validation(format!(
+                "BebopRouter.swap has {} hook(s); hooks are not supported",
+                router.hook_count
+            )));
+        }
+        if request.outputs().len() > 1 {
+            // BebopRouter.swap forwards the whole `order.toToken` balance to
+            // `order.receiver` only; additional maker tokens would stay in the
+            // router. Multi-output has to use direct `swapAggregate`.
+            return Err(RfqError::Validation(
+                "BebopRouter.swap wraps a multi-output aggregate order; the router only \
+                 forwards order.toToken to receiver (need direct BebopSettlement.swapAggregate)"
+                    .into(),
+            ));
+        }
+        if router.tokens_owner != request.taker {
+            return Err(RfqError::Validation(format!(
+                "router order tokensOwner {} != taker {}",
+                router.tokens_owner, request.taker
+            )));
+        }
+        if router.receiver != request.receiver {
+            return Err(RfqError::Validation(format!(
+                "router order receiver {} != request receiver {}",
+                router.receiver, request.receiver
+            )));
+        }
+        if router.from_token != request.token_in {
+            return Err(RfqError::Validation(format!(
+                "router order fromToken {} != token_in {}",
+                router.from_token, request.token_in
+            )));
+        }
+        if !request.outputs().contains(&router.to_token) {
+            return Err(RfqError::Validation(format!(
+                "router order toToken {} is not an expected output token",
+                router.to_token
+            )));
+        }
+        if !router.exact_amount.is_positive() {
+            return Err(RfqError::Validation(format!(
+                "router exactAmount {} is not a positive exact-in amount",
+                router.exact_amount
+            )));
+        }
+        let exact: U256 = U256::try_from(router.exact_amount).unwrap_or(U256::MAX);
+        if exact != request.amount_in {
+            return Err(RfqError::Validation(format!(
+                "router exactAmount {exact} != amount_in {}",
+                request.amount_in
+            )));
+        }
+    }
+
+    // --- 4) expiry ---------------------------------------------------------
     if decoded.expiry != resp.expiry {
         return Err(RfqError::Validation(format!(
             "expiry mismatch: decoded order expiry={} response expiry={}",
@@ -106,7 +233,7 @@ pub fn validate_quote_response(
         )));
     }
 
-    // --- 4) taker / receiver ----------------------------------------------
+    // --- 5) taker / receiver ----------------------------------------------
     if decoded.taker_address != request.taker || decoded.taker_address != cfg.taker {
         return Err(RfqError::Validation(format!(
             "taker mismatch: decoded={} request={} config={}",
@@ -120,7 +247,7 @@ pub fn validate_quote_response(
         )));
     }
 
-    // --- 5) sell side exact ------------------------------------------------
+    // --- 6) sell side exact ------------------------------------------------
     if decoded.taker_totals.len() != 1
         || decoded.taker_totals[0].0 != request.token_in
         || decoded.taker_totals[0].1 != request.amount_in
@@ -131,7 +258,7 @@ pub fn validate_quote_response(
         )));
     }
 
-    // --- 6) buy token set == expected outputs (deduplicated) ---------------
+    // --- 7) buy token set == expected outputs (deduplicated) ---------------
     let expected_outputs = request.outputs();
     if decoded
         .maker_totals
@@ -158,7 +285,7 @@ pub fn validate_quote_response(
         )));
     }
 
-    // --- 7) JSON amounts must match the decoded aggregate exactly ---------
+    // --- 8) JSON amounts must match the decoded aggregate exactly ---------
     let json_sell = parse_token_map(&resp.sell_tokens)?;
     let json_buy = parse_token_map(&resp.buy_tokens)?;
 
@@ -187,7 +314,7 @@ pub fn validate_quote_response(
         }
     }
 
-    // --- 8) filledTakerAmount: full fill only -----------------------------
+    // --- 9) filledTakerAmount: full fill only -----------------------------
     if !(decoded.filled_taker_amount.is_zero() || decoded.filled_taker_amount == request.amount_in)
     {
         return Err(RfqError::Validation(format!(
@@ -196,7 +323,7 @@ pub fn validate_quote_response(
         )));
     }
 
-    // --- 9) build the quote ------------------------------------------------
+    // --- 10) build the quote ----------------------------------------------
     Ok(RfqQuote {
         provider_id: "bebop".to_string(),
         quote_id: resp.quote_id.clone(),
@@ -210,7 +337,8 @@ pub fn validate_quote_response(
         exec_to,
         exec_calldata: calldata,
         approval_target,
-        gas_estimate: resp.tx.gas.unwrap_or(0),
+        approval_type: approval_type.to_string(),
+        gas_estimate: resp.tx.gas.unwrap_or(cfg.default_gas_estimate),
     })
 }
 

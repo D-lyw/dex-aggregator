@@ -7,8 +7,8 @@
 //! This module provides:
 //! - [`RfqProvider`] / [`RfqQuoteRequest`] / [`RfqQuote`] — venue-agnostic quote types;
 //! - [`PendingRfqQuote`] — spawned quote task with caller deadline, abort-on-drop;
-//! - pure scoring helpers sharing one accounting convention with the local route
-//!   (`local_economics`, `rfq_economics`, `gas_cost_usd`, `select_plan`).
+//! - pure scoring helpers sharing one accounting convention with the AMM Router
+//!   route (`amm_router_economics`, `rfq_economics`, `gas_cost_usd`, `select_plan`).
 
 pub mod bebop;
 
@@ -19,7 +19,7 @@ use async_trait::async_trait;
 use std::sync::Arc;
 use std::time::Instant;
 
-use crate::interface::{AggregatedSwapRoutes, ExecutionPlan, LocalCandidate};
+use crate::interface::{AggregatedSwapRoutes, AmmRouterCandidate, ExecutionPlan};
 
 /// Per-opportunity RFQ context supplied by the caller.
 ///
@@ -67,6 +67,11 @@ pub struct RfqQuoteRequest {
     /// Minimum acceptable amount of `output_asset` (repay requirement).
     pub target_output_amount: U256,
     pub target_block_ts: u64,
+    /// 1→N 报价的 `buy_tokens_ratios`，顺序与 [`Self::outputs`] 一致。
+    /// 单输出为空；多输出长度必须等于 `outputs().len()` 且和为 1。
+    /// 由调用方按 USD 目标自动计算（[`compute_buy_ratios`]）或由
+    /// `RfqConfig.buy_tokens_ratios` 覆盖。
+    pub buy_ratios: Vec<f64>,
 }
 
 impl RfqQuoteRequest {
@@ -79,6 +84,42 @@ impl RfqQuoteRequest {
         }
         v
     }
+}
+
+/// 计算 1→2（`[output_asset, wrapped_native]`）报价的 `buy_tokens_ratios`。
+///
+/// - `target_output_value_usd`：债务目标按 USD 计价（`target_output_amount` × output 价）；
+/// - `input_value_usd`：卖出数量按 USD 计价（`amount_in` × input 价）；
+/// - `buffer_bps`：债务占比缓冲（基点，100 = 1%），保证成交价略差于预期时债务仍被覆盖。
+///
+/// 返回 `None` 表示"预期无正剩余"（`input_value_usd <= target_output_value_usd`）或
+/// 入参无效——此时不应发起 1→N RFQ 请求（硬门槛必然失败）。
+/// `output_count <= 1` 返回 `Some(vec![])`（单输出不需要比例）。
+pub fn compute_buy_ratios(
+    target_output_value_usd: f64,
+    input_value_usd: f64,
+    buffer_bps: u32,
+    output_count: usize,
+) -> Option<Vec<f64>> {
+    if output_count <= 1 {
+        return Some(Vec::new());
+    }
+    if output_count != 2 {
+        return None;
+    }
+    if !target_output_value_usd.is_finite()
+        || !input_value_usd.is_finite()
+        || target_output_value_usd <= 0.0
+        || input_value_usd <= 0.0
+    {
+        return None;
+    }
+    let buffered = target_output_value_usd * (1.0 + buffer_bps as f64 / 10_000.0);
+    let r = buffered / input_value_usd;
+    if r <= 0.0 || r >= 0.999 {
+        return None;
+    }
+    Some(vec![r, 1.0 - r])
 }
 
 /// A validated, executable RFQ quote (venue-agnostic).
@@ -101,6 +142,9 @@ pub struct RfqQuote {
     pub exec_calldata: Bytes,
     /// Spender of the input-token allowance for this quote; whitelisted.
     pub approval_target: Address,
+    /// `approvalType` echoed by the provider (validated against
+    /// `allowed_approval_types`, currently `Standard` only).
+    pub approval_type: String,
     /// Raw provider gas estimate (may include intrinsic tx cost; normalized via
     /// `RfqConfig.gas_intrinsic_deduction` before comparison).
     pub gas_estimate: u64,
@@ -146,27 +190,27 @@ pub fn gas_cost_usd(gas_units: u64, gas_price_wei: U256, native_price_usd: f64) 
     (gas_units as f64) * gas_price_eth * native_price_usd
 }
 
-/// Local candidate economics in the shared comparison convention:
+/// AMM Router 候选（`amms-rs` 池子路由，原始规模）在统一比较口径下的经济指标：
 ///
 /// ```text
-/// local_gross_usd = routes.estimated_output_usd   (WETH profit before gas)
-/// local_net_usd   = local_gross_usd - local_gas_cost_usd
+/// amm_router_gross_usd = routes.estimated_output_usd   (WETH profit before gas)
+/// amm_router_net_usd   = amm_router_gross_usd - amm_router_gas_cost_usd
 /// ```
 #[derive(Debug, Clone, Copy, Default)]
-pub struct LocalEconomics {
+pub struct AmmRouterEconomics {
     pub gross_usd: f64,
     pub gas_cost_usd: f64,
     pub net_usd: f64,
 }
 
-pub fn local_economics(
+pub fn amm_router_economics(
     routes: &AggregatedSwapRoutes,
     gas_price_wei: U256,
     native_price_usd: f64,
-) -> LocalEconomics {
+) -> AmmRouterEconomics {
     let gross_usd = routes.estimated_output_usd;
     let gas = gas_cost_usd(routes.estimated_gas, gas_price_wei, native_price_usd);
-    LocalEconomics {
+    AmmRouterEconomics {
         gross_usd,
         gas_cost_usd: gas,
         net_usd: gross_usd - gas,
@@ -181,7 +225,7 @@ pub struct RfqEconomics {
     pub gross_usd: f64,
     pub gas_cost_usd: f64,
     pub net_usd: f64,
-    /// Provider gas after `gas_intrinsic_deduction` (same basis as local estimate).
+    /// Provider gas after `gas_intrinsic_deduction` (same basis as the AMM Router estimate).
     pub gas_units: u64,
 }
 
@@ -246,36 +290,36 @@ pub fn rfq_economics(
     })
 }
 
-/// Choose between the local original-scale candidate and the RFQ candidate.
+/// Choose between the AMM Router original-scale candidate and the RFQ candidate.
 ///
-/// RFQ wins only when it is strictly better than local by more than
-/// `comparison_margin_usd` (a small safety margin, e.g. 0.0–1.0 USD). Returns
-/// the selected plan and its label (`"local"` / `"rfq"`).
+/// RFQ wins only when it is strictly better than the AMM Router candidate by
+/// more than `comparison_margin_usd` (a small safety margin, e.g. 0.0–1.0 USD).
+/// Returns the selected plan and its label (`"amm_router"` / `"rfq"`).
 pub fn select_plan(
-    local: Option<&LocalCandidate>,
+    amm_router: Option<&AmmRouterCandidate>,
     rfq: Option<(&BebopRfqPlan, f64)>,
     comparison_margin_usd: f64,
 ) -> Option<(ExecutionPlan, &'static str)> {
-    match (local, rfq) {
-        (Some(local), Some((rfq_plan, rfq_net_usd))) => {
-            if rfq_net_usd > local.net_profit_usd + comparison_margin_usd {
+    match (amm_router, rfq) {
+        (Some(amm_router), Some((rfq_plan, rfq_net_usd))) => {
+            if rfq_net_usd > amm_router.net_profit_usd + comparison_margin_usd {
                 Some((ExecutionPlan::Rfq(rfq_plan.clone()), "rfq"))
             } else {
                 Some((
-                    ExecutionPlan::Local {
-                        routes: local.routes.clone(),
-                        downgrade_info: local.downgrade_info.clone(),
+                    ExecutionPlan::AmmRouter {
+                        routes: amm_router.routes.clone(),
+                        downgrade_info: amm_router.downgrade_info.clone(),
                     },
-                    "local",
+                    "amm_router",
                 ))
             }
         }
-        (Some(local), None) => Some((
-            ExecutionPlan::Local {
-                routes: local.routes.clone(),
-                downgrade_info: local.downgrade_info.clone(),
+        (Some(amm_router), None) => Some((
+            ExecutionPlan::AmmRouter {
+                routes: amm_router.routes.clone(),
+                downgrade_info: amm_router.downgrade_info.clone(),
             },
-            "local",
+            "amm_router",
         )),
         (None, Some((rfq_plan, _))) => Some((ExecutionPlan::Rfq(rfq_plan.clone()), "rfq")),
         (None, None) => None,
@@ -309,7 +353,7 @@ impl PendingRfqQuote {
     /// Wait for the quote until `deadline`.
     ///
     /// All failure modes (provider error, task panic, timeout) become
-    /// `Err(String)`; this never fails the local candidate.
+    /// `Err(String)`; this never fails the AMM Router candidate.
     pub async fn wait_until(mut self, deadline: Instant) -> Result<RfqQuote, String> {
         let Some(mut handle) = self.handle.take() else {
             return Err("rfq task already consumed".to_string());

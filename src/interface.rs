@@ -10,6 +10,7 @@ use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use crate::pricing::{RoutePricingContext, RoutePricingSnapshot};
+use crate::rfq::{BebopRfqPlan, RfqContext};
 
 // ==================== 路由数据结构 ====================
 
@@ -185,6 +186,71 @@ pub struct RouteBatchRequest {
     pub pricing: Arc<RoutePricingSnapshot>,
 }
 
+// ==================== RFQ 候选与决策类型 ====================
+
+/// 本地 AMM 原始规模（不降级）候选方案及其经济指标。
+///
+/// 与 RFQ 候选使用同一套美元口径（见 `crate::rfq::local_economics`）：
+/// `net_profit_usd = gross_profit_usd - gas_cost_usd`。
+#[derive(Debug, Clone)]
+pub struct LocalCandidate {
+    pub routes: AggregatedSwapRoutes,
+    pub downgrade_info: OutputDowngradeInfo,
+    /// 毛利润 USD（= `routes.estimated_output_usd`，即 output→wrapped native 的产出）。
+    pub gross_profit_usd: f64,
+    /// 本地路由 gas 成本 USD。
+    pub gas_cost_usd: f64,
+    /// 毛利润扣 gas：`gross_profit_usd - gas_cost_usd`。
+    pub net_profit_usd: f64,
+}
+
+/// 最终执行方案（互斥：本地 AMM 路由 或 RFQ 订单，不做 AMM+RFQ 混合）。
+#[derive(Debug, Clone)]
+pub enum ExecutionPlan {
+    Local {
+        routes: AggregatedSwapRoutes,
+        downgrade_info: OutputDowngradeInfo,
+    },
+    /// RFQ 的 1→N 订单必须走独立的执行入口（如 `DexRouter.swapRfq`），
+    /// 不能塞进单输出的 `SwapRoute`。
+    Rfq(BebopRfqPlan),
+}
+
+/// 两个候选的完整比较明细（统一口径），用于日志/监控/回放。
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CandidateComparison {
+    pub local_gross_usd: Option<f64>,
+    pub local_gas_cost_usd: Option<f64>,
+    pub local_net_usd: Option<f64>,
+    /// 本地路由 gas 用量（`AggregatedSwapRoutes.estimated_gas`）。
+    pub local_gas: Option<u64>,
+    pub rfq_quote_id: Option<String>,
+    pub rfq_gross_usd: Option<f64>,
+    pub rfq_gas_cost_usd: Option<f64>,
+    pub rfq_net_usd: Option<f64>,
+    /// RFQ 归一化后的 gas 用量（已扣 `gas_intrinsic_deduction`）。
+    pub rfq_gas: Option<u64>,
+    /// RFQ 候选不可用原因（超时、provider 错误、校验失败、债务不足等）。
+    pub rfq_reason: Option<String>,
+    /// 最终选择：`"local"` / `"rfq"` / `"local_fallback"`。
+    pub selected: Option<String>,
+}
+
+/// 一次机会的完整决策：两个候选 + 选择 + 旧降级回退结果 + 比较明细。
+#[derive(Debug, Clone)]
+pub struct RouteDecision {
+    /// 本地原始规模（不降级）候选；不可行时为 `None`。
+    pub local_original: Option<LocalCandidate>,
+    /// RFQ 候选；未请求/超时/校验失败/债务不足时为 `None`。
+    pub rfq: Option<BebopRfqPlan>,
+    /// 最终选中的执行方案。
+    pub selected: Option<ExecutionPlan>,
+    /// 仅当两个原始规模候选都不可行时，走现有降级路径产生的回退结果。
+    pub fallback_local: Option<RouteOptimizationResult>,
+    /// 比较明细。
+    pub comparison: Option<CandidateComparison>,
+}
+
 /// 路由计算器 trait
 ///
 /// 用于抽象 DexAggregator 的路由计算功能，支持 trait object。
@@ -209,4 +275,29 @@ pub trait RouteCalculator: Send + Sync {
         request: RouteCalculationRequest,
         cached_routes: &AggregatedSwapRoutes,
     ) -> anyhow::Result<RouteOptimizationResult>;
+
+    /// 返回本地 + RFQ 两个完整候选与最终选择（统一口径比较）。
+    ///
+    /// 默认实现只调用 `calculate_routes`（保持旧本地路径行为），
+    /// `DexAggregator` 覆写它来并行计算本地原始规模方案与 RFQ 方案。
+    /// 不修改 `RouteRequest`（其字段被外部以 struct literal 构造）。
+    async fn calculate_execution_candidates(
+        &self,
+        request: RouteCalculationRequest,
+        _ctx: RfqContext,
+    ) -> anyhow::Result<RouteDecision> {
+        let result = self.calculate_routes(request).await?;
+        let routes = result.routes.clone();
+        let downgrade_info = result.downgrade_info.clone();
+        Ok(RouteDecision {
+            local_original: None,
+            rfq: None,
+            selected: Some(ExecutionPlan::Local {
+                routes,
+                downgrade_info,
+            }),
+            fallback_local: None,
+            comparison: None,
+        })
+    }
 }

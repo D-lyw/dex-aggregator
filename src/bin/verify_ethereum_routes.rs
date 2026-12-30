@@ -112,6 +112,7 @@ fn build_config(args: &Args) -> DexAggregatorConfig {
         split_routing_threshold_usd: dex_aggregator::aggregator::SPLIT_ROUTING_THRESHOLD_USD,
         realtime_ws_endpoints: Vec::new(),
         sync_intervals: AmmSyncIntervals::default(),
+        rfq: None,
     }
 }
 

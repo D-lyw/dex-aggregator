@@ -1721,6 +1721,7 @@ dependencies = [
  "futures-util",
  "hex",
  "rayon",
+ "reqwest",
  "rust_decimal",
  "serde",
  "serde_json",

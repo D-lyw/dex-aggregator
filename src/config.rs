@@ -1,4 +1,4 @@
-use alloy::primitives::Address;
+use alloy::primitives::{Address, U256};
 use std::collections::HashSet;
 use std::path::PathBuf;
 use std::time::Duration;
@@ -16,6 +16,9 @@ pub struct DexAggregatorConfig {
     pub split_routing_threshold_usd: f64,
     pub realtime_ws_endpoints: Vec<String>,
     pub sync_intervals: AmmSyncIntervals,
+    /// Optional RFQ candidate configuration. `None` (or `enabled == false`)
+    /// keeps the legacy local-only behaviour of `calculate_execution_candidates`.
+    pub rfq: Option<RfqConfig>,
 }
 
 impl DexAggregatorConfig {
@@ -45,6 +48,74 @@ impl Default for AmmSyncIntervals {
             drift_probe: Duration::from_secs(210),
             slipstream_fee_sync: Duration::from_secs(295),
             maintenance: Duration::from_secs(470),
+        }
+    }
+}
+
+/// RFQ provider kind (only Bebop is wired up initially).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RfqProviderKind {
+    Bebop,
+}
+
+/// RFQ candidate configuration.
+///
+/// `enabled == false` (or `DexAggregatorConfig::rfq == None`) keeps the legacy
+/// local-only behavior. API credentials are read from deployment configuration
+/// (environment variable is recommended) and must never be logged.
+#[derive(Debug, Clone)]
+pub struct RfqConfig {
+    pub enabled: bool,
+    pub provider: RfqProviderKind,
+    /// Base URL, e.g. `https://api.bebop.xyz`.
+    pub api_base_url: String,
+    /// Network path segment, e.g. `ethereum`.
+    pub api_network: String,
+    /// Bearer API key. Without one Bebop returns widened demo-mode quotes.
+    pub api_key: Option<String>,
+    /// Address that calls the settlement (`msg.sender`): the DexRouter contract.
+    pub taker: Address,
+    /// Whitelisted settlement/router targets (`tx.to`).
+    pub settlement_whitelist: Vec<Address>,
+    /// Whitelisted approval targets (`approvalTarget`).
+    pub approval_target_whitelist: Vec<Address>,
+    /// Minimum remaining seconds between `target_block_ts` and quote expiry.
+    pub expiry_safety_secs: u64,
+    /// HTTP timeout for a single quote request.
+    pub request_timeout: Duration,
+    /// RFQ must beat local net profit by at least this many USD to be selected.
+    pub comparison_margin_usd: f64,
+    /// Subtract this from the provider `tx.gas` to match the local gas basis
+    /// (local `estimated_gas` does not include the 21,000 intrinsic cost).
+    pub gas_intrinsic_deduction: u64,
+    /// Extra explicit fee (USD) to subtract from the RFQ candidate if it is not
+    /// already netted out of the quoted buy amounts.
+    pub explicit_fee_usd: f64,
+    /// Optional `limit_amount` sent on the quote request. Semantics for
+    /// multi-buy quotes are provider-specific (see docs §12); `None` = not sent.
+    pub limit_amount: Option<U256>,
+    /// Bebop `expiry_type`: `short` or `standard`.
+    pub expiry_type: String,
+}
+
+impl Default for RfqConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            provider: RfqProviderKind::Bebop,
+            api_base_url: "https://api.bebop.xyz".to_string(),
+            api_network: "ethereum".to_string(),
+            api_key: None,
+            taker: Address::ZERO,
+            settlement_whitelist: Vec::new(),
+            approval_target_whitelist: Vec::new(),
+            expiry_safety_secs: 2,
+            request_timeout: Duration::from_secs(2),
+            comparison_margin_usd: 0.0,
+            gas_intrinsic_deduction: 21_000,
+            explicit_fee_usd: 0.0,
+            limit_amount: None,
+            expiry_type: "short".to_string(),
         }
     }
 }

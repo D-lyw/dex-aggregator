@@ -325,8 +325,10 @@ pub struct BebopTxData {
     pub from: Option<String>,
     #[serde(default)]
     pub gas: Option<u64>,
+    /// Observed as a JSON number from the live v3 API. Keep the raw value so a
+    /// future string form cannot break response deserialization.
     #[serde(default)]
-    pub gas_price: Option<String>,
+    pub gas_price: Option<serde_json::Value>,
 }
 
 /// Parse a `0x`-prefixed (or bare) hex address, case-insensitively.

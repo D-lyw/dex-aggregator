@@ -7,6 +7,9 @@ use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 
+/// Tracing target used for structured per-request timing events.
+pub const TIMING_LOG_TARGET: &str = "dex_aggregator::timing";
+
 /// Atomic accumulator used while one route request is being calculated.
 ///
 /// Safe to update from rayon worker threads (evaluate/split use `par_iter`).
@@ -195,6 +198,36 @@ impl RouteTimingSnapshot {
         ns_to_ms(self.total_nanos)
     }
 
+    /// Emit one structured timing event on [`TIMING_LOG_TARGET`].
+    ///
+    /// `timing` is a JSON-serialized snapshot so instrumentation/benchmark
+    /// binaries can capture exact per-request numbers via a tracing layer
+    /// without exposing a separate `*_with_timing` API.
+    pub fn emit_log(&self, kind: &str, ok: bool, batch: bool) {
+        match serde_json::to_string(self) {
+            Ok(timing_json) => {
+                tracing::info!(
+                    target: TIMING_LOG_TARGET,
+                    kind = kind,
+                    ok = ok,
+                    batch = batch,
+                    timing = timing_json.as_str(),
+                    "route_timing"
+                );
+            }
+            Err(err) => {
+                tracing::warn!(
+                    target: TIMING_LOG_TARGET,
+                    kind = kind,
+                    ok = ok,
+                    batch = batch,
+                    error = %err,
+                    "route_timing serialization failed"
+                );
+            }
+        }
+    }
+
     /// Single-line `key=value` representation for structured logs.
     pub fn to_log_fields(&self) -> String {
         format!(
@@ -244,5 +277,90 @@ impl RouteTimingSnapshot {
             self.feasibility_only_calls,
             self.fast_feasibility_calls,
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn emit_log_emits_json_snapshot_on_timing_target() {
+        use std::sync::{Arc, Mutex};
+        use tracing::field::{Field, Visit};
+        use tracing::{Event, Subscriber};
+        use tracing_subscriber::layer::{Context, Layer, SubscriberExt};
+
+        #[derive(Clone, Default)]
+        struct Capture(Arc<Mutex<Option<(String, String)>>>);
+
+        struct TimingVisitor {
+            timing: Option<String>,
+        }
+
+        impl Visit for TimingVisitor {
+            fn record_str(&mut self, field: &Field, value: &str) {
+                if field.name() == "timing" {
+                    self.timing = Some(value.to_string());
+                }
+            }
+
+            fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
+                if field.name() == "timing" && self.timing.is_none() {
+                    self.timing = Some(format!("{value:?}"));
+                }
+            }
+        }
+
+        impl<S: Subscriber> Layer<S> for Capture {
+            fn on_event(&self, event: &Event<'_>, _ctx: Context<'_, S>) {
+                if event.metadata().target() != TIMING_LOG_TARGET {
+                    return;
+                }
+                let mut visitor = TimingVisitor { timing: None };
+                event.record(&mut visitor);
+                if let Some(timing) = visitor.timing {
+                    *self.0.lock().unwrap() = Some((event.metadata().target().to_string(), timing));
+                }
+            }
+        }
+
+        let capture = Capture::default();
+        let subscriber = tracing_subscriber::registry().with(capture.clone());
+        let snapshot = RouteTimingSnapshot {
+            total_nanos: 42,
+            simulate_calls: 3,
+            ..Default::default()
+        };
+
+        tracing::subscriber::with_default(subscriber, || {
+            snapshot.emit_log("liquidation", true, false)
+        });
+
+        let (target, timing_json) = capture
+            .0
+            .lock()
+            .unwrap()
+            .clone()
+            .expect("timing event should be captured");
+        assert_eq!(target, TIMING_LOG_TARGET);
+        let parsed: RouteTimingSnapshot = serde_json::from_str(&timing_json).unwrap();
+        assert_eq!(parsed.total_nanos, 42);
+        assert_eq!(parsed.simulate_calls, 3);
+    }
+
+    #[test]
+    fn snapshot_serialization_roundtrip() {
+        let snapshot = RouteTimingSnapshot {
+            total_nanos: 123,
+            simulate_calls: 7,
+            binary_rounds: 3,
+            ..Default::default()
+        };
+        let json = serde_json::to_string(&snapshot).unwrap();
+        let parsed: RouteTimingSnapshot = serde_json::from_str(&json).unwrap();
+        assert_eq!(parsed.total_nanos, 123);
+        assert_eq!(parsed.simulate_calls, 7);
+        assert_eq!(parsed.binary_rounds, 3);
     }
 }

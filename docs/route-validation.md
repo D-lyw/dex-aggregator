@@ -84,6 +84,7 @@ Useful options:
 | `--timing-report <path>` | Timing report path; default is `timing_report.json` next to `--output` |
 | `--warmup-cache` | Before the timed loop, run `discover_paths` (2-hop and 3-hop) for every scenario pair; models a steady-state process with a hot topology cache |
 | `--swap-smoke` | Run generic `SwapCalculator` smoke checks: route generation, `minAmountOut` / `deadline` fields, insufficient-output error, same-asset swap, batch entry, and Step-1 equivalence with the liquidation entry |
+| `--swap-bench` | Also run all scenarios through `calculate_swap` and append their timings to the timing report with `kind=swap` (used by `benchmarks/scripts/run_timing.sh`) |
 
 Vector fields:
 
@@ -94,9 +95,9 @@ Vector fields:
 
 Timing output:
 
-- One `route_timing ...` line per `calculate_routes` call on tracing target `dex_aggregator::timing`.
+- One structured `route_timing` event per `calculate_routes` / `calculate_swap` call on tracing target `dex_aggregator::timing`; the event carries `kind`, `ok`, `batch`, and a JSON `timing` snapshot. The verification script captures these events with a tracing layer (no `*_with_timing` API is required).
 - Per-case `case_timing` lines and a final timing summary in the script log.
-- `timing_report.json`: one entry per case with `duration_ms`, `input_usd`, `is_large`, `downgraded`, `split_count`, `success`, and a `timing` snapshot containing phase nanoseconds and counters (`simulate_calls`, `evaluate_calls`, `evaluate_candidates`, `split_calls`, `split_rounds`, `binary_rounds`, `ternary_rounds`, `topology_cache_hits`, `topology_cache_misses`, ...).
+- `timing_report.json`: one entry per case with `kind` (`liquidation` / `swap`), `duration_ms`, `input_usd`, `is_large`, `downgraded`, `split_count`, `success`, and a `timing` snapshot containing phase nanoseconds and counters (`simulate_calls`, `evaluate_calls`, `evaluate_candidates`, `split_calls`, `split_rounds`, `binary_rounds`, `ternary_rounds`, `topology_cache_hits`, `topology_cache_misses`, ...).
 
 Typical per-phase fields in `timing`:
 
@@ -110,6 +111,8 @@ Typical per-phase fields in `timing`:
 | `topology_cache_hits` / `topology_cache_misses` | Instance topology cache hits / misses |
 
 The scenario runner uses snapshot-time token prices for USD valuation; if prices are stale, cases can fail merely because the target output is unreachable. Update the price table in `src/bin/generate_verification_routes.rs` when reusing it for a new block.
+
+For repeatable benchmark runs with metadata, saved baselines, and report comparison, use the scripts under `benchmarks/` (`just bench-routes warm` or `cold`, `summarize_timing.py`, `compare_timing.py`). The benchmark runner passes `--swap-bench`, so reports contain 52 liquidation cases plus 52 generic swap cases (`kind=liquidation|swap`). See [`benchmarks/README.md`](../benchmarks/README.md).
 
 ## 4. Mainnet fork `DexRouter` execution
 

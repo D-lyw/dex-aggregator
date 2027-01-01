@@ -71,12 +71,30 @@ Interpretation:
 - Large direct splits are cheap (split cost typically 0.5–4 ms).
 - Extreme latency concentrates in the binary-search path: 13 binary cases account for ~69% of total, and the three slowest cases (92 / 58 / 47 ms) all ran 8-round binary search. Inside those cases the remaining cost is repeated path evaluation (especially 3-hop candidate sets) and split optimization during `FeasibilityOnly` probes.
 
+Generic swap baseline (2027-01-01, snapshot block 26755085, warm topology cache, release build, 52 scenarios through `calculate_swap`):
+
+| Metric | Value |
+|---|---:|
+| Success / failure | 52 / 0 |
+| Total duration | 82 ms (avg 1.6 ms, p50 1 ms, p95 4 ms, max 13 ms) |
+| Snapshot / evaluate / split (sum) | 7.3 ms / 48.4 ms / 49.7 ms |
+| Cases above 200k USD split threshold | 38 |
+| Binary / ternary phases | 0 (generic swap never runs downgrade search) |
+
+The swap baseline shares snapshot block 26755085 with the current combined
+report in `benchmarks/baselines/timing_report_20270101_warm.json`; its
+liquidation total on that block is 562 ms, so do not mix it with the earlier
+26750213 baseline (389 ms). The two biggest swap costs are candidate evaluation
+and split optimization at large amounts; the slowest swap is
+`Extreme Mega wstETH -> WETH (100k)` at 13 ms (11.2 ms split).
+
 ### Measurement notes
 
 - `snapshot` and `discover` timers are inclusive and overlap with downstream phases; `evaluate` / `split` accumulate across all compute modes within a request.
 - Topology cache hits/misses are reported separately (`topo_hits` / `topo_misses` in the timing log and `topology_cache_*` in JSON).
 - Benchmark prices were refreshed to the snapshot block's historical market values; the two remaining failing scenarios are a fixed-target replay case that is genuinely short by ~5% and an `ezETH` data/coverage failure unrelated to pricing.
 - A `--warmup-cache` pass models a long-running process that has already served the relevant pairs (analogous to a startup precompute pass over potential users).
+- The warm-cache report is stored at `benchmarks/baselines/timing_report_v3_warm.json`; use `benchmarks/scripts/summarize_timing.py` / `compare_timing.py` for new runs.
 
 ## 4. Known limitations and future work
 

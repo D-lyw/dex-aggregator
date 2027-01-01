@@ -14,9 +14,12 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::PathBuf;
 use std::str::FromStr;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
-use tracing::info;
+use tracing::field::{Field, Visit};
+use tracing::{info, Event, Subscriber};
+use tracing_subscriber::layer::{Context as LayerContext, Layer, SubscriberExt};
+use tracing_subscriber::util::SubscriberInitExt;
 
 const USDC: Address = address!("A0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48");
 const USDT: Address = address!("dAC17F958D2ee523a2206206994597C13D831ec7");
@@ -70,6 +73,68 @@ struct Args {
     /// 运行通用 swap 入口的冒烟校验（SwapCalculator 单笔/批量、minAmountOut、与清算 Step1 对照）
     #[arg(long, default_value_t = false)]
     swap_smoke: bool,
+
+    /// 额外对同一批场景运行通用 swap 入口（SwapCalculator）并计入耗时报告
+    #[arg(long, default_value_t = false)]
+    swap_bench: bool,
+}
+
+/// Captures the latest `dex_aggregator::timing` event for the current case.
+///
+/// The library emits one structured event per route/swap request on the
+/// `dex_aggregator::timing` target with a JSON `timing` field; this layer turns
+/// that event back into a `RouteTimingSnapshot` without a special
+/// `*_with_timing` public API.
+#[derive(Clone, Default)]
+struct TimingCapture {
+    latest: Arc<Mutex<Option<RouteTimingSnapshot>>>,
+}
+
+impl TimingCapture {
+    fn take_latest(&self) -> Option<RouteTimingSnapshot> {
+        match self.latest.lock() {
+            Ok(mut guard) => guard.take(),
+            Err(poisoned) => poisoned.into_inner().take(),
+        }
+    }
+}
+
+struct TimingFieldVisitor {
+    timing: Option<String>,
+}
+
+impl Visit for TimingFieldVisitor {
+    fn record_str(&mut self, field: &Field, value: &str) {
+        if field.name() == "timing" {
+            self.timing = Some(value.to_string());
+        }
+    }
+
+    fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
+        if field.name() == "timing" && self.timing.is_none() {
+            self.timing = Some(format!("{value:?}"));
+        }
+    }
+}
+
+impl<S: Subscriber> Layer<S> for TimingCapture {
+    fn on_event(&self, event: &Event<'_>, _ctx: LayerContext<'_, S>) {
+        if event.metadata().target() != dex_aggregator::timing::TIMING_LOG_TARGET {
+            return;
+        }
+        let mut visitor = TimingFieldVisitor { timing: None };
+        event.record(&mut visitor);
+        let Some(json) = visitor.timing else {
+            return;
+        };
+        match serde_json::from_str::<RouteTimingSnapshot>(&json) {
+            Ok(snapshot) => match self.latest.lock() {
+                Ok(mut guard) => *guard = Some(snapshot),
+                Err(poisoned) => *poisoned.into_inner() = Some(snapshot),
+            },
+            Err(err) => info!("failed to parse route timing event: {err}"),
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -145,6 +210,7 @@ struct Scenario {
 
 #[derive(Clone, Debug, Serialize)]
 struct RouteTimingMetric {
+    kind: &'static str,
     name: String,
     duration_ms: u128,
     input_usd: f64,
@@ -607,10 +673,14 @@ fn scenarios(weth: Address) -> Vec<Scenario> {
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info")),
+    let timing_capture = TimingCapture::default();
+    tracing_subscriber::registry()
+        .with(timing_capture.clone())
+        .with(
+            tracing_subscriber::fmt::layer().with_filter(
+                tracing_subscriber::EnvFilter::try_from_default_env()
+                    .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info")),
+            ),
         )
         .init();
 
@@ -714,14 +784,16 @@ async fn main() -> Result<()> {
         };
         let is_large = input_value_usd >= dex_aggregator::aggregator::SPLIT_ROUTING_THRESHOLD_USD;
 
+        timing_capture.take_latest();
         let route_start = Instant::now();
-        let (route_result, route_timing) = dex_aggregator
-            .calculate_routes_with_timing(RouteCalculationRequest {
+        let route_result = dex_aggregator
+            .calculate_routes(RouteCalculationRequest {
                 route: request,
                 pricing,
             })
             .await;
         let elapsed_ms = route_start.elapsed().as_millis();
+        let route_timing = timing_capture.take_latest().unwrap_or_default();
         info!(
             "  case_timing case=\"{}\" {}",
             scenario.name,
@@ -735,6 +807,7 @@ async fn main() -> Result<()> {
                 if route.steps.is_empty() {
                     info!("  no route found (empty steps)");
                     timing_metrics.push(RouteTimingMetric {
+                        kind: "liquidation",
                         name: scenario.name.to_string(),
                         duration_ms,
                         input_usd: input_value_usd,
@@ -800,6 +873,7 @@ async fn main() -> Result<()> {
                     route: JsonSwapRoute::from(route),
                 });
                 timing_metrics.push(RouteTimingMetric {
+                    kind: "liquidation",
                     name: scenario.name.to_string(),
                     duration_ms,
                     input_usd: input_value_usd,
@@ -817,6 +891,7 @@ async fn main() -> Result<()> {
                 let duration_ms = elapsed_ms;
                 info!("  failed to calculate route: {err:#}");
                 timing_metrics.push(RouteTimingMetric {
+                    kind: "liquidation",
                     name: scenario.name.to_string(),
                     duration_ms,
                     input_usd: input_value_usd,
@@ -826,6 +901,98 @@ async fn main() -> Result<()> {
                     success: false,
                     timing: route_timing,
                 });
+            }
+        }
+    }
+
+    if args.swap_bench {
+        info!("running generic swap timing suite...");
+        let swap_deadline = 2_000_000_000u64;
+        for scenario in scenarios(WETH) {
+            info!("calculating swap route: {}", scenario.name);
+            let input_price = token_price_usd(scenario.input_asset);
+            let output_price = token_price_usd(scenario.output_asset);
+            let input_decimals = dex_aggregator
+                .token_decimals
+                .get(&scenario.input_asset)
+                .copied()
+                .unwrap_or(18);
+
+            let input_amount = amount_units_to_u256(scenario.input_amount_units, input_decimals);
+            let input_value_usd = scenario.input_amount_units * input_price;
+            let is_large =
+                input_value_usd >= dex_aggregator::aggregator::SPLIT_ROUTING_THRESHOLD_USD;
+            let pricing = RoutePricingContext {
+                gas_price_wei: U256::from(1_000_000_000u64),
+                native_token_price_usd: token_price_usd(WETH),
+                input_token_price_usd: input_price,
+                output_token_price_usd: output_price,
+            };
+            let request = SwapRequest {
+                input_asset: scenario.input_asset,
+                output_asset: scenario.output_asset,
+                input_amount,
+                min_output_amount: U256::ZERO,
+                recipient: Address::ZERO,
+                deadline: swap_deadline,
+                use_split: None,
+            };
+
+            timing_capture.take_latest();
+            let swap_start = Instant::now();
+            let swap_result = dex_aggregator
+                .calculate_swap(SwapCalculationRequest {
+                    swap: request,
+                    pricing,
+                })
+                .await;
+            let elapsed_ms = swap_start.elapsed().as_millis();
+            let swap_timing = timing_capture.take_latest().unwrap_or_default();
+            info!(
+                "  case_timing kind=swap case=\"{}\" {}",
+                scenario.name,
+                swap_timing.to_log_fields()
+            );
+
+            match swap_result {
+                Ok(result) => {
+                    let split_count = result.route.split_count;
+                    let success = !result.route.steps.is_empty();
+                    info!(
+                        "  swap calc_time={}ms, input_usd=${:.2}, large={}, splits={}, out={}, gas={}",
+                        elapsed_ms,
+                        input_value_usd,
+                        is_large,
+                        split_count,
+                        result.amount_out,
+                        result.estimated_gas
+                    );
+                    timing_metrics.push(RouteTimingMetric {
+                        kind: "swap",
+                        name: scenario.name.to_string(),
+                        duration_ms: elapsed_ms,
+                        input_usd: input_value_usd,
+                        is_large,
+                        downgraded: false,
+                        split_count,
+                        success,
+                        timing: swap_timing,
+                    });
+                }
+                Err(err) => {
+                    info!("  swap failed: {err:#}");
+                    timing_metrics.push(RouteTimingMetric {
+                        kind: "swap",
+                        name: scenario.name.to_string(),
+                        duration_ms: elapsed_ms,
+                        input_usd: input_value_usd,
+                        is_large,
+                        downgraded: false,
+                        split_count: 0,
+                        success: false,
+                        timing: swap_timing,
+                    });
+                }
             }
         }
     }
@@ -1013,6 +1180,16 @@ async fn main() -> Result<()> {
         .filter(|m| m.success)
         .cloned()
         .collect();
+    let successful_liquidation: Vec<RouteTimingMetric> = successful
+        .iter()
+        .filter(|m| m.kind == "liquidation")
+        .cloned()
+        .collect();
+    let successful_swap: Vec<RouteTimingMetric> = successful
+        .iter()
+        .filter(|m| m.kind == "swap")
+        .cloned()
+        .collect();
     let large_successful: Vec<RouteTimingMetric> =
         successful.iter().filter(|m| m.is_large).cloned().collect();
     let downgraded_successful: Vec<RouteTimingMetric> = successful
@@ -1030,6 +1207,8 @@ async fn main() -> Result<()> {
     info!("route timing summary");
     info!("========================================");
     summarize_duration("all successful routes", &successful);
+    summarize_duration("liquidation successful routes", &successful_liquidation);
+    summarize_duration("swap successful routes", &successful_swap);
     summarize_duration("large successful routes", &large_successful);
     summarize_duration("downgraded successful routes", &downgraded_successful);
     summarize_duration(
@@ -1041,7 +1220,8 @@ async fn main() -> Result<()> {
     top_slowest_large.sort_by(|a, b| b.duration_ms.cmp(&a.duration_ms));
     for metric in top_slowest_large.into_iter().take(5) {
         info!(
-            "slow large route: {} | {}ms | input=${:.2} | downgraded={} | splits={}",
+            "slow large route: [{}] {} | {}ms | input=${:.2} | downgraded={} | splits={}",
+            metric.kind,
             metric.name,
             metric.duration_ms,
             metric.input_usd,

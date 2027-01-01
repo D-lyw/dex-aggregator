@@ -97,11 +97,12 @@ where
     N: Network,
     P: Provider<N> + Clone + 'static,
 {
-    /// 计算单个路由并返回本次请求的只读计时快照。
+    /// Internal route calculation with per-request timing statistics.
     ///
-    /// 计时逻辑只写入原子计数器与纳秒累加器，不改变任何路由决策、阈值、
-    /// 候选排序或模拟结果；返回的 SwapRoute 与未埋点版本一致。
-    pub async fn calculate_routes_with_timing(
+    /// Timing only writes atomic counters / nanosecond accumulators and emits
+    /// one structured event on `dex_aggregator::timing`; routing decisions,
+    /// thresholds and results are unchanged.
+    async fn calculate_routes_internal(
         &self,
         request: RouteCalculationRequest,
     ) -> (anyhow::Result<RouteOptimizationResult>, RouteTimingSnapshot) {
@@ -165,12 +166,7 @@ where
 
         timing.record_total(total_started);
         let snapshot = timing.snapshot();
-        tracing::info!(
-            target: "dex_aggregator::timing",
-            "route_timing ok={} {}",
-            result.is_ok(),
-            snapshot.to_log_fields()
-        );
+        snapshot.emit_log("liquidation", result.is_ok(), false);
         (result, snapshot)
     }
 }
@@ -185,7 +181,7 @@ where
         &self,
         request: RouteCalculationRequest,
     ) -> anyhow::Result<RouteOptimizationResult> {
-        let (result, _timing) = self.calculate_routes_with_timing(request).await;
+        let (result, _timing) = self.calculate_routes_internal(request).await;
         result
     }
 
@@ -234,12 +230,7 @@ where
                 );
                 timing.record_total(started);
                 let snapshot = timing.snapshot();
-                tracing::info!(
-                    target: "dex_aggregator::timing",
-                    "route_timing ok={} batch=true {}",
-                    result.is_ok(),
-                    snapshot.to_log_fields()
-                );
+                snapshot.emit_log("liquidation", result.is_ok(), true);
                 result
             })
             .collect();

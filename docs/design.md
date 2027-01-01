@@ -161,7 +161,7 @@ Why topology can be cached: `discover_paths` reads only `PoolIndex` (normalizer,
 - State reads/writes go through `tokio::sync::RwLock` inside `StateSpaceManager`; route calculation holds only a short read lock to clone the snapshot.
 - Candidate evaluation and split-candidate marginal evaluation use Rayon (`par_iter`); counters in `RouteTimingStats` are relaxed atomics and do not affect results.
 - `TopologyCache` and `PerRequestRouteCache` use `std::sync::Mutex`; locks are held only for map access, not while computing paths.
-- Discovery order is deterministic for a fixed `PoolIndex` instance: bridge tokens are iterated in config order, pair pools are sorted by protocol priority and USD liquidity, path de-duplication preserves first-seen order. Tie behavior for equal `(priority, liquidity_usd)` pools inherits the index build order; see [`design-decisions.md`](design-decisions.md).
+- Discovery order is deterministic for a fixed `PoolIndex` instance: bridge tokens are iterated in config order, pair pools are sorted by protocol priority, USD liquidity, then pool address, and path de-duplication preserves first-seen order. The address tie-breaker keeps ordering deterministic independent of `HashMap` iteration; see [`design-decisions.md`](design-decisions.md).
 
 ## 8. Public API
 
@@ -174,7 +174,6 @@ Why topology can be cached: `discover_paths` reads only `PoolIndex` (normalizer,
 | `RouteCalculator::replay_cached_routes` | Simulate an existing `AggregatedSwapRoutes` against fresh AMM state |
 | `SwapCalculator::calculate_swap` | Generic exact-in swap: one `SwapRoute`, caller-supplied `min_output_amount` and `deadline`, no liquidation downgrade/profit phases |
 | `SwapCalculator::batch_calculate_swaps` | Parallel batch of generic swaps sharing one state snapshot and one pricing snapshot |
-| `DexAggregator::calculate_routes_with_timing` | Same as `calculate_routes`, additionally returns `RouteTimingSnapshot` |
 | `DexAggregator::compute_route` / `compute_liquidation_route` | Synchronous lower-level route entry points for callers with their own snapshot |
 | `DexAggregator::discover_paths` / `evaluate_paths` / `simulate_path_internal` | Inspection / testing helpers |
 | `DexAggregator::pool_index()` / `path_finder()` | Read-only handles to loaded index and finder |
@@ -185,8 +184,7 @@ Why topology can be cached: `discover_paths` reads only `PoolIndex` (normalizer,
 Route calculation can be instrumented without changing results:
 
 - `RouteTimingStats` accumulates counters and nanosecond durations for discovery, evaluation, split optimization, binary/ternary search, simulation counts, and mode counts.
-- `calculate_routes` (and each item of `batch_calculate_routes`) emits a single structured `route_timing ...` log line on the `dex_aggregator::timing` tracing target.
-- `calculate_routes_with_timing` additionally returns a `RouteTimingSnapshot` for programmatic use.
-- The verification script writes these snapshots into `timing_report.json`; see [`route-validation.md`](route-validation.md).
+- Every `calculate_routes` / `batch_calculate_routes` / `calculate_swap` / `batch_calculate_swaps` call emits one structured `route_timing` event on the `dex_aggregator::timing` target. The event carries `kind` (`liquidation` / `swap`), `ok`, `batch`, and a JSON `timing` field (`RouteTimingSnapshot`). There is no separate `*_with_timing` public API.
+- The verification script attaches a tracing layer to capture those events and writes per-case snapshots into `timing_report.json`; see [`route-validation.md`](route-validation.md) and [`benchmarks/README.md`](../benchmarks/README.md).
 
 Production deployments that do not want the per-request timing line can disable the target via logging configuration (for example `dex_aggregator::timing=off`).

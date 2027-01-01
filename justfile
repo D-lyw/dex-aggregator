@@ -49,3 +49,7 @@ forge-verify-routes:
     forge test --match-contract DexRouterRouteVectorForkTest -vvv
 
 full-route-validation: fmt check test verify-eth-routes generate-verification-routes forge-verify-routes
+
+# End-to-end route timing benchmark (requires MAINNET_RPC_URL; default warm cache)
+bench-routes mode="warm":
+    benchmarks/scripts/run_timing.sh {{mode}}

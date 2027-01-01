@@ -58,7 +58,7 @@ The crate produces two swap routes per liquidation request:
 - Handles insufficient-output cases with a bounded binary downgrade search and low-margin cases with a ternary profit search.
 - Encodes the result as a Solidity `DexRouter.SwapRoute`-compatible structure, including protocol-specific `extraData`.
 - Provides a generic exact-in swap entry (`SwapCalculator::calculate_swap`) alongside the liquidation-oriented `RouteCalculator`.
-- Exposes an optional timing snapshot for profiling without changing routing results.
+- Emits structured per-request timing events on the `dex_aggregator::timing` target without changing routing results.
 
 ## What this crate does not do
 
@@ -79,6 +79,7 @@ See [`docs/contracts.md`](docs/contracts.md) for the exact upstream/downstream c
 | [docs/contracts.md](docs/contracts.md) | PoolIndex NDJSON schema, upstream responsibilities, `SwapRoute` / `DexRouter` contract, protocol ids and `extraData` |
 | [docs/design-decisions.md](docs/design-decisions.md) | Design invariants, approximations, performance baseline, known limitations and future work |
 | [docs/route-validation.md](docs/route-validation.md) | Offline baselines, live RPC route checks, route vector generation, fork execution |
+| [benchmarks/README.md](benchmarks/README.md) | End-to-end timing benchmark runner, baselines, and comparison scripts |
 
 ## Quick start
 
@@ -203,7 +204,13 @@ The verification binary supports:
 - `--timing-report <path>`: write a per-case timing report (`timing_report.json` next to `--output` by default).
 - `--warmup-cache`: warm the topology cache for all scenario pairs before the timed run (useful for measuring the steady-state hot-cache latency).
 
-Timing output is emitted on the `dex_aggregator::timing` tracing target and can be filtered independently in production. See [docs/route-validation.md](docs/route-validation.md) for the full validation boundary.
+For managed benchmark runs (release build, metadata, baseline comparison):
+
+```bash
+MAINNET_RPC_URL=... just bench-routes warm   # or cold; measures liquidation + generic swap cases
+```
+
+Timing is emitted as structured events on the `dex_aggregator::timing` tracing target (`kind`, `ok`, `batch`, JSON `timing` field) for every route/swap call; it can be filtered independently in production. See [docs/route-validation.md](docs/route-validation.md) and [benchmarks/README.md](benchmarks/README.md).
 
 ## Multi-chain safety
 

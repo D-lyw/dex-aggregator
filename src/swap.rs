@@ -172,13 +172,7 @@ where
         );
 
         timing.record_total(total_started);
-        let snapshot = timing.snapshot();
-        tracing::info!(
-            target: "dex_aggregator::timing",
-            "route_timing ok={} kind=swap {}",
-            result.is_ok(),
-            snapshot.to_log_fields()
-        );
+        timing.snapshot().emit_log("swap", result.is_ok(), false);
         result
     }
 
@@ -223,13 +217,7 @@ where
                 );
 
                 timing.record_total(started);
-                let snapshot = timing.snapshot();
-                tracing::info!(
-                    target: "dex_aggregator::timing",
-                    "route_timing ok={} kind=swap batch=true {}",
-                    result.is_ok(),
-                    snapshot.to_log_fields()
-                );
+                timing.snapshot().emit_log("swap", result.is_ok(), true);
                 result
             })
             .collect()

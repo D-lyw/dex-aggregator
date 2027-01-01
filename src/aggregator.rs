@@ -11,6 +11,8 @@ use crate::path_finder::{DirectPoolFinder, SwapPath};
 use crate::pool_index::PoolIndex;
 use crate::split_optimizer::{SplitOptimizer, SplitResult};
 use crate::swap_route_builder::SwapRouteBuilder;
+use crate::timing::{RouteTimingSnapshot, RouteTimingStats};
+use crate::topology_cache::TopologyCache;
 use crate::types::*;
 use alloy::network::Network;
 use alloy::primitives::{Address, U256};
@@ -22,6 +24,7 @@ use rust_decimal::prelude::ToPrimitive;
 use std::collections::{HashMap, HashSet};
 use std::panic::AssertUnwindSafe;
 use std::sync::{Arc, Mutex};
+use std::time::Instant;
 use tokio::time::{sleep, Duration};
 use tracing::{error, info, warn};
 
@@ -34,7 +37,7 @@ const TERNARY_MAX_NO_IMPROVE_ROUNDS: usize = 3;
 
 #[derive(Default)]
 struct PerRequestRouteCache {
-    discovered_paths: Mutex<HashMap<(Address, Address, bool), Vec<SwapPath>>>,
+    discovered_paths: Mutex<HashMap<(Address, Address, bool), Arc<[SwapPath]>>>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -57,6 +60,12 @@ pub struct DexAggregator<N, P> {
     pub token_decimals: std::collections::HashMap<Address, u8>,
     config: DexAggregatorConfig,
     notifier: Arc<dyn DexAggregatorNotifier>,
+    /// Instance-level cache of `discover_paths` results.
+    ///
+    /// Path discovery is a pure function of the immutable `PoolIndex` plus the
+    /// instance's bridge-token configuration, so results are valid for the
+    /// whole lifetime of this aggregator instance.
+    topology_cache: TopologyCache,
 }
 
 /// 从已初始化的 StateSpace 中提取并缓存所有 Token 的精度信息。
@@ -150,6 +159,7 @@ where
         &self,
         state_guard: &StateSpace,
         pairs: &[(Address, Address)],
+        timing: Option<&RouteTimingStats>,
     ) -> StateSpace {
         let mut pool_addrs: HashSet<Address> = HashSet::new();
 
@@ -158,9 +168,11 @@ where
                 continue;
             }
             // 使用 3-hop 完整路径集合，确保后续 compute_route 不缺池子
-            let paths = self.discover_paths(token_in, token_out, true);
-            for path in paths {
-                for hop in path.hops {
+            // 拓扑结果与本实例的不可变 PoolIndex 绑定；按各自 pair 缓存，
+            // 若后续引入 PoolIndex 热加载，需要在此处加入 epoch/失效逻辑。
+            let paths: Arc<[SwapPath]> = self.discover_paths_arc(token_in, token_out, true, timing);
+            for path in paths.iter() {
+                for hop in &path.hops {
                     pool_addrs.insert(hop.pool.address);
                 }
             }
@@ -209,6 +221,7 @@ where
             token_decimals,
             config,
             notifier,
+            topology_cache: TopologyCache::default(),
         }
     }
 
@@ -372,10 +385,26 @@ where
         amount: U256,
         state: &StateSpace,
     ) -> U256 {
+        self.simulate_path_internal_timed(path, amount, state, None)
+    }
+
+    fn simulate_path_internal_timed(
+        &self,
+        path: &SwapPath,
+        amount: U256,
+        state: &StateSpace,
+        timing: Option<&RouteTimingStats>,
+    ) -> U256 {
+        if let Some(t) = timing {
+            RouteTimingStats::inc(&t.simulate_calls);
+        }
         let mut current_amount = amount;
 
         for (hop_idx, hop) in path.hops.iter().enumerate() {
             if let Some(amm) = state.get(&hop.pool.address) {
+                if let Some(t) = timing {
+                    RouteTimingStats::inc(&t.simulate_hops);
+                }
                 match amm.simulate_swap(
                     hop.token_in_original,
                     hop.token_out_original,
@@ -426,12 +455,67 @@ where
 
     /// 统一路径发现 — 一次调用，返回所有层级的候选路径
     /// 纯结构化图搜索，零模拟开销
+    ///
+    /// 结果按实例级 `TopologyCache` 缓存；返回拥有所有权的 `Vec` 以保持
+    /// 既有公共 API 不变。
     pub fn discover_paths(
         &self,
         token_in: Address,
         token_out: Address,
         include_3hop: bool,
     ) -> Vec<SwapPath> {
+        self.discover_paths_arc(token_in, token_out, include_3hop, None)
+            .to_vec()
+    }
+
+    /// 内部版本：命中缓存时返回共享的 `Arc<[SwapPath]>`，避免复制大量路径。
+    ///
+    /// 缓存 key 使用标准化后的 token 地址（与 discover 内部使用的地址一致），
+    /// 因此 ETH/WETH 别名会共享同一份拓扑结果。
+    fn discover_paths_arc(
+        &self,
+        token_in: Address,
+        token_out: Address,
+        include_3hop: bool,
+        timing: Option<&RouteTimingStats>,
+    ) -> Arc<[SwapPath]> {
+        let key = (
+            self.pool_index.normalize_address(token_in),
+            self.pool_index.normalize_address(token_out),
+            include_3hop,
+        );
+
+        if let Some(paths) = self.topology_cache.get(&key) {
+            if let Some(t) = timing {
+                RouteTimingStats::inc(&t.topology_cache_hits);
+            }
+            return paths;
+        }
+
+        if let Some(t) = timing {
+            RouteTimingStats::inc(&t.topology_cache_misses);
+        }
+
+        let paths: Arc<[SwapPath]> =
+            Arc::from(self.compute_discover_paths(token_in, token_out, include_3hop, timing));
+        self.topology_cache.insert(key, paths.clone());
+        paths
+    }
+
+    fn compute_discover_paths(
+        &self,
+        token_in: Address,
+        token_out: Address,
+        include_3hop: bool,
+        timing: Option<&RouteTimingStats>,
+    ) -> Vec<SwapPath> {
+        let started = Instant::now();
+        if let Some(t) = timing {
+            RouteTimingStats::inc(&t.discover_calls);
+            if include_3hop {
+                RouteTimingStats::inc(&t.discover_3hop_calls);
+            }
+        }
         let mut paths = Vec::new();
 
         // 1-hop: 直接池
@@ -464,6 +548,10 @@ where
             include_3hop,
         );
 
+        if let Some(t) = timing {
+            RouteTimingStats::add_elapsed(&t.discover_nanos, started);
+        }
+
         paths
     }
 
@@ -487,10 +575,38 @@ where
         token_in_price_usd: f64,
         skip_full_sim: bool,
     ) -> Vec<EvaluatedPath> {
+        self.evaluate_paths_instrumented(
+            paths,
+            amount_in,
+            state,
+            gas_to_token_multiplier,
+            token_in_decimals,
+            token_in_price_usd,
+            skip_full_sim,
+            None,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn evaluate_paths_instrumented(
+        &self,
+        paths: &[SwapPath],
+        amount_in: U256,
+        state: &StateSpace,
+        gas_to_token_multiplier: f64,
+        token_in_decimals: u8,
+        token_in_price_usd: f64,
+        skip_full_sim: bool,
+        timing: Option<&RouteTimingStats>,
+    ) -> Vec<EvaluatedPath> {
         use rayon::prelude::*;
 
         if paths.is_empty() || amount_in.is_zero() {
             return Vec::new();
+        }
+        if let Some(t) = timing {
+            RouteTimingStats::inc(&t.evaluate_calls);
+            RouteTimingStats::add(&t.evaluate_candidates, paths.len() as u64);
         }
 
         // 探针金额
@@ -502,20 +618,29 @@ where
             .par_iter()
             .filter_map(|path| {
                 // Step 1: 小额探针 — 过滤死路径 + 测量基础汇率
-                let out_s = self.simulate_path_internal(path, probe_s, state);
+                if let Some(t) = timing {
+                    RouteTimingStats::inc(&t.eval_probe_sims);
+                }
+                let out_s = self.simulate_path_internal_timed(path, probe_s, state, timing);
                 if out_s.is_zero() {
                     return None;
                 }
 
                 // Step 2: 大额探针 — 度量深度（含自适应回退）
-                let out_l = self.simulate_path_internal(path, probe_l, state);
+                if let Some(t) = timing {
+                    RouteTimingStats::inc(&t.eval_probe_sims);
+                }
+                let out_l = self.simulate_path_internal_timed(path, probe_l, state, timing);
 
                 let (effective_out, effective_probe, depth_tier) = if !out_l.is_zero() {
                     // ✅ 20% 探针成功 — 全能力池
                     (out_l, probe_l, DepthTier::Full)
                 } else {
                     // ⚠️ 20% 探针失败 — 尝试 5% 回退探针
-                    let out_m = self.simulate_path_internal(path, probe_m, state);
+                    if let Some(t) = timing {
+                        RouteTimingStats::inc(&t.eval_probe_sims);
+                    }
+                    let out_m = self.simulate_path_internal_timed(path, probe_m, state, timing);
                     if out_m.is_zero() {
                         // ❌ 连 5% 都扛不住 — 真正的浅池，淘汰
                         return None;
@@ -586,7 +711,11 @@ where
                     continue;
                 }
 
-                let full_out = self.simulate_path_internal(&ep.path, amount_in, state);
+                if let Some(t) = timing {
+                    RouteTimingStats::inc(&t.eval_full_sims);
+                }
+                let full_out =
+                    self.simulate_path_internal_timed(&ep.path, amount_in, state, timing);
                 let gas_cost = if gas_to_token_multiplier > 0.0 {
                     U256::from(
                         (ep.path.estimate_gas_with_amount(
@@ -640,9 +769,10 @@ where
         token_out: Address,
         with_three_hop: bool,
         route_cache: Option<&PerRequestRouteCache>,
-    ) -> Vec<SwapPath> {
+        timing: Option<&RouteTimingStats>,
+    ) -> Arc<[SwapPath]> {
         let Some(cache) = route_cache else {
-            return self.discover_paths(token_in, token_out, with_three_hop);
+            return self.discover_paths_arc(token_in, token_out, with_three_hop, timing);
         };
 
         let key = (token_in, token_out, with_three_hop);
@@ -652,16 +782,25 @@ where
                 Err(poisoned) => poisoned.into_inner(),
             };
             if let Some(paths) = guard.get(&key) {
+                if let Some(t) = timing {
+                    RouteTimingStats::inc(&t.discover_cache_hits);
+                }
                 return paths.clone();
             }
         }
 
-        let paths = self.discover_paths(token_in, token_out, with_three_hop);
+        if let Some(t) = timing {
+            RouteTimingStats::inc(&t.discover_cache_misses);
+        }
+        let paths = self.discover_paths_arc(token_in, token_out, with_three_hop, timing);
         let mut guard = match cache.discovered_paths.lock() {
             Ok(g) => g,
             Err(poisoned) => poisoned.into_inner(),
         };
         if let Some(paths) = guard.get(&key) {
+            if let Some(t) = timing {
+                RouteTimingStats::inc(&t.discover_cache_hits);
+            }
             return paths.clone();
         }
         guard.insert(key, paths.clone());
@@ -690,9 +829,11 @@ where
             use_split,
             None,
             LiquidationComputeMode::Full,
+            None,
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn compute_route_cached(
         &self,
         token_in: Address,
@@ -705,6 +846,7 @@ where
         use_split: bool,
         route_cache: Option<&PerRequestRouteCache>,
         mode: LiquidationComputeMode,
+        timing: Option<&RouteTimingStats>,
     ) -> anyhow::Result<SplitResult> {
         let token_in_decimals = match self.token_decimals.get(&token_in) {
             Some(&d) if d > 0 => d,
@@ -724,19 +866,24 @@ where
             }
         };
         // Phase 1: 统一发现（先不含 3-hop）
-        let paths = self.get_or_discover_paths(token_in, token_out, false, route_cache);
+        let paths = self.get_or_discover_paths(token_in, token_out, false, route_cache, timing);
 
         // Phase 2: 统一评估
         let skip_full_sim = matches!(mode, LiquidationComputeMode::FastFeasibility);
-        let mut evaluated = self.evaluate_paths(
-            &paths,
+        let eval_started = Instant::now();
+        let mut evaluated = self.evaluate_paths_instrumented(
+            paths.as_ref(),
             amount_in,
             state,
             gas_to_token_multiplier,
             token_in_decimals,
             token_in_price_usd,
             skip_full_sim,
+            timing,
         );
+        if let Some(t) = timing {
+            RouteTimingStats::add_elapsed(&t.evaluate_nanos, eval_started);
+        }
 
         // 智能 3-hop 回退逻辑 (Smart 3-hop Fallback)：
         // 我们不再盲目计算 evaluated.len()，因为经常会搜出大量毫无意义的垃圾浅池（扛不住大额冲击）。
@@ -756,21 +903,30 @@ where
             && (full_tier_count < 3
                 || (!target_output_amount.is_zero() && best_output < target_output_amount));
         if need_3hop {
+            if let Some(t) = timing {
+                RouteTimingStats::inc(&t.three_hop_fallbacks);
+            }
             tracing::debug!(
                 "compute_route: triggering 3-hop fallback for {} -> {} (candidates={}, best_output={}, target_output_amount={})",
                 token_in, token_out, evaluated.len(), best_output, target_output_amount
             );
-            let paths_3hop = self.get_or_discover_paths(token_in, token_out, true, route_cache);
+            let paths_3hop =
+                self.get_or_discover_paths(token_in, token_out, true, route_cache, timing);
             if paths_3hop.len() > paths.len() {
-                evaluated = self.evaluate_paths(
-                    &paths_3hop,
+                let eval_3hop_started = Instant::now();
+                evaluated = self.evaluate_paths_instrumented(
+                    paths_3hop.as_ref(),
                     amount_in,
                     state,
                     gas_to_token_multiplier,
                     token_in_decimals,
                     token_in_price_usd,
                     skip_full_sim,
+                    timing,
                 );
+                if let Some(t) = timing {
+                    RouteTimingStats::add_elapsed(&t.evaluate_nanos, eval_3hop_started);
+                }
             }
         }
 
@@ -795,9 +951,9 @@ where
         // 2) 在 SplitOptimizer 内做共享边际分配（考虑路径间共享池滑点）
         // 3) 做单路径 Sanity Check：拆分结果必须优于最佳单路径才采用
         let mut best_ep = evaluated.first().unwrap().clone();
-        let mut best_single_output = best_ep
-            .full_output
-            .unwrap_or_else(|| self.simulate_path_internal(&best_ep.path, amount_in, state));
+        let mut best_single_output = best_ep.full_output.unwrap_or_else(|| {
+            self.simulate_path_internal_timed(&best_ep.path, amount_in, state, timing)
+        });
 
         // FastFeasibility 模式（skip_full_sim=true）跳过拆分优化
         // 仅用最佳单路径做利润估算用于三分搜索比较路径，无需完整拆分
@@ -807,14 +963,19 @@ where
             if top_paths.is_empty() {
                 tracing::warn!("Split optimizer received 0 valid paths. Falling through.");
             } else {
-                let result = self.split_optimizer.optimize_shared_marginal(
+                let split_started = Instant::now();
+                let result = self.split_optimizer.optimize_shared_marginal_with_timing(
                     top_paths,
                     amount_in,
                     state,
                     gas_to_token_multiplier,
                     token_in_decimals,
                     token_in_price_usd,
+                    timing,
                 );
+                if let Some(t) = timing {
+                    RouteTimingStats::add_elapsed(&t.split_nanos, split_started);
+                }
 
                 // 单路径防呆回退 (Sanity Fallback):如果拆分布局后的真实产出不如单纯走最好的一条单线，
                 // 直接废弃拆分结果，转而退回单线（不为了拆分而拆分）。
@@ -891,7 +1052,7 @@ where
             if let Some(ep) = alternative_ep {
                 best_ep = ep.clone();
                 best_single_output = best_ep.full_output.unwrap_or_else(|| {
-                    self.simulate_path_internal(&best_ep.path, amount_in, state)
+                    self.simulate_path_internal_timed(&best_ep.path, amount_in, state, timing)
                 });
             }
         }
@@ -944,9 +1105,11 @@ where
             use_split,
             LiquidationComputeMode::Full,
             None,
+            None,
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn compute_liquidation_route_internal(
         &self,
         input_asset: Address,
@@ -962,7 +1125,19 @@ where
         use_split: bool,
         mode: LiquidationComputeMode,
         route_cache: Option<&PerRequestRouteCache>,
+        timing: Option<&RouteTimingStats>,
     ) -> anyhow::Result<LiquidationResult> {
+        if let Some(t) = timing {
+            match mode {
+                LiquidationComputeMode::Full => RouteTimingStats::inc(&t.full_mode_calls),
+                LiquidationComputeMode::FeasibilityOnly => {
+                    RouteTimingStats::inc(&t.feasibility_only_calls)
+                }
+                LiquidationComputeMode::FastFeasibility => {
+                    RouteTimingStats::inc(&t.fast_feasibility_calls)
+                }
+            }
+        }
         let output_decimals = match self.token_decimals.get(&output_asset) {
             Some(&d) if d > 0 => d,
             Some(_) => {
@@ -1013,6 +1188,7 @@ where
                 use_split,
                 route_cache,
                 mode,
+                timing,
             )?
         };
 
@@ -1135,8 +1311,12 @@ where
 
                 // 在本地快照中模拟反向兑换（注意：本地快照并没有体现出 Step1 砸盘后的优势）
                 // 即使这样，只要能接通且产生利润，我们在链上执行时依然会吃到"自吃滑点"的利润。
-                let weth_output_simulated =
-                    self.simulate_path_internal(&reverse_path, surplus_output_amount, state);
+                let weth_output_simulated = self.simulate_path_internal_timed(
+                    &reverse_path,
+                    surplus_output_amount,
+                    state,
+                    timing,
+                );
 
                 if weth_output_simulated > U256::ZERO {
                     tracing::debug!(
@@ -1175,6 +1355,7 @@ where
                     use_split_for_profit,
                     route_cache,
                     LiquidationComputeMode::Full,
+                    timing,
                 ) {
                     Ok(result) => {
                         let out = result.total_amount_out;
@@ -1435,6 +1616,7 @@ where
         original_target_output_amount: U256,
         route_cache: Option<&PerRequestRouteCache>,
         mode: LiquidationComputeMode,
+        timing: Option<&RouteTimingStats>,
     ) -> f64 {
         let input_amount =
             request.input_amount * target_output_amount / request.target_output_amount;
@@ -1463,6 +1645,7 @@ where
             split,
             mode,
             route_cache,
+            timing,
         ) {
             Ok(res) => {
                 let margin = if target_output_usd > 0.0 {
@@ -1504,6 +1687,7 @@ where
         input_token_price_usd: f64,
         output_token_price_usd: f64,
         state_guard: &amms::state_space::StateSpace,
+        timing: &RouteTimingStats,
     ) -> anyhow::Result<crate::interface::RouteOptimizationResult> {
         let mut current_req = request.clone();
         let mut is_downgraded = false;
@@ -1525,7 +1709,8 @@ where
             * output_token_price_usd;
         let use_split = target_output_value_usd >= self.config.split_routing_threshold_usd;
 
-        match self.compute_liquidation_route_internal(
+        let initial_full_started = Instant::now();
+        let initial_full_result = self.compute_liquidation_route_internal(
             current_req.input_asset,
             current_req.output_asset,
             current_req.input_amount,
@@ -1539,7 +1724,10 @@ where
             use_split,
             LiquidationComputeMode::Full,
             Some(&route_cache),
-        ) {
+            Some(timing),
+        );
+        RouteTimingStats::add_elapsed(&timing.initial_full_nanos, initial_full_started);
+        match initial_full_result {
             Ok(res) => {
                 final_result = Some(res);
             }
@@ -1552,6 +1740,7 @@ where
                             "🔄 [场景1二分查找] 原始规模流动性不足 (最大产出: {})，开始二分查找可行规模...",
                             max_output
                         );
+                        let binary_started = Instant::now();
 
                         // 数学极值推导：
                         // 因为 Output(S) <= max_output（AMM单调性），且我们需要 Output(S) >= S * original_target_output_amount
@@ -1566,12 +1755,14 @@ where
                         let mut feasible_target_output: Option<U256> = None;
 
                         if right.is_zero() {
+                            RouteTimingStats::add_elapsed(&timing.binary_nanos, binary_started);
                             tracing::warn!("❌ 流动性为0，无法找到任何可行规模");
                             return Err(e);
                         }
 
                         // 8次迭代精度达到 1/256 (0.4%)，对清算规模足够
                         for iter in 0..8 {
+                            RouteTimingStats::inc(&timing.binary_rounds);
                             let mid = (left + right) / U256::from(2);
                             let mid_input_amount =
                                 original_input_amount * mid / original_target_output_amount;
@@ -1587,6 +1778,7 @@ where
                                 * output_token_price_usd;
                             let split = mid_output_usd >= self.config.split_routing_threshold_usd;
 
+                            RouteTimingStats::inc(&timing.binary_points);
                             match self.compute_liquidation_route_internal(
                                 current_req.input_asset,
                                 current_req.output_asset,
@@ -1601,6 +1793,7 @@ where
                                 split,
                                 LiquidationComputeMode::FeasibilityOnly,
                                 Some(&route_cache),
+                                Some(timing),
                             ) {
                                 Ok(_) => {
                                     tracing::debug!(
@@ -1625,6 +1818,7 @@ where
                                 }
                             }
                         }
+                        RouteTimingStats::add_elapsed(&timing.binary_nanos, binary_started);
 
                         if feasible_target_output.is_some() {
                             current_req.target_output_amount = left;
@@ -1647,6 +1841,7 @@ where
                                 )
                                 * output_token_price_usd;
                             let split = left_output_usd >= self.config.split_routing_threshold_usd;
+                            RouteTimingStats::inc(&timing.binary_points);
                             final_result = Some(self.compute_liquidation_route_internal(
                                 current_req.input_asset,
                                 current_req.output_asset,
@@ -1661,6 +1856,7 @@ where
                                 split,
                                 LiquidationComputeMode::Full,
                                 Some(&route_cache),
+                                Some(timing),
                             )?);
                         } else {
                             tracing::warn!(
@@ -1724,6 +1920,7 @@ where
                 let max_ternary_iters = 10usize;
                 let stop_width_bps = 20.0; // 0.20% 区间宽度直接提前收敛
                 let ternary_start = std::time::Instant::now();
+                let ternary_profile_started = Instant::now();
                 let mut best_seen_profit = final_result.net_profit_usd;
                 let mut no_improve_rounds = 0usize;
 
@@ -1739,6 +1936,7 @@ where
                         );
                         break;
                     }
+                    RouteTimingStats::inc(&timing.ternary_rounds);
 
                     let diff = (right - left) / U256::from(3);
                     let m1 = left + diff;
@@ -1747,6 +1945,7 @@ where
                     let mut p2 = eval_cache.get(&m2).copied();
 
                     if p1.is_none() {
+                        RouteTimingStats::inc(&timing.ternary_points);
                         p1 = Some(self.evaluate_profit_for_target_output_point(
                             request,
                             m1,
@@ -1759,9 +1958,11 @@ where
                             original_target_output_amount,
                             Some(&route_cache),
                             LiquidationComputeMode::FastFeasibility,
+                            Some(timing),
                         ));
                     }
                     if p2.is_none() {
+                        RouteTimingStats::inc(&timing.ternary_points);
                         p2 = Some(self.evaluate_profit_for_target_output_point(
                             request,
                             m2,
@@ -1774,6 +1975,7 @@ where
                             original_target_output_amount,
                             Some(&route_cache),
                             LiquidationComputeMode::FastFeasibility,
+                            Some(timing),
                         ));
                     }
 
@@ -1855,6 +2057,7 @@ where
                     * output_token_price_usd;
                 let split = target_output_usd >= self.config.split_routing_threshold_usd;
 
+                RouteTimingStats::inc(&timing.ternary_final_full_points);
                 if let Ok(top_res) = self.compute_liquidation_route_internal(
                     request.input_asset,
                     request.output_asset,
@@ -1869,6 +2072,7 @@ where
                     split,
                     LiquidationComputeMode::Full,
                     Some(&route_cache),
+                    Some(timing),
                 ) {
                     let optimal_margin = if target_output_usd > 0.0 {
                         top_res.net_profit_usd / target_output_usd * 100.0
@@ -1902,6 +2106,7 @@ where
                 } else {
                     tracing::warn!("⚠️ [寻优失败] 最终最优点计算路由失败！");
                 }
+                RouteTimingStats::add_elapsed(&timing.ternary_nanos, ternary_profile_started);
             }
         }
 
@@ -1962,6 +2167,89 @@ where
     }
 }
 
+impl<N, P> DexAggregator<N, P>
+where
+    N: Network,
+    P: Provider<N> + Clone + 'static,
+{
+    /// 计算单个路由并返回本次请求的只读计时快照。
+    ///
+    /// 计时逻辑只写入原子计数器与纳秒累加器，不改变任何路由决策、阈值、
+    /// 候选排序或模拟结果；返回的 SwapRoute 与未埋点版本一致。
+    pub async fn calculate_routes_with_timing(
+        &self,
+        request: RouteCalculationRequest,
+    ) -> (anyhow::Result<RouteOptimizationResult>, RouteTimingSnapshot) {
+        let total_started = Instant::now();
+        let timing = RouteTimingStats::new();
+        let pricing = request.pricing;
+        let request = request.route;
+        let weth = self.swap_route_builder.weth;
+
+        let snapshot_started = Instant::now();
+        let state_snapshot = {
+            let state_guard = self.state_manager.state.read().await;
+            let pairs = [
+                (request.input_asset, request.output_asset),
+                (request.output_asset, weth),
+            ];
+            self.build_state_snapshot_for_pairs(&state_guard, &pairs, Some(&timing))
+        };
+        RouteTimingStats::add_elapsed(&timing.snapshot_nanos, snapshot_started);
+
+        let result = self.calculate_optimal_route(
+            &request,
+            pricing.gas_price_wei,
+            weth,
+            pricing.native_token_price_usd,
+            pricing.input_token_price_usd,
+            pricing.output_token_price_usd,
+            &state_snapshot,
+            &timing,
+        );
+
+        if let Ok(ref optimization_result) = result {
+            // 空结果告警 (针对原始请求的资产)
+            if optimization_result.routes.input_to_output.is_empty()
+                && request.input_asset != request.output_asset
+                && !self
+                    .config
+                    .should_suppress_pair_alert(request.input_asset, request.output_asset)
+            {
+                tracing::warn!(
+                    input_asset = %request.input_asset,
+                    output_asset = %request.output_asset,
+                    amount = %request.input_amount,
+                    target_output_amount = %request.target_output_amount,
+                    "清算路由计算失败，input_to_output 为空"
+                );
+
+                let body = format!(
+                    "代币对: {} -> {}\n输入数量: {}\n目标输出数量: {}",
+                    request.input_asset,
+                    request.output_asset,
+                    request.input_amount,
+                    request.target_output_amount
+                );
+                let notifier = self.notifier.clone();
+                tokio::spawn(async move {
+                    notifier.notify("🚨 清算路由计算失败", &body).await;
+                });
+            }
+        }
+
+        timing.record_total(total_started);
+        let snapshot = timing.snapshot();
+        tracing::info!(
+            target: "dex_aggregator::timing",
+            "route_timing ok={} {}",
+            result.is_ok(),
+            snapshot.to_log_fields()
+        );
+        (result, snapshot)
+    }
+}
+
 #[async_trait::async_trait]
 impl<N, P> RouteCalculator for DexAggregator<N, P>
 where
@@ -1972,57 +2260,8 @@ where
         &self,
         request: RouteCalculationRequest,
     ) -> anyhow::Result<RouteOptimizationResult> {
-        let pricing = request.pricing;
-        let request = request.route;
-        let weth = self.swap_route_builder.weth;
-
-        let state_snapshot = {
-            let state_guard = self.state_manager.state.read().await;
-            let pairs = [
-                (request.input_asset, request.output_asset),
-                (request.output_asset, weth),
-            ];
-            self.build_state_snapshot_for_pairs(&state_guard, &pairs)
-        };
-        let optimization_result = self.calculate_optimal_route(
-            &request,
-            pricing.gas_price_wei,
-            weth,
-            pricing.native_token_price_usd,
-            pricing.input_token_price_usd,
-            pricing.output_token_price_usd,
-            &state_snapshot,
-        )?;
-
-        // 空结果告警 (针对原始请求的资产)
-        if optimization_result.routes.input_to_output.is_empty()
-            && request.input_asset != request.output_asset
-            && !self
-                .config
-                .should_suppress_pair_alert(request.input_asset, request.output_asset)
-        {
-            tracing::warn!(
-                input_asset = %request.input_asset,
-                output_asset = %request.output_asset,
-                amount = %request.input_amount,
-                target_output_amount = %request.target_output_amount,
-                "清算路由计算失败，input_to_output 为空"
-            );
-
-            let body = format!(
-                "代币对: {} -> {}\n输入数量: {}\n目标输出数量: {}",
-                request.input_asset,
-                request.output_asset,
-                request.input_amount,
-                request.target_output_amount
-            );
-            let notifier = self.notifier.clone();
-            tokio::spawn(async move {
-                notifier.notify("🚨 清算路由计算失败", &body).await;
-            });
-        }
-
-        Ok(optimization_result)
+        let (result, _timing) = self.calculate_routes_with_timing(request).await;
+        result
     }
 
     async fn batch_calculate_routes(
@@ -2045,7 +2284,7 @@ where
                 pairs.push((req.input_asset, req.output_asset));
                 pairs.push((req.output_asset, weth));
             }
-            self.build_state_snapshot_for_pairs(&state_guard, &pairs)
+            self.build_state_snapshot_for_pairs(&state_guard, &pairs, None)
         };
 
         use rayon::prelude::*;
@@ -2056,7 +2295,9 @@ where
                 let output_token_price = pricing.token_price_usd(req.output_asset).unwrap_or(1.0);
                 let input_token_price = pricing.token_price_usd(req.input_asset).unwrap_or(1.0);
 
-                self.calculate_optimal_route(
+                let timing = RouteTimingStats::new();
+                let started = Instant::now();
+                let result = self.calculate_optimal_route(
                     req,
                     pricing.gas_price_wei,
                     weth,
@@ -2064,7 +2305,17 @@ where
                     input_token_price,
                     output_token_price,
                     &state_snapshot,
-                )
+                    &timing,
+                );
+                timing.record_total(started);
+                let snapshot = timing.snapshot();
+                tracing::info!(
+                    target: "dex_aggregator::timing",
+                    "route_timing ok={} batch=true {}",
+                    result.is_ok(),
+                    snapshot.to_log_fields()
+                );
+                result
             })
             .collect();
 
@@ -2086,7 +2337,7 @@ where
                 (request.input_asset, request.output_asset),
                 (request.output_asset, weth),
             ];
-            self.build_state_snapshot_for_pairs(&state_guard, &pairs)
+            self.build_state_snapshot_for_pairs(&state_guard, &pairs, None)
         };
         let mut routes = cached_routes.clone();
         Self::normalize_cached_single_route_for_replay(&mut routes.input_to_output);

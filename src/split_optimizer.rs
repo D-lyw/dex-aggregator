@@ -5,6 +5,7 @@
 //! iterative allocation for final distribution.
 
 use super::path_finder::SwapPath;
+use crate::timing::RouteTimingStats;
 use alloy::primitives::U256;
 use amms::amms::amm::AutomatedMarketMaker;
 use amms::state_space::StateSpace;
@@ -175,7 +176,11 @@ impl SplitOptimizer {
         amount: U256,
         state: &StateSpace,
         pool_allocations: &HashMap<PoolAllocationKey, U256>,
+        timing: Option<&RouteTimingStats>,
     ) -> U256 {
+        if let Some(t) = timing {
+            RouteTimingStats::inc(&t.split_marginal_evals);
+        }
         let mut current_amount = amount;
         let mut local_deltas: HashMap<PoolAllocationKey, U256> = HashMap::new();
 
@@ -195,6 +200,9 @@ impl SplitOptimizer {
                 return U256::ZERO;
             };
 
+            if let Some(t) = timing {
+                RouteTimingStats::inc(&t.split_eval_sims);
+            }
             let out_with = match amm.simulate_swap(
                 hop.token_in_original,
                 hop.token_out_original,
@@ -207,6 +215,9 @@ impl SplitOptimizer {
             let out_without = if historical_in.is_zero() {
                 U256::ZERO
             } else {
+                if let Some(t) = timing {
+                    RouteTimingStats::inc(&t.split_eval_sims);
+                }
                 match amm.simulate_swap(
                     hop.token_in_original,
                     hop.token_out_original,
@@ -229,7 +240,11 @@ impl SplitOptimizer {
         amount: U256,
         state: &StateSpace,
         pool_allocations: &mut HashMap<PoolAllocationKey, U256>,
+        timing: Option<&RouteTimingStats>,
     ) -> U256 {
+        if let Some(t) = timing {
+            RouteTimingStats::inc(&t.split_apply_calls);
+        }
         let mut current_amount = amount;
         for hop in &path.hops {
             if current_amount.is_zero() {
@@ -246,6 +261,9 @@ impl SplitOptimizer {
                 return U256::ZERO;
             };
 
+            if let Some(t) = timing {
+                RouteTimingStats::inc(&t.split_apply_sims);
+            }
             let out_with = match amm.simulate_swap(
                 hop.token_in_original,
                 hop.token_out_original,
@@ -258,6 +276,9 @@ impl SplitOptimizer {
             let out_without = if historical_in.is_zero() {
                 U256::ZERO
             } else {
+                if let Some(t) = timing {
+                    RouteTimingStats::inc(&t.split_apply_sims);
+                }
                 match amm.simulate_swap(
                     hop.token_in_original,
                     hop.token_out_original,
@@ -291,6 +312,30 @@ impl SplitOptimizer {
         token_in_decimals: u8,
         token_in_price_usd: f64,
     ) -> SplitResult {
+        self.optimize_shared_marginal_with_timing(
+            paths,
+            amount_in,
+            state,
+            gas_to_token_multiplier,
+            token_in_decimals,
+            token_in_price_usd,
+            None,
+        )
+    }
+
+    pub(crate) fn optimize_shared_marginal_with_timing(
+        &self,
+        paths: Vec<SwapPath>,
+        amount_in: U256,
+        state: &StateSpace,
+        gas_to_token_multiplier: f64,
+        token_in_decimals: u8,
+        token_in_price_usd: f64,
+        timing: Option<&RouteTimingStats>,
+    ) -> SplitResult {
+        if let Some(t) = timing {
+            RouteTimingStats::inc(&t.split_calls);
+        }
         if paths.is_empty() || amount_in.is_zero() {
             return SplitResult::empty();
         }
@@ -309,6 +354,9 @@ impl SplitOptimizer {
         }
 
         let n = paths.len();
+        if let Some(t) = timing {
+            RouteTimingStats::add(&t.split_candidates_total, n as u64);
+        }
         let entry_costs: Vec<U256> = paths
             .iter()
             .map(|path| {
@@ -336,6 +384,9 @@ impl SplitOptimizer {
 
         while !remaining.is_zero() {
             round += 1;
+            if let Some(t) = timing {
+                RouteTimingStats::inc(&t.split_rounds);
+            }
 
             // 尾部优化：剩余量低于最小 chunk 时，不再走一整轮全候选扫描，
             // 直接并入当前最大分配路径，减少额外判断与模拟开销。
@@ -374,8 +425,13 @@ impl SplitOptimizer {
                     if !active[i] && chunk < min_activation_chunk {
                         return None;
                     }
-                    let delta_out =
-                        Self::simulate_shared_marginal(&paths[i], chunk, state, &pool_usage);
+                    let delta_out = Self::simulate_shared_marginal(
+                        &paths[i],
+                        chunk,
+                        state,
+                        &pool_usage,
+                        timing,
+                    );
                     if delta_out.is_zero() {
                         return None;
                     }
@@ -420,7 +476,7 @@ impl SplitOptimizer {
 
             let i = best_idx.expect("best_idx checked above");
             let committed_out =
-                Self::apply_shared_allocation(&paths[i], chunk, state, &mut pool_usage);
+                Self::apply_shared_allocation(&paths[i], chunk, state, &mut pool_usage, timing);
             if committed_out.is_zero() {
                 debug!(
                     "SharedMarginal round={} stop: committed out is zero (path={}, chunk={}, remaining={})",
@@ -483,8 +539,13 @@ impl SplitOptimizer {
 
         for i in ordered_indices {
             let amount = allocations[i];
-            let out =
-                Self::apply_shared_allocation(&paths[i], amount, state, &mut final_pool_usage);
+            let out = Self::apply_shared_allocation(
+                &paths[i],
+                amount,
+                state,
+                &mut final_pool_usage,
+                timing,
+            );
             if out.is_zero() {
                 warn!(
                     "SharedMarginal finalization failed: allocated path produced zero output (path=#{}, amount={})",

@@ -8,6 +8,8 @@ pub mod pool_index;
 pub mod pricing;
 pub mod split_optimizer;
 pub mod swap_route_builder;
+pub mod timing;
+pub mod topology_cache;
 pub mod types;
 
 pub use aggregator::DexAggregator;
@@ -23,4 +25,6 @@ pub use pool_index::PoolIndex;
 pub use pricing::{RoutePricingContext, RoutePricingSnapshot};
 pub use split_optimizer::{SplitOptimizer, SplitResult};
 pub use swap_route_builder::SwapRouteBuilder;
+pub use timing::{RouteTimingSnapshot, RouteTimingStats};
+pub use topology_cache::TopologyCache;
 pub use types::*;

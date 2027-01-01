@@ -4,8 +4,8 @@ use alloy::providers::{Provider, ProviderBuilder, WsConnect};
 use anyhow::{Context, Result};
 use clap::Parser;
 use dex_aggregator::{
-    AmmSyncIntervals, DexAggregator, DexAggregatorConfig, RouteCalculationRequest, RouteCalculator,
-    RoutePricingContext, RouteRequest, SwapRoute, SwapStep,
+    AmmSyncIntervals, DexAggregator, DexAggregatorConfig, RouteCalculationRequest,
+    RoutePricingContext, RouteRequest, RouteTimingSnapshot, SwapRoute, SwapStep,
 };
 use rust_decimal::Decimal;
 use serde::Serialize;
@@ -56,6 +56,14 @@ struct Args {
 
     #[arg(long, default_value_t = 8)]
     split_max_splits: usize,
+
+    /// 计时报告输出路径（默认写到 --output 同目录的 timing_report.json）
+    #[arg(long)]
+    timing_report: Option<PathBuf>,
+
+    /// 计时前先对全部场景交易对执行一次 discover_paths，预热拓扑缓存
+    #[arg(long, default_value_t = false)]
+    warmup_cache: bool,
 }
 
 #[derive(Serialize)]
@@ -129,7 +137,7 @@ struct Scenario {
     target_output_amount: Option<U256>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize)]
 struct RouteTimingMetric {
     name: String,
     duration_ms: u128,
@@ -138,6 +146,7 @@ struct RouteTimingMetric {
     downgraded: bool,
     split_count: usize,
     success: bool,
+    timing: RouteTimingSnapshot,
 }
 
 fn summarize_duration(label: &str, items: &[RouteTimingMetric]) {
@@ -162,15 +171,39 @@ fn summarize_duration(label: &str, items: &[RouteTimingMetric]) {
     );
 }
 
+/// Snapshot-block reference prices (USD) for the verification scenarios.
+///
+/// Values correspond to Ethereum mainnet block 26749518
+/// (2026-12-31 09:58:11 UTC), sourced from DefiLlama historical prices for
+/// each token contract. Using snapshot-time prices keeps `target_output_amount`
+/// and the `large` classification aligned with real market conditions instead
+/// of stale hardcoded assumptions.
 fn token_price_usd(token: Address) -> f64 {
     match token {
-        WETH => 2_100.0,
-        WBTC | CBBTC => 65_000.0,
-        AAVE => 100.0,
-        LINK => 15.0,
-        WSTETH => 2_450.0,
-        OSETH | EZETH | RSETH | RETH | WEETH | WAETHWETH => 2_250.0,
-        S_DAI => 1.07,
+        WETH => 1_633.84,
+        USDC => 0.9999,
+        USDT => 0.9988,
+        USDS => 0.9999,
+        DAI => 1.0001,
+        WBTC => 50_894.35,
+        CBBTC => 50_856.75,
+        AAVE => 96.54,
+        LINK => 7.70,
+        WSTETH => 2_046.42,
+        OSETH => 1_766.19,
+        EZETH => 1_770.32,
+        RSETH => 1_766.79,
+        RETH => 1_878.10,
+        WEETH => 1_814.49,
+        WAETHWETH => 1_755.51,
+        S_DAI => 1.1851,
+        SUSDE => 1.2658,
+        USDE => 0.9995,
+        EUSDE => 0.9996,
+        USDTB => 0.9993,
+        GHO => 0.9987,
+        RLUSD => 0.9999,
+        CRVUSD => 0.9990,
         _ => 1.0,
     }
 }
@@ -603,6 +636,26 @@ async fn main() -> Result<()> {
         .context("dex aggregator disabled")?;
 
     let pool_index = dex_aggregator.pool_index();
+    if args.warmup_cache {
+        let mut warmed_pairs = 0usize;
+        for scenario in scenarios(WETH) {
+            for (token_in, token_out) in [
+                (scenario.input_asset, scenario.output_asset),
+                (scenario.output_asset, WETH),
+            ] {
+                if token_in == token_out {
+                    continue;
+                }
+                dex_aggregator.discover_paths(token_in, token_out, false);
+                dex_aggregator.discover_paths(token_in, token_out, true);
+                warmed_pairs += 1;
+            }
+        }
+        info!(
+            "topology cache warmup finished: {} directed pairs (2hop + 3hop)",
+            warmed_pairs
+        );
+    }
     let mut output_routes = Vec::new();
     let mut timing_metrics: Vec<RouteTimingMetric> = Vec::new();
 
@@ -656,15 +709,21 @@ async fn main() -> Result<()> {
         let is_large = input_value_usd >= dex_aggregator::aggregator::SPLIT_ROUTING_THRESHOLD_USD;
 
         let route_start = Instant::now();
-        match dex_aggregator
-            .calculate_routes(RouteCalculationRequest {
+        let (route_result, route_timing) = dex_aggregator
+            .calculate_routes_with_timing(RouteCalculationRequest {
                 route: request,
                 pricing,
             })
-            .await
-        {
+            .await;
+        let elapsed_ms = route_start.elapsed().as_millis();
+        info!(
+            "  case_timing case=\"{}\" {}",
+            scenario.name,
+            route_timing.to_log_fields()
+        );
+        match route_result {
             Ok(optimization_result) => {
-                let duration_ms = route_start.elapsed().as_millis();
+                let duration_ms = elapsed_ms;
                 let route = optimization_result.routes.input_to_output;
 
                 if route.steps.is_empty() {
@@ -677,6 +736,7 @@ async fn main() -> Result<()> {
                         downgraded: optimization_result.downgrade_info.is_downgraded,
                         split_count: route.split_count,
                         success: false,
+                        timing: route_timing,
                     });
                     continue;
                 }
@@ -744,10 +804,11 @@ async fn main() -> Result<()> {
                         .map(|r| r.route.split_count)
                         .unwrap_or_default(),
                     success: true,
+                    timing: route_timing,
                 });
             }
             Err(err) => {
-                let duration_ms = route_start.elapsed().as_millis();
+                let duration_ms = elapsed_ms;
                 info!("  failed to calculate route: {err:#}");
                 timing_metrics.push(RouteTimingMetric {
                     name: scenario.name.to_string(),
@@ -757,6 +818,7 @@ async fn main() -> Result<()> {
                     downgraded: false,
                     split_count: 0,
                     success: false,
+                    timing: route_timing,
                 });
             }
         }
@@ -817,6 +879,36 @@ async fn main() -> Result<()> {
         "saved {} routes to {}",
         output_routes.len(),
         args.output.display()
+    );
+
+    let timing_report_path = args.timing_report.clone().unwrap_or_else(|| {
+        let mut dir = args
+            .output
+            .parent()
+            .map(|p| p.to_path_buf())
+            .unwrap_or_default();
+        if dir.as_os_str().is_empty() {
+            dir.push(".");
+        }
+        dir.push("timing_report.json");
+        dir
+    });
+    if let Some(parent) = timing_report_path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    let timing_report = serde_json::json!({
+        "snapshotBlock": snapshot_block,
+        "count": timing_metrics.len(),
+        "cases": &timing_metrics,
+    });
+    fs::write(
+        &timing_report_path,
+        serde_json::to_string_pretty(&timing_report)?,
+    )?;
+    info!(
+        "saved timing report ({} cases) to {}",
+        timing_metrics.len(),
+        timing_report_path.display()
     );
 
     Ok(())

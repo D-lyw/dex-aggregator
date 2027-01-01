@@ -957,7 +957,15 @@ where
 
         // FastFeasibility 模式（skip_full_sim=true）跳过拆分优化
         // 仅用最佳单路径做利润估算用于三分搜索比较路径，无需完整拆分
-        if use_split && !skip_full_sim {
+        //
+        // FeasibilityOnly（二分探针）：若最佳单路径输出已覆盖 target，则可行性
+        // 判定必为 Ok（split 被采用与否都 ≥ 单路输出），跳过本次 split 仅节省
+        // 二分轮次的计算成本；最终路由始终由 Full 轮重新计算。
+        let feasibility_single_covers_target =
+            matches!(mode, LiquidationComputeMode::FeasibilityOnly)
+                && !target_output_amount.is_zero()
+                && best_single_output >= target_output_amount;
+        if use_split && !skip_full_sim && !feasibility_single_covers_target {
             let top_paths = self.select_candidates_for_shared_marginal(&evaluated);
 
             if top_paths.is_empty() {

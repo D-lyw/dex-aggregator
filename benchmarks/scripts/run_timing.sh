@@ -43,6 +43,7 @@ ARGS=(
     --output "$OUT_DIR/verification_routes.json"
     --timing-report "$OUT_DIR/timing_report.json"
     --swap-bench
+    --swap-quotes "$OUT_DIR/swap_quotes.json"
     --rpc-url "$MAINNET_RPC_URL"
 )
 if [[ "$MODE" == "warm" ]]; then

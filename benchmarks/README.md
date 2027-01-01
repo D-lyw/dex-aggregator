@@ -25,6 +25,10 @@ benchmarks/
 │   ├── timing_report_20270101_warm.json  # current baseline: 52 liquidation + 52 swap (block 26755085)
 │   ├── meta_20270101_warm.json           # metadata for the current baseline
 │   └── timing_report_v3_warm.json        # historical liquidation-only baseline (block 26750213)
+├── comparison/              # local SwapCalculator vs external aggregator comparison
+│   ├── README.md
+│   ├── scripts/compare_external.py
+│   └── results/             # local comparison reports (ignored; .gitkeep only)
 └── results/                 # local run outputs (not committed; .gitkeep only)
 ```
 
@@ -52,6 +56,7 @@ Each run creates `benchmarks/results/<name>/` containing:
 
 - `timing_report.json` — per-case `duration_ms` and timing snapshot; each case carries `kind` (`liquidation` or `swap`; older reports omit it and are read as `liquidation`)
 - `verification_routes.json` — generated route vectors for that snapshot
+- `swap_quotes.json` — local generic-swap exact-in quotes for external comparison
 - `meta.json` — git commit, dirty flag, snapshot block, warm/cold mode, rustc version, timestamp
 - `run.log` — console log (RPC URL is redacted if it appears in output)
 

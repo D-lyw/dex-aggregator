@@ -14,6 +14,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::PathBuf;
 use std::str::FromStr;
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 use tracing::field::{Field, Visit};
@@ -77,6 +78,10 @@ struct Args {
     /// 额外对同一批场景运行通用 swap 入口（SwapCalculator）并计入耗时报告
     #[arg(long, default_value_t = false)]
     swap_bench: bool,
+
+    /// 导出通用 swap 的本地报价 JSON，供外部聚合器对比脚本使用（需同时开启 --swap-bench）
+    #[arg(long)]
+    swap_quotes: Option<PathBuf>,
 }
 
 /// Captures the latest `dex_aggregator::timing` event for the current case.
@@ -206,6 +211,39 @@ struct Scenario {
     output_asset: Address,
     input_amount_units: f64,
     target_output_amount: Option<U256>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct LocalSwapStep {
+    protocol_id: u8,
+    pool: Address,
+    token_in: Address,
+    token_out: Address,
+    amount_in: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct LocalSwapQuote {
+    name: String,
+    token_in: Address,
+    token_out: Address,
+    input_decimals: u8,
+    output_decimals: u8,
+    amount_in: String,
+    input_price_usd: f64,
+    output_price_usd: f64,
+    input_usd: f64,
+    is_large: bool,
+    use_split: Option<bool>,
+    success: bool,
+    amount_out: Option<String>,
+    estimated_gas: Option<u64>,
+    split_count: usize,
+    duration_ms: u64,
+    steps: Vec<LocalSwapStep>,
+    error: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -685,6 +723,9 @@ async fn main() -> Result<()> {
         .init();
 
     let args = Args::parse();
+    if args.swap_quotes.is_some() && !args.swap_bench {
+        bail!("--swap-quotes requires --swap-bench");
+    }
     let rpc_url = args
         .rpc_url
         .clone()
@@ -734,6 +775,7 @@ async fn main() -> Result<()> {
     }
     let mut output_routes = Vec::new();
     let mut timing_metrics: Vec<RouteTimingMetric> = Vec::new();
+    let mut local_swap_quotes: Vec<LocalSwapQuote> = Vec::new();
 
     for scenario in scenarios(WETH) {
         info!("calculating route: {}", scenario.name);
@@ -917,6 +959,11 @@ async fn main() -> Result<()> {
                 .get(&scenario.input_asset)
                 .copied()
                 .unwrap_or(18);
+            let output_decimals = dex_aggregator
+                .token_decimals
+                .get(&scenario.output_asset)
+                .copied()
+                .unwrap_or(18);
 
             let input_amount = amount_units_to_u256(scenario.input_amount_units, input_decimals);
             let input_value_usd = scenario.input_amount_units * input_price;
@@ -967,6 +1014,37 @@ async fn main() -> Result<()> {
                         result.amount_out,
                         result.estimated_gas
                     );
+                    local_swap_quotes.push(LocalSwapQuote {
+                        name: scenario.name.to_string(),
+                        token_in: scenario.input_asset,
+                        token_out: scenario.output_asset,
+                        input_decimals,
+                        output_decimals,
+                        amount_in: input_amount.to_string(),
+                        input_price_usd: input_price,
+                        output_price_usd: output_price,
+                        input_usd: input_value_usd,
+                        is_large,
+                        use_split: None,
+                        success,
+                        amount_out: Some(result.amount_out.to_string()),
+                        estimated_gas: Some(result.estimated_gas),
+                        split_count,
+                        duration_ms: elapsed_ms as u64,
+                        steps: result
+                            .route
+                            .steps
+                            .iter()
+                            .map(|step| LocalSwapStep {
+                                protocol_id: step.protocol_id,
+                                pool: step.pool,
+                                token_in: step.token_in,
+                                token_out: step.token_out,
+                                amount_in: step.amount_in.to_string(),
+                            })
+                            .collect(),
+                        error: None,
+                    });
                     timing_metrics.push(RouteTimingMetric {
                         kind: "swap",
                         name: scenario.name.to_string(),
@@ -981,6 +1059,26 @@ async fn main() -> Result<()> {
                 }
                 Err(err) => {
                     info!("  swap failed: {err:#}");
+                    local_swap_quotes.push(LocalSwapQuote {
+                        name: scenario.name.to_string(),
+                        token_in: scenario.input_asset,
+                        token_out: scenario.output_asset,
+                        input_decimals,
+                        output_decimals,
+                        amount_in: input_amount.to_string(),
+                        input_price_usd: input_price,
+                        output_price_usd: output_price,
+                        input_usd: input_value_usd,
+                        is_large,
+                        use_split: None,
+                        success: false,
+                        amount_out: None,
+                        estimated_gas: None,
+                        split_count: 0,
+                        duration_ms: elapsed_ms as u64,
+                        steps: Vec::new(),
+                        error: Some(format!("{err:#}")),
+                    });
                     timing_metrics.push(RouteTimingMetric {
                         kind: "swap",
                         name: scenario.name.to_string(),
@@ -1269,6 +1367,38 @@ async fn main() -> Result<()> {
         &timing_report_path,
         serde_json::to_string_pretty(&timing_report)?,
     )?;
+    if let Some(swap_quotes_path) = &args.swap_quotes {
+        if let Some(parent) = swap_quotes_path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let state_head = dex_aggregator
+            .state_manager
+            .canonical_head
+            .load(Ordering::Relaxed);
+        let quotes_json = serde_json::json!({
+            "snapshotBlock": snapshot_block,
+            "stateHead": state_head,
+            "generatedAtUnix": std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs(),
+            "pricing": {
+                "gasPriceWei": U256::from(1_000_000_000u64).to_string(),
+                "nativeTokenPriceUsd": token_price_usd(WETH),
+            },
+            "count": local_swap_quotes.len(),
+            "quotes": &local_swap_quotes,
+        });
+        fs::write(
+            swap_quotes_path,
+            serde_json::to_string_pretty(&quotes_json)?,
+        )?;
+        info!(
+            "saved {} local swap quotes to {}",
+            local_swap_quotes.len(),
+            swap_quotes_path.display()
+        );
+    }
     info!(
         "saved timing report ({} cases) to {}",
         timing_metrics.len(),

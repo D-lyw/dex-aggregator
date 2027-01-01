@@ -80,6 +80,7 @@ See [`docs/contracts.md`](docs/contracts.md) for the exact upstream/downstream c
 | [docs/design-decisions.md](docs/design-decisions.md) | Design invariants, approximations, performance baseline, known limitations and future work |
 | [docs/route-validation.md](docs/route-validation.md) | Offline baselines, live RPC route checks, route vector generation, fork execution |
 | [benchmarks/README.md](benchmarks/README.md) | End-to-end timing benchmark runner, baselines, and comparison scripts |
+| [benchmarks/comparison/README.md](benchmarks/comparison/README.md) | Local exact-in swap quotes vs external DEX aggregators comparison |
 
 ## Quick start
 

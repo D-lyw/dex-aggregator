@@ -85,6 +85,7 @@ Useful options:
 | `--warmup-cache` | Before the timed loop, run `discover_paths` (2-hop and 3-hop) for every scenario pair; models a steady-state process with a hot topology cache |
 | `--swap-smoke` | Run generic `SwapCalculator` smoke checks: route generation, `minAmountOut` / `deadline` fields, insufficient-output error, same-asset swap, batch entry, and Step-1 equivalence with the liquidation entry |
 | `--swap-bench` | Also run all scenarios through `calculate_swap` and append their timings to the timing report with `kind=swap` (used by `benchmarks/scripts/run_timing.sh`) |
+| `--swap-quotes <path>` | Write local exact-in swap quotes (amounts, gas, route steps) for external aggregator comparison; requires `--swap-bench` |
 
 Vector fields:
 
@@ -112,7 +113,7 @@ Typical per-phase fields in `timing`:
 
 The scenario runner uses snapshot-time token prices for USD valuation; if prices are stale, cases can fail merely because the target output is unreachable. Update the price table in `src/bin/generate_verification_routes.rs` when reusing it for a new block.
 
-For repeatable benchmark runs with metadata, saved baselines, and report comparison, use the scripts under `benchmarks/` (`just bench-routes warm` or `cold`, `summarize_timing.py`, `compare_timing.py`). The benchmark runner passes `--swap-bench`, so reports contain 52 liquidation cases plus 52 generic swap cases (`kind=liquidation|swap`). See [`benchmarks/README.md`](../benchmarks/README.md).
+For repeatable benchmark runs with metadata, saved baselines, and report comparison, use the scripts under `benchmarks/` (`just bench-routes warm` or `cold`, `summarize_timing.py`, `compare_timing.py`). The benchmark runner passes `--swap-bench` and `--swap-quotes`, so reports contain 52 liquidation cases plus 52 generic swap cases (`kind=liquidation|swap`) and a `swap_quotes.json` for external aggregator comparison. See [`benchmarks/README.md`](../benchmarks/README.md) and [`benchmarks/comparison/README.md`](../benchmarks/comparison/README.md).
 
 ## 4. Mainnet fork `DexRouter` execution
 

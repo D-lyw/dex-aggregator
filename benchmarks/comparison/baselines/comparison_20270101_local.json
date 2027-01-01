@@ -1,0 +1,3405 @@
+{
+  "localQuotesFile": "benchmarks/results/comparison_local_20270101/swap_quotes.json",
+  "startedAt": "2027-01-01T07:41:50Z",
+  "finishedAt": "2027-01-01T07:44:19Z",
+  "localSnapshotBlock": 26755848,
+  "localStateHead": 26755848,
+  "rpcBlockBefore": null,
+  "rpcBlockAfter": null,
+  "providers": [
+    {
+      "name": "velora",
+      "enabled": true,
+      "reason": null
+    },
+    {
+      "name": "kyber",
+      "enabled": true,
+      "reason": null
+    }
+  ],
+  "caseCount": 52,
+  "summary": {
+    "tieBps": 1.0,
+    "byProvider": {
+      "velora": {
+        "compared": 52,
+        "providerSuccess": 52,
+        "wins": 2,
+        "ties": 14,
+        "losses": 36,
+        "grossBpsOursVsProvider": {
+          "n": 52,
+          "mean": -712.81,
+          "median": -39.87,
+          "min": -9986.07,
+          "max": 54159.47,
+          "p10": -8610.31,
+          "p90": 0.0
+        },
+        "netBpsOursVsProvider": {
+          "n": 52,
+          "mean": -713.62,
+          "median": -39.61,
+          "min": -10014.73,
+          "max": 54164.07,
+          "p10": -8610.75,
+          "p90": 0.0
+        },
+        "latencyMs": {
+          "n": 52,
+          "mean": 1228.19,
+          "median": 1145.55,
+          "min": 805.0,
+          "max": 2260.3,
+          "p10": 878.6,
+          "p90": 1756.0
+        },
+        "providerBlockMin": 26755987,
+        "providerBlockMax": 26755999
+      },
+      "kyber": {
+        "compared": 52,
+        "providerSuccess": 52,
+        "wins": 1,
+        "ties": 15,
+        "losses": 36,
+        "grossBpsOursVsProvider": {
+          "n": 52,
+          "mean": -1809.25,
+          "median": -37.36,
+          "min": -9999.11,
+          "max": 19.51,
+          "p10": -8726.58,
+          "p90": 0.0
+        },
+        "netBpsOursVsProvider": {
+          "n": 52,
+          "mean": -1809.19,
+          "median": -34.98,
+          "min": -10004.11,
+          "max": 20.89,
+          "p10": -8726.58,
+          "p90": 0.0
+        },
+        "latencyMs": {
+          "n": 52,
+          "mean": 920.89,
+          "median": 785.55,
+          "min": 468.7,
+          "max": 2633.7,
+          "p10": 516.2,
+          "p90": 1433.0
+        },
+        "providerBlockMin": null,
+        "providerBlockMax": null
+      }
+    },
+    "oursVsBestGross": {
+      "wins": 1,
+      "ties": 15,
+      "losses": 36,
+      "bps": {
+        "n": 52,
+        "mean": -1823.03,
+        "median": -40.36,
+        "min": -9999.11,
+        "max": 19.48,
+        "p10": -8736.89,
+        "p90": 0.0
+      }
+    },
+    "oursVsBestNet": {
+      "wins": 1,
+      "ties": 16,
+      "losses": 35,
+      "bps": {
+        "n": 52,
+        "mean": -1823.19,
+        "median": -39.61,
+        "min": -10004.11,
+        "max": 19.39,
+        "p10": -8736.9,
+        "p90": 0.0
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "Real World: Mega AAVE Route (11.1k AAVE -> USDC)",
+      "tokenIn": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "amountIn": "11137698842233775587328",
+      "inputDecimals": 18,
+      "outputDecimals": 6,
+      "inputUsd": 1075233.4462292488,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "1004317302436",
+        "amountOutHuman": 1004317.302436,
+        "estimatedGas": 3353253,
+        "gasCostOutHuman": 5.47922680420042,
+        "netOutHuman": 1004311.8232091957,
+        "splitCount": 5
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "1024178164052",
+          "amountOutHuman": 1024178.164052,
+          "gas": 2975200,
+          "gasCostOutHuman": 4.861486916691669,
+          "netOutHuman": 1024173.3025650833,
+          "blockNumber": 26755987,
+          "warning": null,
+          "latencyMs": 1069.2,
+          "grossBpsOursVsProvider": -193.92,
+          "netBpsOursVsProvider": -193.93,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "1030917840751",
+          "amountOutHuman": 1030917.840751,
+          "gas": 12856457,
+          "gasCostOutHuman": 21.007494454325435,
+          "netOutHuman": 1030896.8332565457,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 906.1,
+          "grossBpsOursVsProvider": -258.03,
+          "netBpsOursVsProvider": -257.88,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "1030917840751",
+          "oursVsBestBps": -258.03,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 1030896.8332565457,
+          "oursVsBestBps": -257.88,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "WETH -> USDC (Small: 10 WETH)",
+      "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "amountIn": "10000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 6,
+      "inputUsd": 16338.4,
+      "isLarge": false,
+      "local": {
+        "success": true,
+        "amountOut": "15994399783",
+        "amountOutHuman": 15994.399783,
+        "estimatedGas": 285368,
+        "gasCostOutHuman": 0.46629228234823483,
+        "netOutHuman": 15993.933490717653,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "15963304778",
+          "amountOutHuman": 15963.304778,
+          "gas": 201400,
+          "gasCostOutHuman": 0.32908828482848285,
+          "netOutHuman": 15962.975689715171,
+          "blockNumber": 26755987,
+          "warning": null,
+          "latencyMs": 950.7,
+          "grossBpsOursVsProvider": 19.48,
+          "netBpsOursVsProvider": 19.39,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "15963263315",
+          "amountOutHuman": 15963.263315,
+          "gas": 1631331,
+          "gasCostOutHuman": 2.665600401080108,
+          "netOutHuman": 15960.59771459892,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 1026.4,
+          "grossBpsOursVsProvider": 19.51,
+          "netBpsOursVsProvider": 20.89,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "15963304778",
+          "oursVsBestBps": 19.48,
+          "result": "win"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 15962.975689715171,
+          "oursVsBestBps": 19.39,
+          "result": "win"
+        }
+      }
+    },
+    {
+      "name": "WETH -> USDC (Medium: 500 WETH)",
+      "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "amountIn": "500000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 6,
+      "inputUsd": 816920.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "797038032022",
+        "amountOutHuman": 797038.032022,
+        "estimatedGas": 2492528,
+        "gasCostOutHuman": 4.072799227442744,
+        "netOutHuman": 797033.9592227725,
+        "splitCount": 5
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "798035777436",
+          "amountOutHuman": 798035.777436,
+          "gas": 1922800,
+          "gasCostOutHuman": 3.141861738173817,
+          "netOutHuman": 798032.6355742618,
+          "blockNumber": 26755987,
+          "warning": null,
+          "latencyMs": 1161.9,
+          "grossBpsOursVsProvider": -12.5,
+          "netBpsOursVsProvider": -12.51,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "797561916870",
+          "amountOutHuman": 797561.91687,
+          "gas": 11999185,
+          "gasCostOutHuman": 19.60670909130913,
+          "netOutHuman": 797542.3101609087,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 746.3,
+          "grossBpsOursVsProvider": -6.57,
+          "netBpsOursVsProvider": -6.37,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "798035777436",
+          "oursVsBestBps": -12.5,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 798032.6355742618,
+          "oursVsBestBps": -12.51,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Mega WETH -> USDC (Large: 5000 WETH)",
+      "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "amountIn": "5000000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 6,
+      "inputUsd": 8169200.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "7815829708456",
+        "amountOutHuman": 7815829.708456,
+        "estimatedGas": 5252084,
+        "gasCostOutHuman": 8.581923114871486,
+        "netOutHuman": 7815821.126532885,
+        "splitCount": 6
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "7948503399413",
+          "amountOutHuman": 7948503.399413,
+          "gas": 5240094,
+          "gasCostOutHuman": 8.56233141410141,
+          "netOutHuman": 7948494.837081586,
+          "blockNumber": 26755987,
+          "warning": null,
+          "latencyMs": 1354.9,
+          "grossBpsOursVsProvider": -166.92,
+          "netBpsOursVsProvider": -166.92,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "7956854381691",
+          "amountOutHuman": 7956854.381691,
+          "gas": 20804060,
+          "gasCostOutHuman": 33.99390478087809,
+          "netOutHuman": 7956820.387786219,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 1104.4,
+          "grossBpsOursVsProvider": -177.24,
+          "netBpsOursVsProvider": -177.21,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "7956854381691",
+          "oursVsBestBps": -177.24,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 7956820.387786219,
+          "oursVsBestBps": -177.21,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "USDC -> USDT (Small: 100k USDC)",
+      "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "amountIn": "100000000000",
+      "inputDecimals": 6,
+      "outputDecimals": 6,
+      "inputUsd": 99990.0,
+      "isLarge": false,
+      "local": {
+        "success": true,
+        "amountOut": "100109930158",
+        "amountOutHuman": 100109.930158,
+        "estimatedGas": 337496,
+        "gasCostOutHuman": 0.5520769569883861,
+        "netOutHuman": 100109.37808104302,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "100108278733",
+          "amountOutHuman": 100108.278733,
+          "gas": 1128600,
+          "gasCostOutHuman": 1.8461672246696037,
+          "netOutHuman": 100106.43256577534,
+          "blockNumber": 26755988,
+          "warning": null,
+          "latencyMs": 1930.0,
+          "grossBpsOursVsProvider": 0.16,
+          "netBpsOursVsProvider": 0.29,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "100108245633",
+          "amountOutHuman": 100108.245633,
+          "gas": 2313080,
+          "gasCostOutHuman": 3.783743118942731,
+          "netOutHuman": 100104.46188988106,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 470.0,
+          "grossBpsOursVsProvider": 0.17,
+          "netBpsOursVsProvider": 0.49,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "100108278733",
+          "oursVsBestBps": 0.16,
+          "result": "tie"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 100106.43256577534,
+          "oursVsBestBps": 0.29,
+          "result": "tie"
+        }
+      }
+    },
+    {
+      "name": "USDC -> USDT (Medium: 2M USDC)",
+      "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "amountIn": "2000000000000",
+      "inputDecimals": 6,
+      "outputDecimals": 6,
+      "inputUsd": 1999800.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "2002139994726",
+        "amountOutHuman": 2002139.994726,
+        "estimatedGas": 1252680,
+        "gasCostOutHuman": 2.049137656387665,
+        "netOutHuman": 2002137.9455883435,
+        "splitCount": 3
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "2002158421805",
+          "amountOutHuman": 2002158.421805,
+          "gas": 1321400,
+          "gasCostOutHuman": 2.161550036043252,
+          "netOutHuman": 2002156.260254964,
+          "blockNumber": 26755988,
+          "warning": null,
+          "latencyMs": 1439.7,
+          "grossBpsOursVsProvider": -0.09,
+          "netBpsOursVsProvider": -0.09,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "2002161712873",
+          "amountOutHuman": 2002161.712873,
+          "gas": 7174912,
+          "gasCostOutHuman": 11.736742312855426,
+          "netOutHuman": 2002149.9761306872,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 1176.5,
+          "grossBpsOursVsProvider": -0.11,
+          "netBpsOursVsProvider": -0.06,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "2002161712873",
+          "oursVsBestBps": -0.11,
+          "result": "tie"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 2002156.260254964,
+          "oursVsBestBps": -0.09,
+          "result": "tie"
+        }
+      }
+    },
+    {
+      "name": "Mega USDC -> USDT (Large: 15M USDC)",
+      "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "amountIn": "15000000000000",
+      "inputDecimals": 6,
+      "outputDecimals": 6,
+      "inputUsd": 14998500.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "15013505646453",
+        "amountOutHuman": 15013505.646453,
+        "estimatedGas": 3680307,
+        "gasCostOutHuman": 6.020257097396877,
+        "netOutHuman": 15013499.626195902,
+        "splitCount": 5
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "15015345875989",
+          "amountOutHuman": 15015345.875989,
+          "gas": 2041800,
+          "gasCostOutHuman": 3.339982490989187,
+          "netOutHuman": 15015342.536006508,
+          "blockNumber": 26755988,
+          "warning": null,
+          "latencyMs": 971.3,
+          "grossBpsOursVsProvider": -1.23,
+          "netBpsOursVsProvider": -1.23,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "15015979950346",
+          "amountOutHuman": 15015979.950346,
+          "gas": 6385615,
+          "gasCostOutHuman": 10.445607941129355,
+          "netOutHuman": 15015969.504738059,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 1637.9,
+          "grossBpsOursVsProvider": -1.65,
+          "netBpsOursVsProvider": -1.64,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "15015979950346",
+          "oursVsBestBps": -1.65,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 15015969.504738059,
+          "oursVsBestBps": -1.64,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Mega SKY DAI -> USDS (1.5M DAI)",
+      "tokenIn": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "tokenOut": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "amountIn": "1499999999999999974834176",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 1500150.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "1499999999999999974834176",
+        "amountOutHuman": 1500000.0,
+        "estimatedGas": 150000,
+        "gasCostOutHuman": 0.2451005100510051,
+        "netOutHuman": 1499999.75489949,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "1499999999999999974834176",
+          "amountOutHuman": 1500000.0,
+          "gas": 211200,
+          "gasCostOutHuman": 0.3451015181518152,
+          "netOutHuman": 1499999.654898482,
+          "blockNumber": 26755988,
+          "warning": null,
+          "latencyMs": 811.9,
+          "grossBpsOursVsProvider": 0.0,
+          "netBpsOursVsProvider": 0.0,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "1499999999999999974834176",
+          "amountOutHuman": 1500000.0,
+          "gas": 374372,
+          "gasCostOutHuman": 0.6117251209920992,
+          "netOutHuman": 1499999.388274879,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 842.3,
+          "grossBpsOursVsProvider": 0.0,
+          "netBpsOursVsProvider": 0.0,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "1499999999999999974834176",
+          "oursVsBestBps": 0.0,
+          "result": "tie"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 1499999.654898482,
+          "oursVsBestBps": 0.0,
+          "result": "tie"
+        }
+      }
+    },
+    {
+      "name": "Mega SKY USDS -> DAI (1.5M USDS)",
+      "tokenIn": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "tokenOut": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "amountIn": "1499999999999999974834176",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 1499850.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "1499999999999999974834176",
+        "amountOutHuman": 1500000.0,
+        "estimatedGas": 150000,
+        "gasCostOutHuman": 0.24505149485051494,
+        "netOutHuman": 1499999.7549485052,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "1499999999999999974834176",
+          "amountOutHuman": 1500000.0,
+          "gas": 211200,
+          "gasCostOutHuman": 0.34503250474952507,
+          "netOutHuman": 1499999.6549674952,
+          "blockNumber": 26755989,
+          "warning": null,
+          "latencyMs": 1086.8,
+          "grossBpsOursVsProvider": 0.0,
+          "netBpsOursVsProvider": 0.0,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "1499999999999999974834176",
+          "amountOutHuman": 1500000.0,
+          "gas": 398171,
+          "gasCostOutHuman": 0.6504826583741626,
+          "netOutHuman": 1499999.3495173417,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 617.2,
+          "grossBpsOursVsProvider": 0.0,
+          "netBpsOursVsProvider": 0.0,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "1499999999999999974834176",
+          "oursVsBestBps": 0.0,
+          "result": "tie"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 1499999.6549674952,
+          "oursVsBestBps": 0.0,
+          "result": "tie"
+        }
+      }
+    },
+    {
+      "name": "Mega SKY DAI -> USDC (1.5M DAI)",
+      "tokenIn": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "amountIn": "1499999999999999974834176",
+      "inputDecimals": 18,
+      "outputDecimals": 6,
+      "inputUsd": 1500150.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "1499999999999",
+        "amountOutHuman": 1499999.999999,
+        "estimatedGas": 150000,
+        "gasCostOutHuman": 0.2451005100510051,
+        "netOutHuman": 1499999.75489849,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "1499999999999",
+          "amountOutHuman": 1499999.999999,
+          "gas": 172200,
+          "gasCostOutHuman": 0.2813753855385539,
+          "netOutHuman": 1499999.7186236144,
+          "blockNumber": 26755989,
+          "warning": null,
+          "latencyMs": 948.5,
+          "grossBpsOursVsProvider": 0.0,
+          "netBpsOursVsProvider": 0.0,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "1499999999999",
+          "amountOutHuman": 1499999.999999,
+          "gas": 271335,
+          "gasCostOutHuman": 0.4433623126312631,
+          "netOutHuman": 1499999.5566366874,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 588.8,
+          "grossBpsOursVsProvider": 0.0,
+          "netBpsOursVsProvider": 0.0,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "1499999999999",
+          "oursVsBestBps": 0.0,
+          "result": "tie"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 1499999.7186236144,
+          "oursVsBestBps": 0.0,
+          "result": "tie"
+        }
+      }
+    },
+    {
+      "name": "Mega SKY USDC -> DAI (1.5M USDC)",
+      "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "tokenOut": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "amountIn": "1500000000000",
+      "inputDecimals": 6,
+      "outputDecimals": 18,
+      "inputUsd": 1499850.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "1500000000000000000000000",
+        "amountOutHuman": 1500000.0,
+        "estimatedGas": 150000,
+        "gasCostOutHuman": 0.24505149485051494,
+        "netOutHuman": 1499999.7549485052,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "1500000000000000000000000",
+          "amountOutHuman": 1500000.0,
+          "gas": 165600,
+          "gasCostOutHuman": 0.2705368503149685,
+          "netOutHuman": 1499999.7294631498,
+          "blockNumber": 26755989,
+          "warning": null,
+          "latencyMs": 833.2,
+          "grossBpsOursVsProvider": 0.0,
+          "netBpsOursVsProvider": 0.0,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "1500000000000000000000000",
+          "amountOutHuman": 1500000.0,
+          "gas": 287353,
+          "gasCostOutHuman": 0.4694418813318668,
+          "netOutHuman": 1499999.5305581186,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 476.7,
+          "grossBpsOursVsProvider": 0.0,
+          "netBpsOursVsProvider": 0.0,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "1500000000000000000000000",
+          "oursVsBestBps": 0.0,
+          "result": "tie"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 1499999.7294631498,
+          "oursVsBestBps": 0.0,
+          "result": "tie"
+        }
+      }
+    },
+    {
+      "name": "Mega SKY USDS -> USDC (1.5M USDS)",
+      "tokenIn": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "amountIn": "1499999999999999974834176",
+      "inputDecimals": 18,
+      "outputDecimals": 6,
+      "inputUsd": 1499850.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "1499999999999",
+        "amountOutHuman": 1499999.999999,
+        "estimatedGas": 150000,
+        "gasCostOutHuman": 0.2451005100510051,
+        "netOutHuman": 1499999.75489849,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "1499999999999",
+          "amountOutHuman": 1499999.999999,
+          "gas": 258200,
+          "gasCostOutHuman": 0.4218996779677968,
+          "netOutHuman": 1499999.578099322,
+          "blockNumber": 26755989,
+          "warning": null,
+          "latencyMs": 1033.9,
+          "grossBpsOursVsProvider": 0.0,
+          "netBpsOursVsProvider": 0.0,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "1499999999999",
+          "amountOutHuman": 1499999.999999,
+          "gas": 416457,
+          "gasCostOutHuman": 0.6804921540954096,
+          "netOutHuman": 1499999.319506846,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 553.8,
+          "grossBpsOursVsProvider": 0.0,
+          "netBpsOursVsProvider": 0.0,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "1499999999999",
+          "oursVsBestBps": 0.0,
+          "result": "tie"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 1499999.578099322,
+          "oursVsBestBps": 0.0,
+          "result": "tie"
+        }
+      }
+    },
+    {
+      "name": "Mega SKY USDC -> USDS (1.5M USDC)",
+      "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "tokenOut": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "amountIn": "1500000000000",
+      "inputDecimals": 6,
+      "outputDecimals": 18,
+      "inputUsd": 1499850.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "1500000000000000000000000",
+        "amountOutHuman": 1500000.0,
+        "estimatedGas": 150000,
+        "gasCostOutHuman": 0.2451005100510051,
+        "netOutHuman": 1499999.75489949,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "1500000000000000000000000",
+          "amountOutHuman": 1500000.0,
+          "gas": 261600,
+          "gasCostOutHuman": 0.4274552895289529,
+          "netOutHuman": 1499999.5725447105,
+          "blockNumber": 26755989,
+          "warning": null,
+          "latencyMs": 1376.8,
+          "grossBpsOursVsProvider": 0.0,
+          "netBpsOursVsProvider": 0.0,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "1500000000000000000000000",
+          "amountOutHuman": 1500000.0,
+          "gas": 597355,
+          "gasCostOutHuman": 0.976080101210121,
+          "netOutHuman": 1499999.0239198988,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 751.9,
+          "grossBpsOursVsProvider": 0.0,
+          "netBpsOursVsProvider": 0.0,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "1500000000000000000000000",
+          "oursVsBestBps": 0.0,
+          "result": "tie"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 1499999.5725447105,
+          "oursVsBestBps": 0.0,
+          "result": "tie"
+        }
+      }
+    },
+    {
+      "name": "Mega SKY+AMM USDS -> USDT (1.5M USDS)",
+      "tokenIn": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "amountIn": "1499999999999999974834176",
+      "inputDecimals": 18,
+      "outputDecimals": 6,
+      "inputUsd": 1499850.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "1501619426937",
+        "amountOutHuman": 1501619.426937,
+        "estimatedGas": 588869,
+        "gasCostOutHuman": 0.9632736553464157,
+        "netOutHuman": 1501618.4636633447,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "1501618871094",
+          "amountOutHuman": 1501618.871094,
+          "gas": 1318000,
+          "gasCostOutHuman": 2.1559883059671603,
+          "netOutHuman": 1501616.715105694,
+          "blockNumber": 26755990,
+          "warning": null,
+          "latencyMs": 963.0,
+          "grossBpsOursVsProvider": 0.0,
+          "netBpsOursVsProvider": 0.01,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "1501621600147",
+          "amountOutHuman": 1501621.600147,
+          "gas": 2569912,
+          "gasCostOutHuman": 4.203869665678815,
+          "netOutHuman": 1501617.3962773343,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 1433.0,
+          "grossBpsOursVsProvider": -0.01,
+          "netBpsOursVsProvider": 0.01,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "1501621600147",
+          "oursVsBestBps": -0.01,
+          "result": "tie"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 1501617.3962773343,
+          "oursVsBestBps": 0.01,
+          "result": "tie"
+        }
+      }
+    },
+    {
+      "name": "Mega SKY+AMM USDT -> USDS (1.5M USDT)",
+      "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "tokenOut": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "amountIn": "1500000000000",
+      "inputDecimals": 6,
+      "outputDecimals": 18,
+      "inputUsd": 1498200.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "1498297079940955833789941",
+        "amountOutHuman": 1498297.0799409559,
+        "estimatedGas": 588683,
+        "gasCostOutHuman": 0.9619100237223722,
+        "netOutHuman": 1498296.118030932,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "1498342909047629697172943",
+          "amountOutHuman": 1498342.9090476297,
+          "gas": 1468300,
+          "gasCostOutHuman": 2.399207192719272,
+          "netOutHuman": 1498340.509840437,
+          "blockNumber": 26755990,
+          "warning": null,
+          "latencyMs": 1403.0,
+          "grossBpsOursVsProvider": -0.31,
+          "netBpsOursVsProvider": -0.3,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "1498342688270823153378845",
+          "amountOutHuman": 1498342.688270823,
+          "gas": 3500336,
+          "gasCostOutHuman": 5.719560926332633,
+          "netOutHuman": 1498336.9687098968,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 554.8,
+          "grossBpsOursVsProvider": -0.3,
+          "netBpsOursVsProvider": -0.27,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "1498342909047629697172943",
+          "oursVsBestBps": -0.31,
+          "result": "tie"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 1498340.509840437,
+          "oursVsBestBps": -0.3,
+          "result": "tie"
+        }
+      }
+    },
+    {
+      "name": "Mega SKY+AMM USDS -> WETH (1.5M USDS)",
+      "tokenIn": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "1499999999999999974834176",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 1499850.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "932568171769493013075",
+        "amountOutHuman": 932.568171769493,
+        "estimatedGas": 2736440,
+        "gasCostOutHuman": 0.00273644,
+        "netOutHuman": 932.565435329493,
+        "splitCount": 4
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "939263040562006014206",
+          "amountOutHuman": 939.263040562006,
+          "gas": 3702502,
+          "gasCostOutHuman": 0.003702502,
+          "netOutHuman": 939.259338060006,
+          "blockNumber": 26755990,
+          "warning": null,
+          "latencyMs": 1200.6,
+          "grossBpsOursVsProvider": -71.28,
+          "netBpsOursVsProvider": -71.27,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "939140057701753415221",
+          "amountOutHuman": 939.1400577017534,
+          "gas": 22464078,
+          "gasCostOutHuman": 0.022464078,
+          "netOutHuman": 939.1175936237535,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 745.2,
+          "grossBpsOursVsProvider": -69.98,
+          "netBpsOursVsProvider": -69.77,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "939263040562006014206",
+          "oursVsBestBps": -71.28,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 939.259338060006,
+          "oursVsBestBps": -71.27,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Mega SKY+AMM WETH -> USDS (~1M USD)",
+      "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "tokenOut": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "amountIn": "500000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 816920.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "796624037751158041323646",
+        "amountOutHuman": 796624.037751158,
+        "estimatedGas": 2943345,
+        "gasCostOutHuman": 4.809435738373838,
+        "netOutHuman": 796619.2283154196,
+        "splitCount": 5
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "797945337230000000000000",
+          "amountOutHuman": 797945.33723,
+          "gas": 2670300,
+          "gasCostOutHuman": 4.363279279927993,
+          "netOutHuman": 797940.97395072,
+          "blockNumber": 26755990,
+          "warning": null,
+          "latencyMs": 1069.0,
+          "grossBpsOursVsProvider": -16.56,
+          "netBpsOursVsProvider": -16.56,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "797915449933752534387665",
+          "amountOutHuman": 797915.4499337525,
+          "gas": 7235858,
+          "gasCostOutHuman": 11.823416576377637,
+          "netOutHuman": 797903.6265171762,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 690.0,
+          "grossBpsOursVsProvider": -16.18,
+          "netBpsOursVsProvider": -16.1,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "797945337230000000000000",
+          "oursVsBestBps": -16.56,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 797940.97395072,
+          "oursVsBestBps": -16.56,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Mega WBTC -> WETH (50 WBTC)",
+      "tokenIn": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "5000000000",
+      "inputDecimals": 8,
+      "outputDecimals": 18,
+      "inputUsd": 2544717.5,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "1531803419033289436539",
+        "amountOutHuman": 1531.8034190332894,
+        "estimatedGas": 3522518,
+        "gasCostOutHuman": 0.003522518,
+        "netOutHuman": 1531.7998965152894,
+        "splitCount": 7
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "1540081078369673131312",
+          "amountOutHuman": 1540.0810783696732,
+          "gas": 4799771,
+          "gasCostOutHuman": 0.004799771,
+          "netOutHuman": 1540.076278598673,
+          "blockNumber": 26755990,
+          "warning": null,
+          "latencyMs": 1556.1,
+          "grossBpsOursVsProvider": -53.75,
+          "netBpsOursVsProvider": -53.74,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "1542774127475187177526",
+          "amountOutHuman": 1542.7741274751872,
+          "gas": 15959956,
+          "gasCostOutHuman": 0.015959956,
+          "netOutHuman": 1542.7581675191873,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 1424.2,
+          "grossBpsOursVsProvider": -71.11,
+          "netBpsOursVsProvider": -71.03,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "1542774127475187177526",
+          "oursVsBestBps": -71.11,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 1542.7581675191873,
+          "oursVsBestBps": -71.03,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Mega DAI -> WETH (2M DAI)",
+      "tokenIn": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "1999999999999999966445568",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 2000200.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "1241857387971817883245",
+        "amountOutHuman": 1241.8573879718178,
+        "estimatedGas": 3458965,
+        "gasCostOutHuman": 0.003458965,
+        "netOutHuman": 1241.853929006818,
+        "splitCount": 5
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "1252158479094221958215",
+          "amountOutHuman": 1252.158479094222,
+          "gas": 2906271,
+          "gasCostOutHuman": 0.002906271,
+          "netOutHuman": 1252.155572823222,
+          "blockNumber": 26755991,
+          "warning": null,
+          "latencyMs": 1907.1,
+          "grossBpsOursVsProvider": -82.27,
+          "netBpsOursVsProvider": -82.27,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "1251175172978945667870",
+          "amountOutHuman": 1251.1751729789457,
+          "gas": 10456185,
+          "gasCostOutHuman": 0.010456185,
+          "netOutHuman": 1251.1647167939457,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 650.8,
+          "grossBpsOursVsProvider": -74.47,
+          "netBpsOursVsProvider": -74.42,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "1252158479094221958215",
+          "oursVsBestBps": -82.27,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 1252.155572823222,
+          "oursVsBestBps": -82.27,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Mega USDT -> WBTC (5M USDT)",
+      "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "tokenOut": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "amountIn": "5000000000000",
+      "inputDecimals": 6,
+      "outputDecimals": 8,
+      "inputUsd": 4994000.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "9854450572",
+        "amountOutHuman": 98.54450572,
+        "estimatedGas": 5649272,
+        "gasCostOutHuman": 0.00018135621271280606,
+        "netOutHuman": 98.54432436378728,
+        "splitCount": 7
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "10091489647",
+          "amountOutHuman": 100.91489647,
+          "gas": 4985291,
+          "gasCostOutHuman": 0.00016004070879066144,
+          "netOutHuman": 100.91473642929121,
+          "blockNumber": 26755991,
+          "warning": null,
+          "latencyMs": 1119.1,
+          "grossBpsOursVsProvider": -234.89,
+          "netBpsOursVsProvider": -234.89,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "10092521759",
+          "amountOutHuman": 100.92521759,
+          "gas": 16526268,
+          "gasCostOutHuman": 0.0005305358592676791,
+          "netOutHuman": 100.92468705414073,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 810.3,
+          "grossBpsOursVsProvider": -235.89,
+          "netBpsOursVsProvider": -235.86,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "10092521759",
+          "oursVsBestBps": -235.89,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 100.92468705414073,
+          "oursVsBestBps": -235.86,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Mega USDT -> WETH (3.5M USDT)",
+      "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "3500000000000",
+      "inputDecimals": 6,
+      "outputDecimals": 18,
+      "inputUsd": 3495800.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "2163882133484506719105",
+        "amountOutHuman": 2163.8821334845065,
+        "estimatedGas": 4768928,
+        "gasCostOutHuman": 0.004768928,
+        "netOutHuman": 2163.8773645565066,
+        "splitCount": 7
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "2187829485051469788590",
+          "amountOutHuman": 2187.82948505147,
+          "gas": 3474410,
+          "gasCostOutHuman": 0.00347441,
+          "netOutHuman": 2187.8260106414696,
+          "blockNumber": 26755991,
+          "warning": null,
+          "latencyMs": 1544.6,
+          "grossBpsOursVsProvider": -109.46,
+          "netBpsOursVsProvider": -109.46,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "2187888827361840762121",
+          "amountOutHuman": 2187.888827361841,
+          "gas": 12916542,
+          "gasCostOutHuman": 0.012916542,
+          "netOutHuman": 2187.8759108198406,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 842.8,
+          "grossBpsOursVsProvider": -109.73,
+          "netBpsOursVsProvider": -109.69,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "2187888827361840762121",
+          "oursVsBestBps": -109.73,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 2187.8759108198406,
+          "oursVsBestBps": -109.69,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Replay Case: USDT -> WETH @24786118 (2862476.081712 USDT)",
+      "tokenIn": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "2862476081712",
+      "inputDecimals": 6,
+      "outputDecimals": 18,
+      "inputUsd": 2859041.1104139457,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "1773369708614509814778",
+        "amountOutHuman": 1773.3697086145098,
+        "estimatedGas": 4573921,
+        "gasCostOutHuman": 0.004573921,
+        "netOutHuman": 1773.3651346935098,
+        "splitCount": 7
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "1789551849730792256340",
+          "amountOutHuman": 1789.5518497307924,
+          "gas": 4452490,
+          "gasCostOutHuman": 0.00445249,
+          "netOutHuman": 1789.5473972407922,
+          "blockNumber": 26755992,
+          "warning": null,
+          "latencyMs": 1289.1,
+          "grossBpsOursVsProvider": -90.43,
+          "netBpsOursVsProvider": -90.43,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "1789381157743159130371",
+          "amountOutHuman": 1789.381157743159,
+          "gas": 18009715,
+          "gasCostOutHuman": 0.018009715,
+          "netOutHuman": 1789.3631480281592,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 1240.5,
+          "grossBpsOursVsProvider": -89.48,
+          "netBpsOursVsProvider": -89.41,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "1789551849730792256340",
+          "oursVsBestBps": -90.43,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 1789.5473972407922,
+          "oursVsBestBps": -90.43,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "AAVE -> WETH (Medium: 500 AAVE)",
+      "tokenIn": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "500000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 48270.0,
+      "isLarge": false,
+      "local": {
+        "success": true,
+        "amountOut": "29252701880821782098",
+        "amountOutHuman": 29.252701880821782,
+        "estimatedGas": 310792,
+        "gasCostOutHuman": 0.000310792,
+        "netOutHuman": 29.25239108882178,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "29383693720441178481",
+          "amountOutHuman": 29.38369372044118,
+          "gas": 1306000,
+          "gasCostOutHuman": 0.001306,
+          "netOutHuman": 29.38238772044118,
+          "blockNumber": 26755992,
+          "warning": null,
+          "latencyMs": 957.6,
+          "grossBpsOursVsProvider": -44.58,
+          "netBpsOursVsProvider": -44.24,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "29365270818553046949",
+          "amountOutHuman": 29.365270818553046,
+          "gas": 9400870,
+          "gasCostOutHuman": 0.00940087,
+          "netOutHuman": 29.355869948553046,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 717.4,
+          "grossBpsOursVsProvider": -38.33,
+          "netBpsOursVsProvider": -35.25,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "29383693720441178481",
+          "oursVsBestBps": -44.58,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 29.38238772044118,
+          "oursVsBestBps": -44.24,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Mega AAVE -> WETH (Large: 3000 AAVE)",
+      "tokenIn": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "3000000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 289620.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "174291987938904701998",
+        "amountOutHuman": 174.2919879389047,
+        "estimatedGas": 1573206,
+        "gasCostOutHuman": 0.001573206,
+        "netOutHuman": 174.2904147329047,
+        "splitCount": 4
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "176094563025061990746",
+          "amountOutHuman": 176.094563025062,
+          "gas": 3794800,
+          "gasCostOutHuman": 0.0037948,
+          "netOutHuman": 176.090768225062,
+          "blockNumber": 26755992,
+          "warning": null,
+          "latencyMs": 1806.6,
+          "grossBpsOursVsProvider": -102.36,
+          "netBpsOursVsProvider": -102.24,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "176252738412879905825",
+          "amountOutHuman": 176.2527384128799,
+          "gas": 13554666,
+          "gasCostOutHuman": 0.013554666,
+          "netOutHuman": 176.23918374687992,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 723.5,
+          "grossBpsOursVsProvider": -111.25,
+          "netBpsOursVsProvider": -110.58,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "176252738412879905825",
+          "oursVsBestBps": -111.25,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 176.23918374687992,
+          "oursVsBestBps": -110.58,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Mega LINK -> USDC (100k LINK)",
+      "tokenIn": "0x514910771af9ca656af840dff83e8264ecf986ca",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "amountIn": "99999999999999991611392",
+      "inputDecimals": 18,
+      "outputDecimals": 6,
+      "inputUsd": 770000.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "729647526700",
+        "amountOutHuman": 729647.5267,
+        "estimatedGas": 2266068,
+        "gasCostOutHuman": 3.7027628174017404,
+        "netOutHuman": 729643.8239371825,
+        "splitCount": 3
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "735538825942",
+          "amountOutHuman": 735538.825942,
+          "gas": 2497600,
+          "gasCostOutHuman": 4.081086892689269,
+          "netOutHuman": 735534.7448551073,
+          "blockNumber": 26755992,
+          "warning": null,
+          "latencyMs": 906.2,
+          "grossBpsOursVsProvider": -80.1,
+          "netBpsOursVsProvider": -80.09,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "736186521540",
+          "amountOutHuman": 736186.52154,
+          "gas": 9438306,
+          "gasCostOutHuman": 15.422224097449744,
+          "netOutHuman": 736171.0993159026,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 864.9,
+          "grossBpsOursVsProvider": -88.82,
+          "netBpsOursVsProvider": -88.67,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "736186521540",
+          "oursVsBestBps": -88.82,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 736171.0993159026,
+          "oursVsBestBps": -88.67,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Mega cbBTC -> USDC (30 cbBTC)",
+      "tokenIn": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "amountIn": "3000000000",
+      "inputDecimals": 8,
+      "outputDecimals": 6,
+      "inputUsd": 1525702.5,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "1443551217878",
+        "amountOutHuman": 1443551.217878,
+        "estimatedGas": 4183706,
+        "gasCostOutHuman": 6.836189830023002,
+        "netOutHuman": 1443544.38168817,
+        "splitCount": 6
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "1477976252958",
+          "amountOutHuman": 1477976.252958,
+          "gas": 2878133,
+          "gasCostOutHuman": 4.702879108630863,
+          "netOutHuman": 1477971.5500788915,
+          "blockNumber": 26755993,
+          "warning": null,
+          "latencyMs": 1112.8,
+          "grossBpsOursVsProvider": -232.92,
+          "netBpsOursVsProvider": -232.94,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "1478072378194",
+          "amountOutHuman": 1478072.378194,
+          "gas": 11137266,
+          "gasCostOutHuman": 18.19833051449145,
+          "netOutHuman": 1478054.1798634855,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 2096.6,
+          "grossBpsOursVsProvider": -233.56,
+          "netBpsOursVsProvider": -233.48,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "1478072378194",
+          "oursVsBestBps": -233.56,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 1478054.1798634855,
+          "oursVsBestBps": -233.48,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Mega wstETH -> WETH (1500 wstETH)",
+      "tokenIn": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "1500000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 3069630.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "1878663229422758475198",
+        "amountOutHuman": 1878.6632294227584,
+        "estimatedGas": 885592,
+        "gasCostOutHuman": 0.000885592,
+        "netOutHuman": 1878.6623438307586,
+        "splitCount": 2
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "1878683025532345141643",
+          "amountOutHuman": 1878.6830255323453,
+          "gas": 895200,
+          "gasCostOutHuman": 0.0008952,
+          "netOutHuman": 1878.6821303323452,
+          "blockNumber": 26755993,
+          "warning": null,
+          "latencyMs": 1313.1,
+          "grossBpsOursVsProvider": -0.11,
+          "netBpsOursVsProvider": -0.11,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "1878682189772399499279",
+          "amountOutHuman": 1878.6821897723994,
+          "gas": 1605285,
+          "gasCostOutHuman": 0.001605285,
+          "netOutHuman": 1878.6805844873995,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 468.7,
+          "grossBpsOursVsProvider": -0.1,
+          "netBpsOursVsProvider": -0.1,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "1878683025532345141643",
+          "oursVsBestBps": -0.11,
+          "result": "tie"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 1878.6821303323452,
+          "oursVsBestBps": -0.11,
+          "result": "tie"
+        }
+      }
+    },
+    {
+      "name": "Mega osETH -> WETH (500 osETH)",
+      "tokenIn": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "500000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 883095.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "47818989628360583138",
+        "amountOutHuman": 47.81898962836058,
+        "estimatedGas": 4291146,
+        "gasCostOutHuman": 0.004291146,
+        "netOutHuman": 47.81469848236058,
+        "splitCount": 6
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "232560284976137695007",
+          "amountOutHuman": 232.5602849761377,
+          "gas": 13337302,
+          "gasCostOutHuman": 0.013337302,
+          "netOutHuman": 232.5469476741377,
+          "blockNumber": 26755993,
+          "warning": "ESTIMATED_LOSS_GREATER_THAN_MAX_IMPACT",
+          "latencyMs": 1340.1,
+          "grossBpsOursVsProvider": -7943.8,
+          "netBpsOursVsProvider": -7943.87,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "224112341679647898851",
+          "amountOutHuman": 224.1123416796479,
+          "gas": 8219891,
+          "gasCostOutHuman": 0.008219891,
+          "netOutHuman": 224.1041217886479,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 1126.0,
+          "grossBpsOursVsProvider": -7866.29,
+          "netBpsOursVsProvider": -7866.41,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "232560284976137695007",
+          "oursVsBestBps": -7943.8,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 232.5469476741377,
+          "oursVsBestBps": -7943.87,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "ezETH -> WETH (Large: 500 ezETH)",
+      "tokenIn": "0xbf5495efe5db9ce00f80364c8b423567e58d2110",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "500000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 885160.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "728978981561608683",
+        "amountOutHuman": 0.7289789815616087,
+        "estimatedGas": 1141757,
+        "gasCostOutHuman": 0.001141757,
+        "netOutHuman": 0.7278372245616087,
+        "splitCount": 2
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "5245634268774059552",
+          "amountOutHuman": 5.24563426877406,
+          "gas": 6580300,
+          "gasCostOutHuman": 0.0065803,
+          "netOutHuman": 5.239053968774059,
+          "blockNumber": 26755993,
+          "warning": "ESTIMATED_LOSS_GREATER_THAN_MAX_IMPACT",
+          "latencyMs": 840.7,
+          "grossBpsOursVsProvider": -8610.31,
+          "netBpsOursVsProvider": -8610.75,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "29830699692199209364",
+          "amountOutHuman": 29.83069969219921,
+          "gas": 3953805,
+          "gasCostOutHuman": 0.003953805,
+          "netOutHuman": 29.82674588719921,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 504.4,
+          "grossBpsOursVsProvider": -9755.63,
+          "netBpsOursVsProvider": -9755.98,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "29830699692199209364",
+          "oursVsBestBps": -9755.63,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 29.82674588719921,
+          "oursVsBestBps": -9755.98,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "rsETH -> WETH (Large: 800 rsETH)",
+      "tokenIn": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "800000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 1413432.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "4166112449740565",
+        "amountOutHuman": 0.004166112449740565,
+        "estimatedGas": 578962,
+        "gasCostOutHuman": 0.000578962,
+        "netOutHuman": 0.003587150449740565,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "2432924942086162463",
+          "amountOutHuman": 2.4329249420861623,
+          "gas": 1691300,
+          "gasCostOutHuman": 0.0016913,
+          "netOutHuman": 2.4312336420861627,
+          "blockNumber": 26755993,
+          "warning": "ESTIMATED_LOSS_GREATER_THAN_MAX_IMPACT",
+          "latencyMs": 888.4,
+          "grossBpsOursVsProvider": -9982.88,
+          "netBpsOursVsProvider": -9985.25,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "38078761467831864481",
+          "amountOutHuman": 38.07876146783187,
+          "gas": 5978153,
+          "gasCostOutHuman": 0.005978153,
+          "netOutHuman": 38.07278331483187,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 862.1,
+          "grossBpsOursVsProvider": -9998.91,
+          "netBpsOursVsProvider": -9999.06,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "38078761467831864481",
+          "oursVsBestBps": -9998.91,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 38.07278331483187,
+          "oursVsBestBps": -9999.06,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "rETH -> USDC (100 rETH)",
+      "tokenIn": "0xae78736cd615f374d3085123a210448e74fc6393",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "amountIn": "100000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 6,
+      "inputUsd": 187810.0,
+      "isLarge": false,
+      "local": {
+        "success": true,
+        "amountOut": "45181460627",
+        "amountOutHuman": 45181.460627,
+        "estimatedGas": 739826,
+        "gasCostOutHuman": 1.208878199659966,
+        "netOutHuman": 45180.25174880034,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "165522649539",
+          "amountOutHuman": 165522.649539,
+          "gas": 2731376,
+          "gasCostOutHuman": 4.463077671607161,
+          "netOutHuman": 165518.18646132838,
+          "blockNumber": 26755994,
+          "warning": null,
+          "latencyMs": 1012.8,
+          "grossBpsOursVsProvider": -7270.38,
+          "netBpsOursVsProvider": -7270.38,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "181774308861",
+          "amountOutHuman": 181774.308861,
+          "gas": 7721151,
+          "gasCostOutHuman": 12.616386988538855,
+          "netOutHuman": 181761.69247401145,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 1443.3,
+          "grossBpsOursVsProvider": -7514.42,
+          "netBpsOursVsProvider": -7514.31,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "181774308861",
+          "oursVsBestBps": -7514.42,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 181761.69247401145,
+          "oursVsBestBps": -7514.31,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "RocketPool rETH -> WETH (100 rETH)",
+      "tokenIn": "0xae78736cd615f374d3085123a210448e74fc6393",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "100000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 187810.0,
+      "isLarge": false,
+      "local": {
+        "success": true,
+        "amountOut": "28912334157127000000",
+        "amountOutHuman": 28.912334157127,
+        "estimatedGas": 683243,
+        "gasCostOutHuman": 0.000683243,
+        "netOutHuman": 28.911650914127,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "113797226719749136469",
+          "amountOutHuman": 113.79722671974913,
+          "gas": 970076,
+          "gasCostOutHuman": 0.000970076,
+          "netOutHuman": 113.79625664374913,
+          "blockNumber": 26755994,
+          "warning": null,
+          "latencyMs": 1804.6,
+          "grossBpsOursVsProvider": -7459.31,
+          "netBpsOursVsProvider": -7459.35,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "113913243134985395990",
+          "amountOutHuman": 113.9132431349854,
+          "gas": 2751325,
+          "gasCostOutHuman": 0.002751325,
+          "netOutHuman": 113.9104918099854,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 609.4,
+          "grossBpsOursVsProvider": -7461.9,
+          "netBpsOursVsProvider": -7461.9,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "113913243134985395990",
+          "oursVsBestBps": -7461.9,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 113.9104918099854,
+          "oursVsBestBps": -7461.9,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "RocketPool WETH -> rETH (100 WETH)",
+      "tokenIn": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "tokenOut": "0xae78736cd615f374d3085123a210448e74fc6393",
+      "amountIn": "100000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 163384.0,
+      "isLarge": false,
+      "local": {
+        "success": true,
+        "amountOut": "85122067983728573565",
+        "amountOutHuman": 85.12206798372857,
+        "estimatedGas": 361844,
+        "gasCostOutHuman": 0.00031478366485277674,
+        "netOutHuman": 85.12175320006372,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "87082746566884180335",
+          "amountOutHuman": 87.08274656688418,
+          "gas": 1303676,
+          "gasCostOutHuman": 0.0011341238463553592,
+          "netOutHuman": 87.08161244303783,
+          "blockNumber": 26755994,
+          "warning": null,
+          "latencyMs": 993.1,
+          "grossBpsOursVsProvider": -225.15,
+          "netBpsOursVsProvider": -225.06,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "87069505653032780545",
+          "amountOutHuman": 87.06950565303278,
+          "gas": 2261835,
+          "gasCostOutHuman": 0.001967667587668388,
+          "netOutHuman": 87.06753798544511,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 485.3,
+          "grossBpsOursVsProvider": -223.66,
+          "netBpsOursVsProvider": -223.48,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "87082746566884180335",
+          "oursVsBestBps": -225.15,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 87.08161244303783,
+          "oursVsBestBps": -225.06,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "sDAI -> DAI (50k sDAI)",
+      "tokenIn": "0x83f20f44975d03b1b09e64809b757c47f942beea",
+      "tokenOut": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "amountIn": "49999999999999995805696",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 59255.0,
+      "isLarge": false,
+      "local": {
+        "success": true,
+        "amountOut": "59244822154158074643340",
+        "amountOutHuman": 59244.82215415807,
+        "estimatedGas": 339749,
+        "gasCostOutHuman": 0.555040002159784,
+        "netOutHuman": 59244.26711415591,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "59244863904880185919008",
+          "amountOutHuman": 59244.863904880185,
+          "gas": 262200,
+          "gasCostOutHuman": 0.4283500129987002,
+          "netOutHuman": 59244.43555486719,
+          "blockNumber": 26755994,
+          "warning": null,
+          "latencyMs": 1432.6,
+          "grossBpsOursVsProvider": -0.01,
+          "netBpsOursVsProvider": -0.03,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "59244863041393740321825",
+          "amountOutHuman": 59244.86304139374,
+          "gas": 407236,
+          "gasCostOutHuman": 0.6652919370462954,
+          "netOutHuman": 59244.197749456696,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 1237.6,
+          "grossBpsOursVsProvider": -0.01,
+          "netBpsOursVsProvider": 0.01,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "59244863904880185919008",
+          "oursVsBestBps": -0.01,
+          "result": "tie"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 59244.43555486719,
+          "oursVsBestBps": -0.03,
+          "result": "tie"
+        }
+      }
+    },
+    {
+      "name": "USDe -> USDC",
+      "tokenIn": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "amountIn": "499999999999999991611392",
+      "inputDecimals": 18,
+      "outputDecimals": 6,
+      "inputUsd": 499750.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "499533847041",
+        "amountOutHuman": 499533.847041,
+        "estimatedGas": 3258633,
+        "gasCostOutHuman": 5.324617402460246,
+        "netOutHuman": 499528.5224235975,
+        "splitCount": 6
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "499654301227",
+          "amountOutHuman": 499654.301227,
+          "gas": 1695600,
+          "gasCostOutHuman": 2.7706161656165618,
+          "netOutHuman": 499651.53061083436,
+          "blockNumber": 26755995,
+          "warning": null,
+          "latencyMs": 1217.0,
+          "grossBpsOursVsProvider": -2.41,
+          "netBpsOursVsProvider": -2.46,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "499670462906",
+          "amountOutHuman": 499670.462906,
+          "gas": 3522696,
+          "gasCostOutHuman": 5.756097242364236,
+          "netOutHuman": 499664.7068087576,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 516.2,
+          "grossBpsOursVsProvider": -2.73,
+          "netBpsOursVsProvider": -2.73,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "499670462906",
+          "oursVsBestBps": -2.73,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 499664.7068087576,
+          "oursVsBestBps": -2.73,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "sUSDe -> USDT",
+      "tokenIn": "0x9d39a5de30e57443bff2a8307a4256c8797a3497",
+      "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "amountIn": "499999999999999991611392",
+      "inputDecimals": 18,
+      "outputDecimals": 6,
+      "inputUsd": 632900.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "633353447613",
+        "amountOutHuman": 633353.447613,
+        "estimatedGas": 2238458,
+        "gasCostOutHuman": 3.661676230196236,
+        "netOutHuman": 633349.7859367698,
+        "splitCount": 4
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "633501292024",
+          "amountOutHuman": 633501.292024,
+          "gas": 2138600,
+          "gasCostOutHuman": 3.4983282178614337,
+          "netOutHuman": 633497.7936957822,
+          "blockNumber": 26755995,
+          "warning": null,
+          "latencyMs": 1018.4,
+          "grossBpsOursVsProvider": -2.33,
+          "netBpsOursVsProvider": -2.34,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "633499908079",
+          "amountOutHuman": 633499.908079,
+          "gas": 6464043,
+          "gasCostOutHuman": 10.573900695955146,
+          "netOutHuman": 633489.3341783041,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 691.6,
+          "grossBpsOursVsProvider": -2.31,
+          "netBpsOursVsProvider": -2.2,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "633501292024",
+          "oursVsBestBps": -2.33,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 633497.7936957822,
+          "oursVsBestBps": -2.34,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "sUSDe -> USDT (extra)",
+      "tokenIn": "0x9d39a5de30e57443bff2a8307a4256c8797a3497",
+      "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "amountIn": "150000000000000004194304",
+      "inputDecimals": 18,
+      "outputDecimals": 6,
+      "inputUsd": 189870.0,
+      "isLarge": false,
+      "local": {
+        "success": true,
+        "amountOut": "190045332581",
+        "amountOutHuman": 190045.332581,
+        "estimatedGas": 370569,
+        "gasCostOutHuman": 0.6061778684020825,
+        "netOutHuman": 190044.7264031316,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "190066431379",
+          "amountOutHuman": 190066.431379,
+          "gas": 1881000,
+          "gasCostOutHuman": 3.076945374449339,
+          "netOutHuman": 190063.35443362556,
+          "blockNumber": 26755995,
+          "warning": null,
+          "latencyMs": 912.9,
+          "grossBpsOursVsProvider": -1.11,
+          "netBpsOursVsProvider": -0.98,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "190066400180",
+          "amountOutHuman": 190066.40018,
+          "gas": 10043808,
+          "gasCostOutHuman": 16.42969089179015,
+          "netOutHuman": 190049.9704891082,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 751.6,
+          "grossBpsOursVsProvider": -1.11,
+          "netBpsOursVsProvider": -0.28,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "190066431379",
+          "oursVsBestBps": -1.11,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 190063.35443362556,
+          "oursVsBestBps": -0.98,
+          "result": "tie"
+        }
+      }
+    },
+    {
+      "name": "eUSDe -> USDC",
+      "tokenIn": "0x90d2af7d622ca3141efa4d8f1f24d86e5974cc8f",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "amountIn": "49999999999999995805696",
+      "inputDecimals": 18,
+      "outputDecimals": 6,
+      "inputUsd": 49980.0,
+      "isLarge": false,
+      "local": {
+        "success": true,
+        "amountOut": "49969664330",
+        "amountOutHuman": 49969.66433,
+        "estimatedGas": 641837,
+        "gasCostOutHuman": 1.0487638404640465,
+        "netOutHuman": 49968.61556615953,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "7788353824",
+          "amountOutHuman": 7788.353824,
+          "gas": 442200,
+          "gasCostOutHuman": 0.722556303630363,
+          "netOutHuman": 7787.63126769637,
+          "blockNumber": 26755995,
+          "warning": "ESTIMATED_LOSS_GREATER_THAN_MAX_IMPACT",
+          "latencyMs": 805.0,
+          "grossBpsOursVsProvider": 54159.47,
+          "netBpsOursVsProvider": 54164.07,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "49974351690",
+          "amountOutHuman": 49974.35169,
+          "gas": 1569557,
+          "gasCostOutHuman": 2.564661475027503,
+          "netOutHuman": 49971.787028524974,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 1000.2,
+          "grossBpsOursVsProvider": -0.94,
+          "netBpsOursVsProvider": -0.63,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "49974351690",
+          "oursVsBestBps": -0.94,
+          "result": "tie"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 49971.787028524974,
+          "oursVsBestBps": -0.63,
+          "result": "tie"
+        }
+      }
+    },
+    {
+      "name": "USDe -> WETH",
+      "tokenIn": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "99999999999999991611392",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 99950.0,
+      "isLarge": false,
+      "local": {
+        "success": true,
+        "amountOut": "62306607463376278797",
+        "amountOutHuman": 62.30660746337628,
+        "estimatedGas": 674956,
+        "gasCostOutHuman": 0.000674956,
+        "netOutHuman": 62.305932507376276,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "62580428057744169668",
+          "amountOutHuman": 62.58042805774417,
+          "gas": 2710300,
+          "gasCostOutHuman": 0.0027103,
+          "netOutHuman": 62.57771775774417,
+          "blockNumber": 26755995,
+          "warning": null,
+          "latencyMs": 1756.0,
+          "grossBpsOursVsProvider": -43.75,
+          "netBpsOursVsProvider": -43.43,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "62542787425160278780",
+          "amountOutHuman": 62.54278742516028,
+          "gas": 12464370,
+          "gasCostOutHuman": 0.01246437,
+          "netOutHuman": 62.53032305516028,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 760.8,
+          "grossBpsOursVsProvider": -37.76,
+          "netBpsOursVsProvider": -35.89,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "62580428057744169668",
+          "oursVsBestBps": -43.75,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 62.57771775774417,
+          "oursVsBestBps": -43.43,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "cbBTC -> WETH (500k USD)",
+      "tokenIn": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "724000000",
+      "inputDecimals": 8,
+      "outputDecimals": 18,
+      "inputUsd": 368202.87,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "222798519697889118683",
+        "amountOutHuman": 222.7985196978891,
+        "estimatedGas": 2058066,
+        "gasCostOutHuman": 0.002058066,
+        "netOutHuman": 222.79646163188912,
+        "splitCount": 3
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "223503725735932772603",
+          "amountOutHuman": 223.50372573593276,
+          "gas": 3499400,
+          "gasCostOutHuman": 0.0034994,
+          "netOutHuman": 223.50022633593278,
+          "blockNumber": 26755996,
+          "warning": null,
+          "latencyMs": 2260.3,
+          "grossBpsOursVsProvider": -31.55,
+          "netBpsOursVsProvider": -31.49,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "223496377265570225386",
+          "amountOutHuman": 223.49637726557023,
+          "gas": 13978960,
+          "gasCostOutHuman": 0.01397896,
+          "netOutHuman": 223.48239830557023,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 930.1,
+          "grossBpsOursVsProvider": -31.22,
+          "netBpsOursVsProvider": -30.69,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "223503725735932772603",
+          "oursVsBestBps": -31.55,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 223.50022633593278,
+          "oursVsBestBps": -31.49,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "rsETH -> WETH (500k USD)",
+      "tokenIn": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "172400000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 304594.596,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "4166112449740565",
+        "amountOutHuman": 0.004166112449740565,
+        "estimatedGas": 402711,
+        "gasCostOutHuman": 0.000402711,
+        "netOutHuman": 0.003763401449740565,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "2408665155700974227",
+          "amountOutHuman": 2.4086651557009744,
+          "gas": 1691300,
+          "gasCostOutHuman": 0.0016913,
+          "netOutHuman": 2.4069738557009743,
+          "blockNumber": 26755996,
+          "warning": "ESTIMATED_LOSS_GREATER_THAN_MAX_IMPACT",
+          "latencyMs": 896.5,
+          "grossBpsOursVsProvider": -9982.7,
+          "netBpsOursVsProvider": -9984.36,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "46892826908720261971",
+          "amountOutHuman": 46.89282690872026,
+          "gas": 5612890,
+          "gasCostOutHuman": 0.00561289,
+          "netOutHuman": 46.887214018720265,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 1341.8,
+          "grossBpsOursVsProvider": -9999.11,
+          "netBpsOursVsProvider": -9999.2,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "46892826908720261971",
+          "oursVsBestBps": -9999.11,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 46.887214018720265,
+          "oursVsBestBps": -9999.2,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "waEthWETH -> WETH (10 waEthWETH)",
+      "tokenIn": "0x0bfc9d54fc184518a81162f8fb99c2eaca081202",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "10000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 17555.1,
+      "isLarge": false,
+      "local": {
+        "success": true,
+        "amountOut": "10753158620117868397",
+        "amountOutHuman": 10.753158620117869,
+        "estimatedGas": 285179,
+        "gasCostOutHuman": 0.000285179,
+        "netOutHuman": 10.752873441117869,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "10753166699943681652",
+          "amountOutHuman": 10.753166699943682,
+          "gas": 301200,
+          "gasCostOutHuman": 0.0003012,
+          "netOutHuman": 10.752865499943681,
+          "blockNumber": 26755996,
+          "warning": null,
+          "latencyMs": 952.7,
+          "grossBpsOursVsProvider": -0.01,
+          "netBpsOursVsProvider": 0.01,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "10753166592926088248",
+          "amountOutHuman": 10.753166592926089,
+          "gas": 451783,
+          "gasCostOutHuman": 0.000451783,
+          "netOutHuman": 10.752714809926088,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 611.3,
+          "grossBpsOursVsProvider": -0.01,
+          "netBpsOursVsProvider": 0.15,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "10753166699943681652",
+          "oursVsBestBps": -0.01,
+          "result": "tie"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 10.752865499943681,
+          "oursVsBestBps": 0.01,
+          "result": "tie"
+        }
+      }
+    },
+    {
+      "name": "RLUSD -> USDC",
+      "tokenIn": "0x8292bb45bf1ee4d140127049757c2e0ff06317ed",
+      "tokenOut": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "amountIn": "49999999999999995805696",
+      "inputDecimals": 18,
+      "outputDecimals": 6,
+      "inputUsd": 49995.0,
+      "isLarge": false,
+      "local": {
+        "success": true,
+        "amountOut": "49997414485",
+        "amountOutHuman": 49997.414485,
+        "estimatedGas": 311869,
+        "gasCostOutHuman": 0.509595006460646,
+        "netOutHuman": 49996.90488999354,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "50002551002",
+          "amountOutHuman": 50002.551002,
+          "gas": 356300,
+          "gasCostOutHuman": 0.5821954115411541,
+          "netOutHuman": 50001.96880658846,
+          "blockNumber": 26755997,
+          "warning": null,
+          "latencyMs": 872.8,
+          "grossBpsOursVsProvider": -1.03,
+          "netBpsOursVsProvider": -1.01,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "50002551002",
+          "amountOutHuman": 50002.551002,
+          "gas": 521046,
+          "gasCostOutHuman": 0.8513909357335734,
+          "netOutHuman": 50001.699611064265,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 702.1,
+          "grossBpsOursVsProvider": -1.03,
+          "netBpsOursVsProvider": -0.96,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "50002551002",
+          "oursVsBestBps": -1.03,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 50001.96880658846,
+          "oursVsBestBps": -1.01,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "USDtb -> WETH",
+      "tokenIn": "0xc139190f447e929f090edeb554d95abb8b18ac1c",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "49999999999999995805696",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 49965.0,
+      "isLarge": false,
+      "local": {
+        "success": true,
+        "amountOut": "31197070564201428382",
+        "amountOutHuman": 31.19707056420143,
+        "estimatedGas": 649337,
+        "gasCostOutHuman": 0.000649337,
+        "netOutHuman": 31.19642122720143,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "31309732138506639618",
+          "amountOutHuman": 31.30973213850664,
+          "gas": 1254900,
+          "gasCostOutHuman": 0.0012549,
+          "netOutHuman": 31.30847723850664,
+          "blockNumber": 26755997,
+          "warning": null,
+          "latencyMs": 878.6,
+          "grossBpsOursVsProvider": -35.98,
+          "netBpsOursVsProvider": -35.79,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "31312810141162212864",
+          "amountOutHuman": 31.312810141162213,
+          "gas": 7727438,
+          "gasCostOutHuman": 0.007727438,
+          "netOutHuman": 31.305082703162213,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 984.6,
+          "grossBpsOursVsProvider": -36.96,
+          "netBpsOursVsProvider": -34.71,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "31312810141162212864",
+          "oursVsBestBps": -36.96,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 31.30847723850664,
+          "oursVsBestBps": -35.79,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "GHO -> USDT",
+      "tokenIn": "0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f",
+      "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "amountIn": "49999999999999995805696",
+      "inputDecimals": 18,
+      "outputDecimals": 6,
+      "inputUsd": 49935.0,
+      "isLarge": false,
+      "local": {
+        "success": true,
+        "amountOut": "50006888120",
+        "amountOutHuman": 50006.88812,
+        "estimatedGas": 311832,
+        "gasCostOutHuman": 0.510095709731678,
+        "netOutHuman": 50006.378024290265,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "50022205481",
+          "amountOutHuman": 50022.205481,
+          "gas": 1141900,
+          "gasCostOutHuman": 1.8679234040849018,
+          "netOutHuman": 50020.337557595914,
+          "blockNumber": 26755997,
+          "warning": null,
+          "latencyMs": 1734.3,
+          "grossBpsOursVsProvider": -3.06,
+          "netBpsOursVsProvider": -2.79,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "50021091387",
+          "amountOutHuman": 50021.091387,
+          "gas": 8449488,
+          "gasCostOutHuman": 13.82169751093312,
+          "netOutHuman": 50007.26968948907,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 639.8,
+          "grossBpsOursVsProvider": -2.84,
+          "netBpsOursVsProvider": -0.18,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "50022205481",
+          "oursVsBestBps": -3.06,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 50020.337557595914,
+          "oursVsBestBps": -2.79,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Direct Balancer: wstETH -> AAVE (1000 wstETH)",
+      "tokenIn": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "tokenOut": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+      "amountIn": "1000000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 2046420.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "19573984533328370957098",
+        "amountOutHuman": 19573.98453332837,
+        "estimatedGas": 2736591,
+        "gasCostOutHuman": 0.04631398217775015,
+        "netOutHuman": 19573.938219346193,
+        "splitCount": 4
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "20341001979765262570960",
+          "amountOutHuman": 20341.001979765264,
+          "gas": 4047114,
+          "gasCostOutHuman": 0.06849323324798011,
+          "netOutHuman": 20340.933486532016,
+          "blockNumber": 26755997,
+          "warning": null,
+          "latencyMs": 1235.4,
+          "grossBpsOursVsProvider": -377.08,
+          "netBpsOursVsProvider": -377.07,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "20443457055010265095230",
+          "amountOutHuman": 20443.457055010265,
+          "gas": 9886815,
+          "gasCostOutHuman": 0.1673241539216905,
+          "netOutHuman": 20443.289730856344,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 969.5,
+          "grossBpsOursVsProvider": -425.31,
+          "netBpsOursVsProvider": -425.25,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "20443457055010265095230",
+          "oursVsBestBps": -425.31,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 20443.289730856344,
+          "oursVsBestBps": -425.25,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Mega Split: USDC -> USDT (5M USDC)",
+      "tokenIn": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "tokenOut": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "amountIn": "5000000000000",
+      "inputDecimals": 6,
+      "outputDecimals": 6,
+      "inputUsd": 4999500.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "5005155122511",
+        "amountOutHuman": 5005155.122511,
+        "estimatedGas": 2446649,
+        "gasCostOutHuman": 4.0022356849819785,
+        "netOutHuman": 5005151.120275315,
+        "splitCount": 4
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "5005356686383",
+          "amountOutHuman": 5005356.686383,
+          "gas": 1246200,
+          "gasCostOutHuman": 2.0385376531838206,
+          "netOutHuman": 5005354.6478453465,
+          "blockNumber": 26755998,
+          "warning": null,
+          "latencyMs": 1129.2,
+          "grossBpsOursVsProvider": -0.4,
+          "netBpsOursVsProvider": -0.41,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "5005401311887",
+          "amountOutHuman": 5005401.311887,
+          "gas": 6440955,
+          "gasCostOutHuman": 10.53613327713256,
+          "netOutHuman": 5005390.7757537225,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 905.9,
+          "grossBpsOursVsProvider": -0.49,
+          "netBpsOursVsProvider": -0.48,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "5005401311887",
+          "oursVsBestBps": -0.49,
+          "result": "tie"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 5005390.7757537225,
+          "oursVsBestBps": -0.48,
+          "result": "tie"
+        }
+      }
+    },
+    {
+      "name": "Extreme Mega osETH -> WETH (10k osETH)",
+      "tokenIn": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "10000000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 17661900.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "28522756183128015014",
+        "amountOutHuman": 28.522756183128013,
+        "estimatedGas": 2812858,
+        "gasCostOutHuman": 0.002812858,
+        "netOutHuman": 28.519943325128015,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "198922785661629494023",
+          "amountOutHuman": 198.9227856616295,
+          "gas": 23800700,
+          "gasCostOutHuman": 0.0238007,
+          "netOutHuman": 198.89898496162948,
+          "blockNumber": 26755998,
+          "warning": "ESTIMATED_LOSS_GREATER_THAN_MAX_IMPACT",
+          "latencyMs": 1353.3,
+          "grossBpsOursVsProvider": -8566.14,
+          "netBpsOursVsProvider": -8566.11,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "140376633392857055026",
+          "amountOutHuman": 140.37663339285706,
+          "gas": 14006232,
+          "gasCostOutHuman": 0.014006232,
+          "netOutHuman": 140.36262716085704,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 2633.7,
+          "grossBpsOursVsProvider": -7968.13,
+          "netBpsOursVsProvider": -7968.12,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "198922785661629494023",
+          "oursVsBestBps": -8566.14,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 198.89898496162948,
+          "oursVsBestBps": -8566.11,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Extreme Mega weETH -> WETH (100k weETH)",
+      "tokenIn": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "99999999999999991611392",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 181449000.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "6601693552158509409586",
+        "amountOutHuman": 6601.693552158509,
+        "estimatedGas": 7650000,
+        "gasCostOutHuman": 0.00765,
+        "netOutHuman": 6601.68590215851,
+        "splitCount": 3
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "6953666584493770732968",
+          "amountOutHuman": 6953.666584493771,
+          "gas": 18029537,
+          "gasCostOutHuman": 0.018029537,
+          "netOutHuman": 6953.648554956771,
+          "blockNumber": 26755998,
+          "warning": "ESTIMATED_LOSS_GREATER_THAN_MAX_IMPACT",
+          "latencyMs": 1443.8,
+          "grossBpsOursVsProvider": -506.17,
+          "netBpsOursVsProvider": -506.16,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "8765852189557193080974",
+          "amountOutHuman": 8765.852189557194,
+          "gas": 21534466,
+          "gasCostOutHuman": 0.021534466,
+          "netOutHuman": 8765.830655091193,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 1024.6,
+          "grossBpsOursVsProvider": -2468.85,
+          "netBpsOursVsProvider": -2468.84,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "8765852189557193080974",
+          "oursVsBestBps": -2468.85,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 8765.830655091193,
+          "oursVsBestBps": -2468.84,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Extreme Mega rsETH -> WETH (80k rsETH)",
+      "tokenIn": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "80000000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 141343200.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "4166112449740565",
+        "amountOutHuman": 0.004166112449740565,
+        "estimatedGas": 3750000,
+        "gasCostOutHuman": 0.00375,
+        "netOutHuman": 0.000416112449740565,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "2439734267641128817",
+          "amountOutHuman": 2.439734267641129,
+          "gas": 1691300,
+          "gasCostOutHuman": 0.0016913,
+          "netOutHuman": 2.438042967641129,
+          "blockNumber": 26755998,
+          "warning": "ESTIMATED_LOSS_GREATER_THAN_MAX_IMPACT",
+          "latencyMs": 1231.4,
+          "grossBpsOursVsProvider": -9982.92,
+          "netBpsOursVsProvider": -9998.29,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "9395646196370520167",
+          "amountOutHuman": 9.395646196370521,
+          "gas": 5866135,
+          "gasCostOutHuman": 0.005866135,
+          "netOutHuman": 9.38978006137052,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 749.7,
+          "grossBpsOursVsProvider": -9995.57,
+          "netBpsOursVsProvider": -9999.56,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "9395646196370520167",
+          "oursVsBestBps": -9995.57,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 9.38978006137052,
+          "oursVsBestBps": -9999.56,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Extreme Mega wstETH -> WETH (100k wstETH)",
+      "tokenIn": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "tokenOut": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "amountIn": "99999999999999991611392",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 204642000.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "3920145799644767735968",
+        "amountOutHuman": 3920.1457996447675,
+        "estimatedGas": 24771207,
+        "gasCostOutHuman": 0.024771207,
+        "netOutHuman": 3920.1210284377676,
+        "splitCount": 7
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "31035705882189657854642",
+          "amountOutHuman": 31035.705882189657,
+          "gas": 44054260,
+          "gasCostOutHuman": 0.04405426,
+          "netOutHuman": 31035.661827929656,
+          "blockNumber": 26755999,
+          "warning": "ESTIMATED_LOSS_GREATER_THAN_MAX_IMPACT",
+          "latencyMs": 1186.1,
+          "grossBpsOursVsProvider": -8736.89,
+          "netBpsOursVsProvider": -8736.9,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "30784344643277285325618",
+          "amountOutHuman": 30784.344643277287,
+          "gas": 32221376,
+          "gasCostOutHuman": 0.032221376,
+          "netOutHuman": 30784.312421901286,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 1642.4,
+          "grossBpsOursVsProvider": -8726.58,
+          "netBpsOursVsProvider": -8726.58,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "velora",
+          "amountOut": "31035705882189657854642",
+          "oursVsBestBps": -8736.89,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "velora",
+          "netOutHuman": 31035.661827929656,
+          "oursVsBestBps": -8736.9,
+          "result": "loss"
+        }
+      }
+    },
+    {
+      "name": "Extreme Mega rsETH -> wstETH (2-hop bridge: 80k rsETH)",
+      "tokenIn": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+      "tokenOut": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "amountIn": "80000000000000000000000",
+      "inputDecimals": 18,
+      "outputDecimals": 18,
+      "inputUsd": 141343200.0,
+      "isLarge": true,
+      "local": {
+        "success": true,
+        "amountOut": "2912807138677541",
+        "amountOutHuman": 0.002912807138677541,
+        "estimatedGas": 7500000,
+        "gasCostOutHuman": 0.005987920368252851,
+        "netOutHuman": -0.00307511322957531,
+        "splitCount": 1
+      },
+      "providers": {
+        "velora": {
+          "success": true,
+          "amountOut": "2090748563444368013",
+          "amountOutHuman": 2.090748563444368,
+          "gas": 3128400,
+          "gasCostOutHuman": 0.0024976813440056294,
+          "netOutHuman": 2.0882508821003625,
+          "blockNumber": 26755999,
+          "warning": "ESTIMATED_LOSS_GREATER_THAN_MAX_IMPACT",
+          "latencyMs": 1553.3,
+          "grossBpsOursVsProvider": -9986.07,
+          "netBpsOursVsProvider": -10014.73,
+          "error": null
+        },
+        "kyber": {
+          "success": true,
+          "amountOut": "7489773582589476542",
+          "amountOutHuman": 7.489773582589477,
+          "gas": 7105548,
+          "gasCostOutHuman": 0.005672994079573108,
+          "netOutHuman": 7.484100588509904,
+          "blockNumber": null,
+          "warning": null,
+          "latencyMs": 601.2,
+          "grossBpsOursVsProvider": -9996.11,
+          "netBpsOursVsProvider": -10004.11,
+          "error": null
+        }
+      },
+      "best": {
+        "gross": {
+          "provider": "kyber",
+          "amountOut": "7489773582589476542",
+          "oursVsBestBps": -9996.11,
+          "result": "loss"
+        },
+        "net": {
+          "provider": "kyber",
+          "netOutHuman": 7.484100588509904,
+          "oursVsBestBps": -10004.11,
+          "result": "loss"
+        }
+      }
+    }
+  ]
+}

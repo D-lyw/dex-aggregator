@@ -1,30 +1,34 @@
 # Route Validation
 
-This project validates the migrated DEX route engine with the same two-layer
-model used by the original Aave liquidation project.
+This page describes the four validation layers used to check route correctness and executability. They answer different questions and are complementary.
 
-## 1. Offline Baseline Checks
+| Layer | Command | Question answered |
+|---|---|---|
+| 1. Offline baseline tests | `cargo test --all-targets` | Does the fixture parse, do special-protocol pools map correctly, does the route-vector JSON shape match the contract ABI? |
+| 2. Live route selection | `just verify-eth-routes` | Can the crate sync live AMM state and produce the expected routes for key scenarios? |
+| 3. Route vector generation | `just generate-verification-routes` | What routes and timing does the engine produce at the current snapshot, and are they encodable as fork vectors? |
+| 4. Mainnet fork execution | `just forge-verify-routes` | Can the generated `SwapRoute` calldata be executed by the deployed `DexRouter` against forked state at the recorded block? |
 
-Command:
+## 1. Offline baseline tests
+
+Commands:
 
 ```bash
-cargo test --test baseline_data
+cargo test --all-targets
 ```
 
-What this proves:
+What it covers:
 
-- The migrated Ethereum `PoolIndex` fixture is parseable by the standalone crate.
-- Required special-protocol pools are still present and mapped to the expected protocol type:
-  SKY, Curve, and RocketPool.
-- The migrated Aave route-vector baseline keeps the JSON shape expected by the
-  on-chain `DexRouter` ABI.
+- Parsing `test-data/pool_index_1.json`.
+- Presence and protocol mapping of special pools (SKY, Curve, RocketPool, PropAMM venues).
+- Path finder unit tests (token index ordering, SKY wrapper, RocketPool).
+- Route-vector baseline shape expected by the on-chain `DexRouter` ABI.
+- `TopologyCache` LRU / key-separation unit tests.
+- Split optimizer marginal-utility unit test.
 
-What this does not prove:
+What it does not prove: live AMM state or on-chain execution.
 
-- It does not sync live AMM state.
-- It does not execute swaps on a fork.
-
-## 2. Rust Route Selection Check
+## 2. Live route selection check
 
 Command:
 
@@ -32,26 +36,29 @@ Command:
 just verify-eth-routes
 ```
 
-RPC is loaded from `contracts/.env` via `MAINNET_RPC_URL`, matching the Aave
-contracts workflow.
+RPC configuration is read from `contracts/.env` (`MAINNET_RPC_URL`). Alternatively pass `--rpc-url` directly to the binary:
 
-What this proves:
+```bash
+cargo run --release --bin verify_ethereum_routes -- \
+  --pool-index-path test-data/pool_index_1.json \
+  --rpc-url "$MAINNET_RPC_URL"
+```
 
-- The standalone crate can sync live Ethereum AMM state from the supplied RPC.
-- The migrated route engine can still select expected routes for key edge cases:
-  SKY converters, Curve ETHx/WETH, RocketPool, and route-existence checks.
-- The public neutral request API maps correctly into the original route
-  calculation flow:
+What it proves:
+
+- The crate can load the configured pool index and synchronize live AMM state.
+- Key scenarios select expected routes (for example SKY converters, Curve ETHx/WETH, RocketPool, and route-existence checks).
+- The neutral request fields map as intended:
 
 ```text
 input_asset          = asset sold by the route
-output_asset         = asset required by the liquidation execution
+output_asset         = asset required by the execution
 input_amount         = available input asset amount
 target_output_amount = required output asset amount
-incentive_factor     = liquidation incentive multiplier, e.g. 1.06
+incentive_factor     = incentive multiplier, e.g. 1.05
 ```
 
-## 3. Route Vector Generation
+## 3. Route vector generation and timing
 
 Command:
 
@@ -59,28 +66,51 @@ Command:
 just generate-verification-routes
 ```
 
-Output:
+Outputs `test-data/verification_routes.json`. To avoid overwriting the committed baseline and to collect timing data:
 
-```text
-test-data/verification_routes.json
+```bash
+RUST_LOG=info cargo run --release --bin generate_verification_routes -- \
+  --pool-index-path test-data/pool_index_1.json \
+  --output /tmp/verification_routes_timing.json \
+  --timing-report /tmp/timing_report.json \
+  --rpc-url "$MAINNET_RPC_URL" 2>&1 | tee /tmp/route_timing.log
 ```
 
-This script ports the Aave project's broad Ethereum route stress scenarios into
-the standalone crate and writes fork-test vectors:
+Useful options:
+
+| Option | Meaning |
+|---|---|
+| `--output <path>` | Route vector output path |
+| `--timing-report <path>` | Timing report path; default is `timing_report.json` next to `--output` |
+| `--warmup-cache` | Before the timed loop, run `discover_paths` (2-hop and 3-hop) for every scenario pair; models a steady-state process with a hot topology cache |
+
+Vector fields:
 
 - `snapshotBlock`
-- `tokenIn`
-- `tokenOut`
-- `amountIn`
-- `expectedAmountOut`
-- `expectedGas`
-- `route.steps[]`
+- `name`, `tokenIn`, `tokenOut`, `amountIn`
+- `expectedAmountOut`, `expectedGas`
+- `route.steps[]` (`protocolId`, `pool`, `tokenIn`, `tokenOut`, `amountIn`, `extraData`)
 
-The scenarios remain liquidation-route scenarios, but the standalone crate only
-sees neutral route fields. Aave or Morpho-specific meanings are resolved by the
-calling project before it builds `RouteRequest`.
+Timing output:
 
-## 4. Mainnet Fork DexRouter Execution
+- One `route_timing ...` line per `calculate_routes` call on tracing target `dex_aggregator::timing`.
+- Per-case `case_timing` lines and a final timing summary in the script log.
+- `timing_report.json`: one entry per case with `duration_ms`, `input_usd`, `is_large`, `downgraded`, `split_count`, `success`, and a `timing` snapshot containing phase nanoseconds and counters (`simulate_calls`, `evaluate_calls`, `evaluate_candidates`, `split_calls`, `split_rounds`, `binary_rounds`, `ternary_rounds`, `topology_cache_hits`, `topology_cache_misses`, ...).
+
+Typical per-phase fields in `timing`:
+
+| Field | Meaning |
+|---|---|
+| `total_nanos` | Whole `calculate_routes` call |
+| `snapshot_nanos` | Local AMM state snapshot build |
+| `initial_full_nanos` | Initial `Full` liquidation route computation |
+| `binary_nanos` / `ternary_nanos` | Downgrade search phases |
+| `discover_nanos` / `evaluate_nanos` / `split_nanos` | Inclusive cumulative phase time (may overlap with binary/ternary) |
+| `topology_cache_hits` / `topology_cache_misses` | Instance topology cache hits / misses |
+
+The scenario runner uses snapshot-time token prices for USD valuation; if prices are stale, cases can fail merely because the target output is unreachable. Update the price table in `src/bin/generate_verification_routes.rs` when reusing it for a new block.
+
+## 4. Mainnet fork `DexRouter` execution
 
 Command:
 
@@ -94,13 +124,7 @@ Optional overrides:
 DEX_ROUTER_ADDRESS=0x... ROUTES_JSON_PATH=... just forge-verify-routes
 ```
 
-The default local environment file is:
-
-```text
-contracts/.env
-```
-
-It follows the same style as the Aave contracts project:
+Local configuration file: `contracts/.env` (see `contracts/.env.example`):
 
 ```text
 MAINNET_RPC_URL=https://...
@@ -109,17 +133,9 @@ ROUTES_JSON_PATH=../test-data/verification_routes.json
 FORK_LATEST=false
 ```
 
-Use `FORK_LATEST=false` with a historical-state capable RPC for strict replay at
-`snapshotBlock`. This is the default and matches the Aave contracts validation
-model.
+Use `FORK_LATEST=false` with a historical-state capable RPC for strict replay at `snapshotBlock`. `FORK_LATEST=true` is a smoke-test fallback only: it proves calldata can execute against current live state, not exact block replay.
 
-`FORK_LATEST=true` is only a smoke-test fallback. It is useful when the
-configured RPC rejects historical-state fork requests, but it does not prove
-exact block replay. Treat this mode as "route calldata can execute against
-current live pool state", not as a replacement for strict route-vector
-verification.
-
-For slower RPCs, run route vectors in batches:
+For slower RPCs, run vectors in batches:
 
 ```text
 ROUTE_START=0
@@ -128,24 +144,20 @@ ROUTE_LIMIT=5
 
 Omit `ROUTE_LIMIT` to run all vectors.
 
-Default router:
+Default router in the test harness:
 
 ```text
 0x926839622688B6d21DE3cEe05F0bBBD200B894bB
 ```
 
-What this proves:
+What it proves:
 
-- Rust-generated `SwapRoute` vectors can be consumed by the deployed
-  `DexRouter` ABI.
-- Each route can execute against real forked Ethereum pool state at the
-  generated `snapshotBlock`.
-- The route produces positive output.
+- Rust-generated `SwapRoute` vectors match the deployed `DexRouter` ABI.
+- Each route executes against real forked pool state at `snapshotBlock`.
+- Executed routes produce positive output.
 
-What this intentionally does not include:
+What it does not include:
 
-- It does not compile or deploy a local `DexRouter` implementation.
-- It does not include Aave or Morpho liquidation contracts.
-- It does not validate protocol-specific liquidation profitability.
-
-Those responsibilities stay in the Aave and Morpho liquidation repositories.
+- Compiling or deploying a local `DexRouter` implementation.
+- Protocol-specific liquidation contracts or profitability checks.
+- Guarantee that a route is optimal; see approximations in [`design-decisions.md`](design-decisions.md).

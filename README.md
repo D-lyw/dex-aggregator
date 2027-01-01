@@ -2,101 +2,183 @@
 
 Reusable local DEX route aggregator for liquidation systems.
 
-This crate owns the DEX routing runtime only:
+`dex-aggregator` computes executable swap routes against locally synchronized AMM state. It is protocol-neutral at the API boundary and keeps a single responsibility:
 
-- Pool index loading.
-- AMM instance construction and state synchronization.
-- Direct / bridge / multi-hop path discovery.
-- Route simulation and split-route optimization.
-- Solidity `DexRouter.SwapRoute` compatible output.
+> **The calling system owns liquidation semantics. This crate owns DEX route discovery, simulation, optimization, and `SwapRoute` construction.**
 
-It intentionally does not own protocol-specific liquidation logic:
+## Architecture at a glance
 
-- No Aave or Morpho user state.
-- No health-factor computation.
-- No executor or transaction broadcasting.
-- No database.
-- No PoolIndex generation pipeline.
-- No direct dependency on application PriceService modules.
+```mermaid
+flowchart LR
+    subgraph Upstream["Upstream - owned by the calling system"]
+        PI["PoolIndex NDJSON<br/>static topology and metadata"]
+        RPC["Ethereum RPC<br/>live AMM state"]
+        REQ["RouteRequest + pricing<br/>input, output, amounts, incentive"]
+    end
 
-## Integration Boundary
+    subgraph Core["dex-aggregator"]
+        AGG["DexAggregator<br/>state sync + orchestration"]
+        TOPO["TopologyCache<br/>path discovery cache"]
+        FIND["DirectPoolFinder<br/>1-hop / 2-hop / 3-hop"]
+        EVAL["evaluate_paths<br/>probes + full simulation"]
+        SPLIT["SplitOptimizer<br/>shared-marginal allocation"]
+        SEARCH["calculate_optimal_route<br/>binary / ternary downgrade"]
+        BUILD["SwapRouteBuilder<br/>protocol ids + extraData"]
+    end
 
-Applications provide:
+    subgraph Downstream["Downstream - owned by the calling system"]
+        ROUTER["DexRouter / executor<br/>on-chain swap execution"]
+    end
 
-- `DexAggregatorConfig`
-- chain provider
-- optional `DexAggregatorNotifier`
-- request-time pricing context
-- protocol-specific liquidation request mapping
-
-The crate provides:
-
-- `DexAggregator`
-- `RouteCalculator`
-- `RouteRequest`
-- `RouteCalculationRequest`
-- `RouteBatchRequest`
-- `AggregatedSwapRoutes`
-- `SwapRoute` / `SwapStep`
-
-## Pricing Model
-
-The aggregator does not call external price services during route calculation.
-Applications pass prices at request time:
-
-- Single request: `RoutePricingContext`
-- Batch request: shared `Arc<RoutePricingSnapshot>`
-
-This avoids async service calls, lock contention, and repeated price reads inside the hot route calculation path.
-
-## Notification Model
-
-The crate exposes a minimal notifier trait:
-
-```rust
-#[async_trait::async_trait]
-pub trait DexAggregatorNotifier: Send + Sync {
-    async fn notify(&self, title: &str, body: &str);
-}
+    PI --> AGG
+    RPC --> AGG
+    REQ --> AGG
+    AGG --> TOPO
+    TOPO --> FIND
+    FIND --> EVAL
+    EVAL --> SPLIT
+    EVAL --> SEARCH
+    SPLIT --> SEARCH
+    SEARCH --> BUILD
+    BUILD --> ROUTER
 ```
 
-If no notifier is provided, `NoopDexAggregatorNotifier` is used and notifications are ignored.
+The crate produces two swap routes per liquidation request:
 
-## Ignored Tokens
+- `input_to_output`: the route that converts the supplied collateral asset into the required debt asset.
+- `profit_to_native`: the route that converts the surplus output asset into the wrapped native token.
 
-Ignored tokens are passed through `DexAggregatorConfig::ignored_tokens`.
-The aggregator still returns route errors normally, but suppresses noisy route-failure notifications for ignored pairs.
+## What this crate does
 
-## Pool Index
+- Loads an existing NDJSON `PoolIndex` and builds lookup indexes over pools, token pairs, and tokens.
+- Builds AMM instances from `PoolIndex` entries and synchronizes their state through the `amms` crate (`StateSpaceManager`).
+- Discovers direct, bridge, 3-hop, and ERC4626-expanded swap paths from the static pool topology.
+- Evaluates candidate paths with probe simulations and full-amount simulations, with gas-aware ordering.
+- Optimizes split allocations across multiple paths using shared-pool marginal pricing.
+- Handles insufficient-output cases with a bounded binary downgrade search and low-margin cases with a ternary profit search.
+- Encodes the result as a Solidity `DexRouter.SwapRoute`-compatible structure, including protocol-specific `extraData`.
+- Exposes an optional timing snapshot for profiling without changing routing results.
 
-This crate consumes an existing NDJSON PoolIndex file through `DexAggregatorConfig::pool_index_path`.
-PoolIndex generation is intentionally out of scope for the first extraction phase.
+## What this crate does not do
 
-## Validation
+- No Aave/Morpho user state, health-factor computation, or liquidation opportunity generation.
+- No `PoolIndex` generation pipeline.
+- No executor, transaction building, or broadcasting.
+- No external price service or database.
+- No guarantee that a generated route executes successfully on-chain; that is validated separately with the fork test harness.
 
-The repository includes the first migrated Ethereum mainnet baseline from the
-Aave liquidation project:
+See [`docs/contracts.md`](docs/contracts.md) for the exact upstream/downstream contract.
 
-- `test-data/pool_index_1.json`
-- `test-data/aave_verification_routes_baseline.json`
+## Documentation
 
-Useful commands:
+| Document | What it covers |
+|---|---|
+| [docs/design.md](docs/design.md) | Core architecture, state model, caches, request lifecycle, public API |
+| [docs/route-pipeline.md](docs/route-pipeline.md) | Path discovery, evaluation, split optimization, liquidation orchestration, binary/ternary search |
+| [docs/contracts.md](docs/contracts.md) | PoolIndex NDJSON schema, upstream responsibilities, `SwapRoute` / `DexRouter` contract, protocol ids and `extraData` |
+| [docs/design-decisions.md](docs/design-decisions.md) | Design invariants, approximations, performance baseline, known limitations and future work |
+| [docs/route-validation.md](docs/route-validation.md) | Offline baselines, live RPC route checks, route vector generation, fork execution |
+
+## Quick start
+
+```rust
+use alloy::primitives::U256;
+use dex_aggregator::{
+    DexAggregator, DexAggregatorConfig, RouteCalculationRequest, RouteCalculator,
+    RoutePricingContext, RouteRequest,
+};
+use rust_decimal::Decimal;
+use std::str::FromStr;
+
+let aggregator = DexAggregator::from_config(provider, config)
+    .await?
+    .expect("aggregator enabled");
+
+let result = aggregator
+    .calculate_routes(RouteCalculationRequest {
+        route: RouteRequest {
+            input_asset,
+            output_asset,
+            input_amount,
+            target_output_amount,
+            recipient,
+            incentive_factor: Decimal::from_str("1.05")?,
+        },
+        pricing: RoutePricingContext {
+            gas_price_wei: U256::from(1_000_000_000u64),
+            native_token_price_usd,
+            input_token_price_usd,
+            output_token_price_usd,
+        },
+    })
+    .await?;
+
+let input_to_output = result.routes.input_to_output;
+let profit_to_native = result.routes.profit_to_native;
+```
+
+`from_config` is asynchronous and performs the initial AMM state sync, which can take several minutes depending on the RPC and pool count.
+
+For batch callers, `batch_calculate_routes` shares one state snapshot and one pricing snapshot across requests.
+
+## Configuration
+
+`DexAggregatorConfig` fields:
+
+| Field | Meaning |
+|---|---|
+| `chain_id` | Chain identifier for the loaded index/state |
+| `enabled` | If false, `from_config` returns `None` |
+| `pool_index_path` | NDJSON `PoolIndex` file path |
+| `wrapped_native` | Wrapped native token (for example WETH) |
+| `native_aliases` | Additional native-token aliases normalized to `wrapped_native` |
+| `bridge_tokens` | Tokens used as intermediate hops for 2-hop and 3-hop discovery |
+| `ignored_tokens` | Tokens that suppress noisy pair-level failure notifications |
+| `split_max_splits` | Maximum active split paths |
+| `split_routing_threshold_usd` | Value threshold that enables split optimization |
+| `realtime_ws_endpoints` | Optional WebSocket endpoints for event-driven AMM sync |
+| `sync_intervals` | Non-event / Curve / drift / Slipstream fee / maintenance sync intervals |
+
+Pricing is passed per request (`RoutePricingContext`) or per batch (`RoutePricingSnapshot`), never fetched from a price service inside the crate.
+
+## Output model
+
+`RouteOptimizationResult` contains:
+
+- `routes: AggregatedSwapRoutes`
+  - `input_to_output`: `SwapRoute`
+  - `profit_to_native`: `SwapRoute`
+  - `estimated_gas`, `input_to_output_gas`, `profit_to_native_gas`
+  - `estimated_output` (wrapped native), `estimated_output_usd`
+  - `simulated_amount_out` (real output of `input_to_output`)
+- `downgrade_info: OutputDowngradeInfo`
+  - `is_downgraded`
+  - `new_input_amount`
+  - `new_target_output_amount`
+  - `new_target_output_usd`
+
+## Validation and benchmarks
 
 ```bash
-just test
+just test                       # offline unit + baseline tests
+just check                      # cargo check --all-targets
+
 ETHEREUM_RPC_URL=... just verify-eth-routes
 ETHEREUM_RPC_URL=... just generate-verification-routes
 MAINNET_RPC_URL=... just forge-verify-routes
 ```
 
-`verify-eth-routes` checks live Rust route selection against real AMM state.
-`generate-verification-routes` writes `test-data/verification_routes.json`.
-`forge-verify-routes` executes those vectors on a mainnet fork through the
-deployed DexRouter.
+The verification binary supports:
 
-See `docs/route-validation.md` for the full validation boundary.
+- `--timing-report <path>`: write a per-case timing report (`timing_report.json` next to `--output` by default).
+- `--warmup-cache`: warm the topology cache for all scenario pairs before the timed run (useful for measuring the steady-state hot-cache latency).
 
-## Multi-Chain Safety
+Timing output is emitted on the `dex_aggregator::timing` tracing target and can be filtered independently in production. See [docs/route-validation.md](docs/route-validation.md) for the full validation boundary.
 
-`PoolIndex` owns an instance-level `AddressNormalizer`.
-There is no process-global address normalization state in runtime path discovery.
+## Multi-chain safety
+
+`PoolIndex` owns an instance-level `AddressNormalizer`; there is no process-global address normalization state in runtime path discovery. `TopologyCache` is also instance-scoped so different chains or different indexes never share topology.
+
+## License
+
+MIT

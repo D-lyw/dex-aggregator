@@ -57,6 +57,7 @@ The crate produces two swap routes per liquidation request:
 - Optimizes split allocations across multiple paths using shared-pool marginal pricing.
 - Handles insufficient-output cases with a bounded binary downgrade search and low-margin cases with a ternary profit search.
 - Encodes the result as a Solidity `DexRouter.SwapRoute`-compatible structure, including protocol-specific `extraData`.
+- Provides a generic exact-in swap entry (`SwapCalculator::calculate_swap`) alongside the liquidation-oriented `RouteCalculator`.
 - Exposes an optional timing snapshot for profiling without changing routing results.
 
 ## What this crate does not do
@@ -120,6 +121,35 @@ let profit_to_native = result.routes.profit_to_native;
 `from_config` is asynchronous and performs the initial AMM state sync, which can take several minutes depending on the RPC and pool count.
 
 For batch callers, `batch_calculate_routes` shares one state snapshot and one pricing snapshot across requests.
+
+### Generic swap entry
+
+For a plain exact-in swap (no liquidation downgrade logic, no `profit_to_native` leg):
+
+```rust
+use dex_aggregator::{SwapCalculationRequest, SwapCalculator, SwapRequest};
+
+let result = aggregator
+    .calculate_swap(SwapCalculationRequest {
+        swap: SwapRequest {
+            input_asset,
+            output_asset,
+            input_amount,
+            min_output_amount,        // written to SwapRoute.min_amount_out and validated
+            recipient,
+            deadline,                 // unix seconds, written to SwapRoute.deadline
+            use_split: None,          // None = compare input USD value with config threshold
+        },
+        pricing,
+    })
+    .await?;
+
+let route = result.route;              // single SwapRoute with minAmountOut / deadline set
+let amount_out = result.amount_out;    // simulated output
+let gas = result.estimated_gas;
+```
+
+`batch_calculate_swaps` shares one state snapshot and one pricing snapshot across swap requests.
 
 ## Configuration
 

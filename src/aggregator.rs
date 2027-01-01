@@ -155,7 +155,7 @@ where
     P: Provider<N> + Clone + 'static,
 {
     /// 基于路径发现结果构建“按路径池子快照”，避免全量 clone
-    fn build_state_snapshot_for_pairs(
+    pub(crate) fn build_state_snapshot_for_pairs(
         &self,
         state_guard: &StateSpace,
         pairs: &[(Address, Address)],
@@ -830,6 +830,59 @@ where
             None,
             LiquidationComputeMode::Full,
             None,
+        )
+    }
+
+    /// Split-routing USD threshold configured for this aggregator instance.
+    pub(crate) fn split_routing_threshold_usd(&self) -> f64 {
+        self.config.split_routing_threshold_usd
+    }
+
+    /// Full route calculation used by the generic swap entry point.
+    ///
+    /// Reuses the same discovery / evaluation / split / tolerance pipeline as
+    /// liquidation Step 1, with `Full` mode and optional timing collection.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn compute_route_for_swap(
+        &self,
+        token_in: Address,
+        token_out: Address,
+        amount_in: U256,
+        min_output_amount: U256,
+        state: &StateSpace,
+        gas_to_output_multiplier: f64,
+        token_in_price_usd: f64,
+        use_split: bool,
+        timing: Option<&RouteTimingStats>,
+    ) -> anyhow::Result<SplitResult> {
+        self.compute_route_cached(
+            token_in,
+            token_out,
+            amount_in,
+            min_output_amount,
+            state,
+            gas_to_output_multiplier,
+            token_in_price_usd,
+            use_split,
+            None,
+            LiquidationComputeMode::Full,
+            timing,
+        )
+    }
+
+    /// Build a `SwapRoute` with a caller-supplied `min_amount_out`.
+    pub(crate) fn build_swap_route(
+        &self,
+        split_result: SplitResult,
+        recipient: Address,
+        deadline: u64,
+        min_amount_out: U256,
+    ) -> crate::interface::SwapRoute {
+        self.swap_route_builder.build_with_min_out(
+            split_result,
+            recipient,
+            deadline,
+            min_amount_out,
         )
     }
 

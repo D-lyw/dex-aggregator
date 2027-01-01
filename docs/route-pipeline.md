@@ -312,7 +312,38 @@ Search space is `[target / 100, target]` of the current (possibly already downgr
 
 `FastFeasibility` estimates profit by price ratio and skips Top-10 full simulation and split optimization, so it is only a direction estimator. Failed estimates return `-1.0` and are treated as infeasible in the ternary comparison.
 
-## 8. Building `SwapRoute`
+## 8. Generic swap orchestration (`SwapCalculator`)
+
+`SwapCalculator::calculate_swap` is a second, liquidation-free entry point sharing the same discovery, evaluation, split, and tolerance core:
+
+```mermaid
+flowchart LR
+    REQ["calculate_swap(SwapRequest + pricing)"] --> SNAP["Snapshot state for<br/>(input_asset, output_asset)"]
+    SNAP --> ROUTE["compute_route_for_swap<br/>Full mode: discover -> evaluate -> need_3hop -> split -> tolerance"]
+    ROUTE --> CHECK{"total_amount_out >=<br/>min_output_amount ?"}
+    CHECK -->|yes| BUILD["SwapRouteBuilder.build_with_min_out<br/>recipient / deadline / min_output_amount"]
+    CHECK -->|no| ERR["RouteError::InsufficientOutput"]
+    BUILD --> RES["SwapResult { route, amount_out, estimated_gas }"]
+```
+
+Differences from the liquidation entry:
+
+| Aspect | Liquidation `calculate_routes` | Generic `calculate_swap` |
+|---|---|---|
+| Snapshot pairs | `(input, output)` and `(output, wrapped_native)` | `(input, output)` only |
+| Route pipeline | Full / FeasibilityOnly / FastFeasibility modes | one `Full` route calculation |
+| Target semantics | `target_output_amount` triggers `InsufficientOutput` → binary downgrade search | `min_output_amount` is a minimum-out threshold only; no downgrade |
+| Profit search | ternary search when net margin is below threshold | none (`incentive_factor` not used) |
+| Second leg | `profit_to_native` (surplus → wrapped native) | none |
+| Split trigger | USD value of target / surplus / mid target >= threshold | `use_split` override, or input amount USD value >= threshold |
+| `minAmountOut` | fixed 0 (enforced by liquidation contract) | caller supplies `min_output_amount` |
+| `deadline` | `now + 900s` | caller supplies Unix seconds |
+| Same-asset input/output | `SplitResult::identity` inside Step 1 | empty-step `SwapRoute`, `amount_out = input_amount`, gas 0 |
+| Result | `AggregatedSwapRoutes` + downgrade info | single `SwapRoute` + simulated output + gas |
+
+`calculate_swap` still records the same `RouteTimingStats` and emits the per-call `route_timing ... kind=swap` tracing event; there is no separate `calculate_swap_with_timing` method.
+
+## 9. Building `SwapRoute`
 
 `build_swap_routes` converts the two `SplitResult`s:
 
@@ -329,9 +360,10 @@ Search space is `[target / 100, target]` of the current (possibly already downgr
 4. `pool` is the protocol's execution pool address (`execution_pool_address()`, which differs from the state-space key for virtual sub-pool protocols such as Fermi).
 5. Native token placeholders are mapped to `wrapped_native` in `token_in` / `token_out`.
 6. `extraData` is protocol-specific (see [`contracts.md`](contracts.md#4-swaproute--dexrouter-abi)).
-7. `min_amount_out = 0`; liquidation contracts enforce repayment checks separately.
+7. `min_amount_out = 0` for the liquidation entry (`build`); the generic swap entry uses `build_with_min_out` with the caller's `min_output_amount`.
+8. `minAmountOut = 0`; liquidation contracts enforce repayment checks separately.
 
-## 9. Timing instrumentation
+## 10. Timing instrumentation
 
 Every calculation can be profiled with `RouteTimingStats` (see [`design.md`](design.md#9-observability)):
 

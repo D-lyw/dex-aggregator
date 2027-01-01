@@ -68,7 +68,8 @@ flowchart TB
 | `types.rs` | `Protocol`, `TokenPair`, `AddressNormalizer`, `RouteError`, gas models, `CurvePoolType` / `BalancerPoolType` and protocol-specific config structs |
 | `path_finder.rs` | `DirectPoolFinder`: 1-hop, bridge (2-hop), 3-hop and ERC4626-expanded leg enumeration; swap hop construction |
 | `topology_cache.rs` | Instance-scoped bounded LRU cache for `discover_paths` results |
-| `aggregator.rs` | `DexAggregator` runtime: startup, state snapshots, path discovery, path evaluation, split orchestration, liquidation two-step routing, binary/ternary downgrade search, public API |
+| `aggregator.rs` | `DexAggregator` runtime: startup, state snapshots, path discovery, path evaluation, split orchestration, liquidation two-step routing, binary/ternary downgrade search, public liquidation API |
+| `swap.rs` | Generic exact-in swap entry point (`SwapCalculator` implementation): snapshot for the swap pair, single `Full` route calculation, optional split, `min_output_amount` validation; reuses the same core as liquidation Step 1 |
 | `split_optimizer.rs` | `SplitOptimizer`: shared-marginal greedy allocation with shared-pool accounting |
 | `swap_route_builder.rs` | Converts `SplitResult` into Solidity-compatible `SwapRoute` / `SwapStep` with protocol-specific `extraData` |
 | `interface.rs` | Public request/response types and `RouteCalculator` trait |
@@ -171,6 +172,8 @@ Why topology can be cached: `discover_paths` reads only `PoolIndex` (normalizer,
 | `RouteCalculator::calculate_routes` | Single request, returns `RouteOptimizationResult` |
 | `RouteCalculator::batch_calculate_routes` | Parallel batch requests sharing one state snapshot and one pricing snapshot |
 | `RouteCalculator::replay_cached_routes` | Simulate an existing `AggregatedSwapRoutes` against fresh AMM state |
+| `SwapCalculator::calculate_swap` | Generic exact-in swap: one `SwapRoute`, caller-supplied `min_output_amount` and `deadline`, no liquidation downgrade/profit phases |
+| `SwapCalculator::batch_calculate_swaps` | Parallel batch of generic swaps sharing one state snapshot and one pricing snapshot |
 | `DexAggregator::calculate_routes_with_timing` | Same as `calculate_routes`, additionally returns `RouteTimingSnapshot` |
 | `DexAggregator::compute_route` / `compute_liquidation_route` | Synchronous lower-level route entry points for callers with their own snapshot |
 | `DexAggregator::discover_paths` / `evaluate_paths` / `simulate_path_internal` | Inspection / testing helpers |

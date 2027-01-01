@@ -58,6 +58,22 @@ impl SwapRouteBuilder {
         }
     }
 
+    /// 构建带有调用方指定 `min_amount_out` 的 `SwapRoute`。
+    ///
+    /// 清算入口沿用 `build`（minAmountOut=0，由清算合约校验）；
+    /// 通用 swap 入口使用本方法写入调用方的滑点保护值。
+    pub fn build_with_min_out(
+        &self,
+        split_result: SplitResult,
+        recipient: Address,
+        deadline: u64,
+        min_amount_out: U256,
+    ) -> SwapRoute {
+        let mut route = self.build(split_result, recipient, deadline);
+        route.min_amount_out = min_amount_out;
+        route
+    }
+
     /// 为单个分配构建 SwapStep 列表
     fn build_allocation_steps(
         &self,
@@ -298,6 +314,18 @@ mod tests {
     };
     use alloy::primitives::address;
     use std::sync::Arc;
+
+    #[test]
+    fn build_with_min_out_sets_min_amount_out() {
+        let builder = SwapRouteBuilder::new(address!("c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"));
+        let route = builder.build_with_min_out(
+            SplitResult::empty(),
+            address!("00000000000000000000000000000000000000aa"),
+            1_700_000_000,
+            U256::from(12_345u64),
+        );
+        assert_eq!(route.min_amount_out, U256::from(12_345u64));
+    }
 
     #[test]
     fn fermi_step_uses_router_and_empty_extra_data() {

@@ -185,6 +185,61 @@ pub struct RouteBatchRequest {
     pub pricing: Arc<RoutePricingSnapshot>,
 }
 
+// ==================== 通用 Swap 接口 ====================
+
+/// 通用 exact-in swap 请求（与清算语义解耦）。
+///
+/// - `input_amount` 为输入资产数量（最小单位）。
+/// - `min_output_amount` 写入 `SwapRoute.min_amount_out`，并在计算后校验；
+///   低于该值时返回 `RouteError::InsufficientOutput`。
+/// - `deadline` 为 Unix 时间戳（秒），直接写入 `SwapRoute.deadline`。
+/// - `use_split = None` 时按输入金额 USD 价值与实例 `split_routing_threshold_usd` 判断。
+#[derive(Debug, Clone)]
+pub struct SwapRequest {
+    pub input_asset: Address,
+    pub output_asset: Address,
+    pub input_amount: U256,
+    pub min_output_amount: U256,
+    pub recipient: Address,
+    pub deadline: u64,
+    pub use_split: Option<bool>,
+}
+
+#[derive(Debug, Clone)]
+pub struct SwapCalculationRequest {
+    pub swap: SwapRequest,
+    pub pricing: RoutePricingContext,
+}
+
+#[derive(Debug, Clone)]
+pub struct SwapBatchRequest {
+    pub swaps: Vec<SwapRequest>,
+    pub pricing: Arc<RoutePricingSnapshot>,
+}
+
+/// 通用 swap 结果（单条路由，不含 profit_to_native / downgrade 字段）。
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SwapResult {
+    pub route: SwapRoute,
+    /// 模拟得到的输出资产数量（最小单位）
+    pub amount_out: U256,
+    /// 路由预估 gas（各 split 步骤 gas 之和）
+    pub estimated_gas: u64,
+}
+
+/// 通用 swap 计算器 trait。
+#[async_trait]
+pub trait SwapCalculator: Send + Sync {
+    /// 计算单条 exact-in swap 路由。
+    async fn calculate_swap(&self, request: SwapCalculationRequest) -> anyhow::Result<SwapResult>;
+
+    /// 批量计算 swap 路由（共享同一状态快照与定价快照）。
+    async fn batch_calculate_swaps(
+        &self,
+        request: SwapBatchRequest,
+    ) -> Vec<anyhow::Result<SwapResult>>;
+}
+
 /// 路由计算器 trait
 ///
 /// 用于抽象 DexAggregator 的路由计算功能，支持 trait object。

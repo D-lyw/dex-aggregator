@@ -7,6 +7,7 @@ pub mod path_finder;
 pub mod pool_index;
 pub mod pricing;
 pub mod split_optimizer;
+pub mod swap;
 pub mod swap_route_builder;
 pub mod timing;
 pub mod topology_cache;
@@ -17,7 +18,8 @@ pub use amm_builder::{build_amm_from_pool_info, build_amms_from_pool_index};
 pub use config::{AmmSyncIntervals, DexAggregatorConfig};
 pub use interface::{
     AggregatedSwapRoutes, OutputDowngradeInfo, RouteBatchRequest, RouteCalculationRequest,
-    RouteCalculator, RouteOptimizationResult, RouteRequest, SwapRoute, SwapStep,
+    RouteCalculator, RouteOptimizationResult, RouteRequest, SwapBatchRequest,
+    SwapCalculationRequest, SwapCalculator, SwapRequest, SwapResult, SwapRoute, SwapStep,
 };
 pub use notifier::{DexAggregatorNotifier, NoopDexAggregatorNotifier};
 pub use path_finder::{DirectPoolFinder, SwapPath};

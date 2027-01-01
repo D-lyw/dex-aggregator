@@ -1,11 +1,12 @@
 use alloy::network::Ethereum;
 use alloy::primitives::{address, Address, Bytes, U256};
 use alloy::providers::{Provider, ProviderBuilder, WsConnect};
-use anyhow::{Context, Result};
+use anyhow::{bail, Context, Result};
 use clap::Parser;
 use dex_aggregator::{
-    AmmSyncIntervals, DexAggregator, DexAggregatorConfig, RouteCalculationRequest,
-    RoutePricingContext, RouteRequest, RouteTimingSnapshot, SwapRoute, SwapStep,
+    AmmSyncIntervals, DexAggregator, DexAggregatorConfig, RouteCalculationRequest, RouteCalculator,
+    RouteError, RoutePricingContext, RouteRequest, RouteTimingSnapshot, SwapBatchRequest,
+    SwapCalculationRequest, SwapCalculator, SwapRequest, SwapRoute, SwapStep,
 };
 use rust_decimal::Decimal;
 use serde::Serialize;
@@ -13,6 +14,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::PathBuf;
 use std::str::FromStr;
+use std::sync::Arc;
 use std::time::Instant;
 use tracing::info;
 
@@ -64,6 +66,10 @@ struct Args {
     /// 计时前先对全部场景交易对执行一次 discover_paths，预热拓扑缓存
     #[arg(long, default_value_t = false)]
     warmup_cache: bool,
+
+    /// 运行通用 swap 入口的冒烟校验（SwapCalculator 单笔/批量、minAmountOut、与清算 Step1 对照）
+    #[arg(long, default_value_t = false)]
+    swap_smoke: bool,
 }
 
 #[derive(Serialize)]
@@ -822,6 +828,184 @@ async fn main() -> Result<()> {
                 });
             }
         }
+    }
+
+    if args.swap_smoke {
+        info!("running generic swap smoke checks...");
+        let deadline = 2_000_000_000u64;
+        let pricing = RoutePricingContext {
+            gas_price_wei: U256::from(1_000_000_000u64),
+            native_token_price_usd: token_price_usd(WETH),
+            input_token_price_usd: token_price_usd(WETH),
+            output_token_price_usd: token_price_usd(USDC),
+        };
+
+        // 1) Small WETH -> USDC swap, caller min_output_amount and deadline written to route.
+        let weth_in = amount_units_to_u256(10.0, 18);
+        let min_out = U256::from(1u64);
+        let swap_req = SwapRequest {
+            input_asset: WETH,
+            output_asset: USDC,
+            input_amount: weth_in,
+            min_output_amount: min_out,
+            recipient: Address::ZERO,
+            deadline,
+            use_split: None,
+        };
+        let swap_result = dex_aggregator
+            .calculate_swap(SwapCalculationRequest {
+                swap: swap_req.clone(),
+                pricing,
+            })
+            .await?;
+        if swap_result.route.steps.is_empty() || swap_result.amount_out == U256::ZERO {
+            bail!("swap smoke: empty route for WETH -> USDC");
+        }
+        if swap_result.route.min_amount_out != min_out {
+            bail!(
+                "swap smoke: min_amount_out mismatch {} != {}",
+                swap_result.route.min_amount_out,
+                min_out
+            );
+        }
+        if swap_result.route.deadline != U256::from(deadline) {
+            bail!(
+                "swap smoke: deadline mismatch {} != {}",
+                swap_result.route.deadline,
+                deadline
+            );
+        }
+
+        // Cross-check against liquidation Step 1 with the same input and split disabled.
+        let liq_result = dex_aggregator
+            .calculate_routes(RouteCalculationRequest {
+                route: RouteRequest {
+                    input_asset: WETH,
+                    output_asset: USDC,
+                    input_amount: weth_in,
+                    target_output_amount: U256::ZERO,
+                    recipient: Address::ZERO,
+                    incentive_factor: Decimal::from_str("1.0")?,
+                },
+                pricing,
+            })
+            .await?;
+        let liq_route = &liq_result.routes.input_to_output;
+        if liq_route.steps.len() != swap_result.route.steps.len() {
+            bail!(
+                "swap smoke: step count differs from liquidation Step 1 ({} vs {})",
+                swap_result.route.steps.len(),
+                liq_route.steps.len()
+            );
+        }
+        for (idx, (a, b)) in swap_result
+            .route
+            .steps
+            .iter()
+            .zip(liq_route.steps.iter())
+            .enumerate()
+        {
+            if a.protocol_id != b.protocol_id
+                || a.pool != b.pool
+                || a.token_in != b.token_in
+                || a.token_out != b.token_out
+                || a.amount_in != b.amount_in
+                || a.extra_data != b.extra_data
+            {
+                bail!("swap smoke: step {} differs from liquidation Step 1", idx);
+            }
+        }
+        if liq_result.routes.simulated_amount_out != swap_result.amount_out {
+            bail!(
+                "swap smoke: amount_out differs from liquidation Step 1 ({} vs {})",
+                swap_result.amount_out,
+                liq_result.routes.simulated_amount_out
+            );
+        }
+        info!(
+            "  swap smoke WETH->USDC ok: amount_out={}, steps={}, splits={}, gas={}",
+            swap_result.amount_out,
+            swap_result.route.steps.len(),
+            swap_result.route.split_count,
+            swap_result.estimated_gas
+        );
+
+        // 2) Unreachable min_output_amount must return InsufficientOutput.
+        let mut impossible = swap_req.clone();
+        impossible.min_output_amount = U256::from(u128::MAX) * U256::from(1_000_000u64);
+        let err = dex_aggregator
+            .calculate_swap(SwapCalculationRequest {
+                swap: impossible,
+                pricing,
+            })
+            .await
+            .expect_err("swap smoke: impossible min_out should fail");
+        if !matches!(
+            err.downcast_ref::<RouteError>(),
+            Some(RouteError::InsufficientOutput { .. })
+        ) {
+            bail!("swap smoke: expected InsufficientOutput, got: {err:#}");
+        }
+
+        // 3) Same-asset swap returns an empty route with amount_out == input_amount.
+        let same_amount = amount_units_to_u256(1_000.0, 6);
+        let same_result = dex_aggregator
+            .calculate_swap(SwapCalculationRequest {
+                swap: SwapRequest {
+                    input_asset: USDC,
+                    output_asset: USDC,
+                    input_amount: same_amount,
+                    min_output_amount: same_amount,
+                    recipient: Address::ZERO,
+                    deadline,
+                    use_split: Some(false),
+                },
+                pricing: RoutePricingContext {
+                    input_token_price_usd: token_price_usd(USDC),
+                    output_token_price_usd: token_price_usd(USDC),
+                    ..pricing
+                },
+            })
+            .await?;
+        if !same_result.route.steps.is_empty() || same_result.amount_out != same_amount {
+            bail!("swap smoke: same-asset route unexpected");
+        }
+
+        // 4) Batch entry with one valid swap and one same-asset swap.
+        let batch_results = dex_aggregator
+            .batch_calculate_swaps(SwapBatchRequest {
+                swaps: vec![
+                    swap_req.clone(),
+                    SwapRequest {
+                        input_asset: USDC,
+                        output_asset: USDC,
+                        input_amount: same_amount,
+                        min_output_amount: same_amount,
+                        recipient: Address::ZERO,
+                        deadline,
+                        use_split: Some(false),
+                    },
+                ],
+                pricing: Arc::new(dex_aggregator::RoutePricingSnapshot {
+                    gas_price_wei: pricing.gas_price_wei,
+                    native_token_price_usd: pricing.native_token_price_usd,
+                    token_prices_usd: Arc::new(
+                        [
+                            (WETH, token_price_usd(WETH)),
+                            (USDC, token_price_usd(USDC)),
+                            (USDT, token_price_usd(USDT)),
+                        ]
+                        .into_iter()
+                        .collect(),
+                    ),
+                }),
+            })
+            .await;
+        if batch_results.len() != 2 || batch_results.iter().any(|r| r.is_err()) {
+            bail!("swap smoke: batch calculation failed");
+        }
+
+        info!("generic swap smoke checks passed");
     }
 
     let successful: Vec<RouteTimingMetric> = timing_metrics

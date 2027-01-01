@@ -83,6 +83,7 @@ Useful options:
 | `--output <path>` | Route vector output path |
 | `--timing-report <path>` | Timing report path; default is `timing_report.json` next to `--output` |
 | `--warmup-cache` | Before the timed loop, run `discover_paths` (2-hop and 3-hop) for every scenario pair; models a steady-state process with a hot topology cache |
+| `--swap-smoke` | Run generic `SwapCalculator` smoke checks: route generation, `minAmountOut` / `deadline` fields, insufficient-output error, same-asset swap, batch entry, and Step-1 equivalence with the liquidation entry |
 
 Vector fields:
 

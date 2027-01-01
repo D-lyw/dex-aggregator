@@ -37,7 +37,7 @@ These invariants are load-bearing correctness properties. Any optimization that 
 | Error sentinel | `-1.0` represents failed profit estimate in ternary points | Profit is otherwise non-negative, so distinguishable | Readability/robustness concern only |
 | Snapshot fallback | Missing pools → full `state_guard.clone()` | Correct but slower; silently falls back | Observability gap (warn/counter could be added) |
 | Topology cache | Assumes `PoolIndex` is immutable after startup | Safe today (no reload path); future hot-reload must add index epoch invalidation | Verified in `design.md`; cache key includes normalized pair and `include_3hop` |
-| Tie determinism | `filtered_by_addresses` iterates `HashMap` values before a stable sort on `(priority, liquidity_usd)` | Equal-key pool ties can follow index-build iteration order; sorting at load is already stable for file-order loads | Candidate ordering should gain an address tie-breaker if strict cross-run byte identity is required |
+| Tie determinism | Pair buckets sort by `(priority, liquidity_usd desc, pool address asc)` | Address tie-break makes equal priority/liquidity ordering independent of `HashMap` iteration order | Implemented (`sort_pools_by_priority_and_liquidity`); unit-tested for tied pools |
 
 ## 3. Performance baseline
 
@@ -90,8 +90,7 @@ Add an oracle harness that runs the same requests twice on one snapshot: default
 2. **Upper-bound pruning for 3-hop candidates**: compute a fee-adjusted marginal-price product upper bound before probe simulation; prune paths whose upper bound cannot beat the current best. Must prove bounds and falls back for non-CFMM pools.
 3. **Closed-form / interpolation search for binary**: for pure constant-product paths, output is a fractional function of input; a closed-form inverse or secant interpolation can tighten bounds and cut 8 rounds to ~3–5, with final `Full` verification.
 4. **Parameterization (`SearchTuning`)**: move hard-coded constants (`max_full_sim = 10`, candidate caps, chunk schedule, binary rounds, ternary limits, tolerance) into a configurable defaults-preserving struct to support oracle/reference runs.
-5. **Deterministic tie-break**: add an address tie-breaker to pool sorting inside pair buckets if strict cross-process reproducibility of route vectors is needed.
-6. **State freshness metrics**: expose snapshot block / state sync lag per request (local-state staleness is an accuracy ceiling independent of routing heuristics).
+5. **State freshness metrics**: expose snapshot block / state sync lag per request (local-state staleness is an accuracy ceiling independent of routing heuristics).
 
 ### Non-goals
 

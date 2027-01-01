@@ -504,6 +504,9 @@ fn sort_pools_by_priority_and_liquidity(
                         .unwrap_or(0.0)
                         .total_cmp(&a.liquidity_usd.unwrap_or(0.0))
                 })
+                // 优先级与流动性并列时按池地址升序兜底，避免依赖 HashMap 遍历顺序，
+                // 保证截断（每腿取前 N 池）与候选路径顺序跨进程确定。
+                .then_with(|| a.address.cmp(&b.address))
         });
     }
 }
@@ -1708,5 +1711,48 @@ mod tests {
         assert_eq!(cfg.base_asset, weth);
         assert_eq!(cfg.quote_asset, usdc);
         assert!(pool.supports_swap(usdc, weth));
+    }
+
+    #[test]
+    fn test_pool_sort_breaks_ties_by_address() {
+        use crate::types::TokenPair;
+
+        let weth = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2";
+        let usdc = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
+        let make_pool = |addr: &str| {
+            let json = format!(
+                r#"{{"pool_type":"standard","address":"{addr}","dex_type":"uniswap_v3","factory":"0x1F98431c8aD98523631AE4a59f267346ea31F984","fee_tier":3000,"token0":"{usdc}","token1":"{weth}"}}"#
+            );
+            Arc::new(parse_pool_json(&json).unwrap())
+        };
+
+        // 同协议、同优先级、同流动性（均缺失）的池子，以逆序插入。
+        let addrs = [
+            "0x0000000000000000000000000000000000000003",
+            "0x0000000000000000000000000000000000000002",
+            "0x0000000000000000000000000000000000000001",
+        ];
+        let pools: Vec<Arc<PoolInfo>> = addrs.iter().map(|a| make_pool(a)).collect();
+        let mut map = HashMap::new();
+        map.insert(
+            TokenPair::new(
+                Address::from_str(usdc).unwrap(),
+                Address::from_str(weth).unwrap(),
+            ),
+            pools,
+        );
+
+        sort_pools_by_priority_and_liquidity(&mut map);
+
+        let sorted = map.values().next().unwrap();
+        let got: Vec<Address> = sorted.iter().map(|p| p.address).collect();
+        assert_eq!(
+            got,
+            vec![
+                Address::from_str("0x0000000000000000000000000000000000000001").unwrap(),
+                Address::from_str("0x0000000000000000000000000000000000000002").unwrap(),
+                Address::from_str("0x0000000000000000000000000000000000000003").unwrap(),
+            ]
+        );
     }
 }

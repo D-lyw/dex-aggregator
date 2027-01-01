@@ -558,45 +558,6 @@ impl BalancerPoolType {
     }
 }
 
-/// Swap 步骤（对应 DexRouter.SwapStep）
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SwapStep {
-    pub protocol_id: u8,
-    pub pool: Address,
-    pub token_in: Address,
-    pub token_out: Address,
-    pub amount_in: U256,
-    pub extra_data: alloy::primitives::Bytes,
-}
-
-/// Swap 路由（对应 DexRouter.SwapRoute）
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SwapRoute {
-    pub steps: Vec<SwapStep>,
-    pub min_amount_out: U256,
-    pub recipient: Address,
-    pub deadline: u64,
-}
-
-impl SwapRoute {
-    /// 创建空路由
-    pub fn empty(recipient: Address) -> Self {
-        Self {
-            steps: Vec::new(),
-            min_amount_out: U256::ZERO,
-            recipient,
-            deadline: u64::MAX,
-        }
-    }
-
-    /// 检查路由是否为空
-    pub fn is_empty(&self) -> bool {
-        self.steps.is_empty()
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -12,7 +12,7 @@
 //! （如 Metric 的 `PriceProviderFailed(FeedStalled())`）。
 //!
 //! 与 AAVE 原版一致的保障步骤：
-//! 1. 等 chain head == amms `processed_head` 后再取 `target_block = processed_head + 1`；
+//! 1. 等 chain head == quoter `processed_head` 后再取 `target_block = processed_head + 1`；
 //! 2. 导出 Titan stateDiff 覆盖的所有 `(account, slot)`，并强制 `target_timestamp`
 //!    为 `1606824023 + 12 * slot`；
 //! 3. 把同一份快照重新应用到本地 StateSpace，再按快照对齐 Metric oracle 读数
@@ -22,24 +22,24 @@
 use alloy::network::Ethereum;
 use alloy::primitives::{Address, B256, U256};
 use alloy::providers::{Provider, ProviderBuilder, WsConnect};
-use amms::amms::amm::AMM;
-use amms::amms::bopamm_prop::titan::apply_titan_snapshot as apply_bopamm_titan_snapshot;
-use amms::amms::fermi_prop::titan::apply_titan_snapshot as apply_fermi_titan_snapshot;
-use amms::amms::goliath_prop::titan::apply_titan_snapshot as apply_goliath_titan_snapshot;
-use amms::amms::jolt_prop::titan::apply_titan_snapshot as apply_jolt_titan_snapshot;
-use amms::amms::kipseli_prop::titan::apply_titan_snapshot as apply_kipseli_titan_snapshot;
-use amms::amms::metric_prop::titan::apply_titan_snapshot as apply_metric_titan_snapshot;
-use amms::amms::metric_prop::types::{
+use quoter::dispatch::amm::AMM;
+use quoter::propamms::bopamm_prop::titan::apply_titan_snapshot as apply_bopamm_titan_snapshot;
+use quoter::propamms::fermi_prop::titan::apply_titan_snapshot as apply_fermi_titan_snapshot;
+use quoter::propamms::goliath_prop::titan::apply_titan_snapshot as apply_goliath_titan_snapshot;
+use quoter::propamms::jolt_prop::titan::apply_titan_snapshot as apply_jolt_titan_snapshot;
+use quoter::propamms::kipseli_prop::titan::apply_titan_snapshot as apply_kipseli_titan_snapshot;
+use quoter::propamms::metric_prop::titan::apply_titan_snapshot as apply_metric_titan_snapshot;
+use quoter::propamms::metric_prop::types::{
     metric_compressed_oracle_slot, metric_pyth_oracle_data_slot, MetricOracleFamily,
 };
-use amms::amms::metric_prop::MetricPropPool;
-use amms::amms::stelaxis_prop::titan::apply_titan_snapshot as apply_stelaxis_titan_snapshot;
-use amms::amms::taurusfi_prop::titan::apply_titan_snapshot as apply_taurusfi_titan_snapshot;
-use amms::amms::tempest_prop::titan::apply_titan_snapshot as apply_tempest_titan_snapshot;
-use amms::state_space::titan_stream::{
+use quoter::propamms::metric_prop::MetricPropPool;
+use quoter::propamms::stelaxis_prop::titan::apply_titan_snapshot as apply_stelaxis_titan_snapshot;
+use quoter::propamms::taurusfi_prop::titan::apply_titan_snapshot as apply_taurusfi_titan_snapshot;
+use quoter::propamms::tempest_prop::titan::apply_titan_snapshot as apply_tempest_titan_snapshot;
+use quoter::state_space::titan_stream::{
     fetch_overrides_snapshot, TitanOverridesSnapshot, TitanPammStreamConfig,
 };
-use amms::state_space::StateSpaceBuilder;
+use quoter::state_space::StateSpaceBuilder;
 use anyhow::{Context, Result};
 use clap::Parser;
 use dex_aggregator::amm_builder::build_amms_from_pool_index;
@@ -597,9 +597,9 @@ async fn main() -> Result<()> {
     // 几十 bps 偏差）。使用 WebSocket RPC 即可。
     if snapshot_block != processed_head {
         anyhow::bail!(
-            "chain head ({snapshot_block}) and amms processed_head ({processed_head}) did not converge after 60s; \
+            "chain head ({snapshot_block}) and quoter processed_head ({processed_head}) did not converge after 60s; \
              the RPC endpoint likely does not support eth_subscribe (HTTP-only?); use a WebSocket RPC (--rpc-url wss://...) \
-             so amms realtime_head can track the chain head"
+             so quoter realtime_head can track the chain head"
         );
     }
     let mut target_block = processed_head.saturating_add(1);

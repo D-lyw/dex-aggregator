@@ -20,7 +20,7 @@ use crate::types::{amount_to_usd, RouteError};
 use alloy::network::Network;
 use alloy::primitives::U256;
 use alloy::providers::Provider;
-use amms::state_space::StateSpace;
+use quoter::state_space::StateSpace;
 use async_trait::async_trait;
 use std::time::Instant;
 

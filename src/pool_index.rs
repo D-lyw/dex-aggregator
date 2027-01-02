@@ -84,7 +84,7 @@ pub struct FermiPoolConfig {
 ///
 /// `address` / `virtual_address` 是 StateSpace 使用的虚拟子池 key；链上执行时必须
 /// 使用 `router`（venue）。`base_asset` / `quote_asset` 是 oracle 的 pair 方向
-/// （对应 amms `token0` / `token1`），不能使用排序后的 token 替代。
+/// （对应 quoter `token0` / `token1`），不能使用排序后的 token 替代。
 #[derive(Clone, Debug)]
 pub struct StelaxisPoolConfig {
     pub oracle: Address,
@@ -98,7 +98,7 @@ pub struct StelaxisPoolConfig {
 ///
 /// `address` / `virtual_address` 是 StateSpace 使用的虚拟子池 key；链上执行时必须
 /// 使用 `venue`。Tempest 的 `TempestPropPool::new` 会把 token 按地址排序，
-/// `base_asset` / `quote_asset` 提供 pair 语义，lane 编号由 amms 在初始化时链上解析。
+/// `base_asset` / `quote_asset` 提供 pair 语义，lane 编号由 quoter 在初始化时链上解析。
 #[derive(Clone, Debug)]
 pub struct TempestPoolConfig {
     pub venue: Address,
@@ -114,7 +114,7 @@ pub struct TempestPoolConfig {
 ///
 /// `address` 是 StateSpace 使用的虚拟子池 key；链上执行必须使用 `venue`
 /// （KipseliPropAMMWrapper）。`base_asset` / `quote_asset` 是 poolindex 给出的
-/// 语义方向，amms 的 `KipseliPropPool::new` 会按地址排序并内部推导 chunk index。
+/// 语义方向，quoter 的 `KipseliPropPool::new` 会按地址排序并内部推导 chunk index。
 #[derive(Clone, Debug)]
 pub struct KipseliPoolConfig {
     pub venue: Address,
@@ -141,13 +141,13 @@ pub struct BopAmmPoolConfig {
     pub venue: Address,
 }
 
-/// Jolt PropAMM 配置。执行入口是 venue；base/quote 由 amms 按 token 排序内部推导。
+/// Jolt PropAMM 配置。执行入口是 venue；base/quote 由 quoter 按 token 排序内部推导。
 #[derive(Clone, Debug)]
 pub struct JoltPoolConfig {
     pub venue: Address,
 }
 
-/// TaurusFi PropAMM 配置。执行入口是 venue；getPool 方向由 amms init 链上校正。
+/// TaurusFi PropAMM 配置。执行入口是 venue；getPool 方向由 quoter init 链上校正。
 #[derive(Clone, Debug)]
 pub struct TaurusFiPoolConfig {
     pub venue: Address,
@@ -912,7 +912,7 @@ fn parse_pool_json_with_normalizer(
 
     // Compute the final address for StateSpace lookup
     // For UniswapV4 and Ekubo, we need to use pool_id[0..20] as virtual address
-    // to match amms-rs address() implementation
+    // to match quoter-rs address() implementation
     let final_address = match protocol {
         Protocol::UniswapV4 => {
             // UniswapV4: pool_id = keccak256(abi.encode(PoolKey))
@@ -986,7 +986,7 @@ fn parse_pool_json_with_normalizer(
         }
         Protocol::FermiProp => {
             // Fermi 的 address 是 poolindex 生成的虚拟子池地址（StateSpace key），
-            // 必须与 amms 的 virtual_address 一致；链上执行地址由
+            // 必须与 quoter 的 virtual_address 一致；链上执行地址由
             // `execution_pool_address()` 返回 config.router。
             address
         }
@@ -1012,7 +1012,7 @@ fn parse_pool_json_with_normalizer(
         }
         Protocol::BopAmmProp | Protocol::JoltProp | Protocol::TaurusFiProp => {
             // 三者 address 都是 poolindex 生成的虚拟子池地址（StateSpace key）；
-            // 链上执行使用 config.venue，与 amms 虚拟地址约定一致。
+            // 链上执行使用 config.venue，与 quoter 虚拟地址约定一致。
             address
         }
         // All other protocols use the standard pool contract address

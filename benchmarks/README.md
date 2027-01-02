@@ -63,7 +63,7 @@ Each run creates `benchmarks/results/<name>/` containing:
 The RPC URL is never written to metadata or committed. Note that AMM state sync
 takes several minutes; the reported `duration_ms` values measure the route
 calculation stage only (after startup sync, the startup warm-up wait
-`--startup-wait-secs` (default 10s, allowing the amms realtime subscription /
+`--startup-wait-secs` (default 10s, allowing the quoter realtime subscription /
 Titan pAMM stream to apply a snapshot) and optional topology warmup).
 
 ## Reporting

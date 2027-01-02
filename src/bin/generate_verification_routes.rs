@@ -83,7 +83,7 @@ struct Args {
     #[arg(long)]
     swap_quotes: Option<PathBuf>,
 
-    /// 初始化后等待 amms 实时同步（含 Titan pAMM 报价流）预热的秒数
+    /// 初始化后等待 quoter 实时同步（含 Titan pAMM 报价流）预热的秒数
     #[arg(long, default_value_t = 10)]
     startup_wait_secs: u64,
 }
@@ -761,7 +761,7 @@ async fn main() -> Result<()> {
     // 显式等待一小段时间再开始计算，避免首个 case 落在 stale quote 窗口。
     if args.startup_wait_secs > 0 {
         info!(
-            "waiting {}s for amms realtime subscription (Titan pAMM stream) warm-up...",
+            "waiting {}s for quoter realtime subscription (Titan pAMM stream) warm-up...",
             args.startup_wait_secs
         );
         tokio::time::sleep(Duration::from_secs(args.startup_wait_secs)).await;

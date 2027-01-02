@@ -1,36 +1,36 @@
 //! AMM 构建模块
 //!
-//! 从 PoolIndex 构建 amms-rs 的 AMM 实例。
+//! 从 PoolIndex 构建 quoter-rs 的 AMM 实例。
 
 use alloy::primitives::{aliases::I24, aliases::U24, Address, B256, U256};
-use amms::amms::aerodrome_slipstream::AerodromeSlipstreamPool;
-use amms::amms::aerodrome_v2::AerodromeV2Pool;
-use amms::amms::amm::AMM;
-use amms::amms::balancer_v2::{BalancerV2Pool, BalancerV2PoolType};
-use amms::amms::balancer_v3::{BalancerV3Pool, BalancerV3PoolType};
-use amms::amms::bopamm_prop::BopAmmPropPool;
-use amms::amms::curve_legacy::{CurveLegacyPool, CurveLegacyPoolType};
-use amms::amms::curve_ng::{CurveNGPool, CurveNGPoolType};
-use amms::amms::ekubo::{EkuboPool, EkuboPoolKey};
-use amms::amms::erc_4626::ERC4626Vault;
-use amms::amms::fermi_prop::FermiPropPool;
-use amms::amms::fluid_dex::FluidDexPool;
-use amms::amms::goliath_prop::GoliathPropPool;
-use amms::amms::jolt_prop::JoltPropPool;
-use amms::amms::kipseli_prop::KipseliPropPool;
-use amms::amms::metadex_basic::MetadexBasicPool;
-use amms::amms::metadex_slipstream_v3::MetadexSlipstreamV3Pool;
-use amms::amms::metric_prop::MetricPropPool;
-use amms::amms::pancake_v3::PancakeV3Pool;
-use amms::amms::rocketpool::{addresses as rocketpool_addresses, RocketPoolConverter};
-use amms::amms::sky::{SkyConverter, SkyConverterType};
-use amms::amms::stelaxis_prop::StelaxisPropPool;
-use amms::amms::sushi_v2::SushiV2Pool;
-use amms::amms::taurusfi_prop::TaurusFiPropPool;
-use amms::amms::tempest_prop::TempestPropPool;
-use amms::amms::uniswap_v2::UniswapV2Pool;
-use amms::amms::uniswap_v3::UniswapV3Pool;
-use amms::amms::uniswap_v4::{IPoolManager, UniswapV4Pool};
+use quoter::amms::aerodrome_slipstream::AerodromeSlipstreamPool;
+use quoter::amms::aerodrome_v2::AerodromeV2Pool;
+use quoter::dispatch::amm::AMM;
+use quoter::amms::balancer_v2::{BalancerV2Pool, BalancerV2PoolType};
+use quoter::amms::balancer_v3::{BalancerV3Pool, BalancerV3PoolType};
+use quoter::propamms::bopamm_prop::BopAmmPropPool;
+use quoter::amms::curve_legacy::{CurveLegacyPool, CurveLegacyPoolType};
+use quoter::amms::curve_ng::{CurveNGPool, CurveNGPoolType};
+use quoter::amms::ekubo::{EkuboPool, EkuboPoolKey};
+use quoter::amms::erc_4626::ERC4626Vault;
+use quoter::propamms::fermi_prop::FermiPropPool;
+use quoter::amms::fluid_dex::FluidDexPool;
+use quoter::propamms::goliath_prop::GoliathPropPool;
+use quoter::propamms::jolt_prop::JoltPropPool;
+use quoter::propamms::kipseli_prop::KipseliPropPool;
+use quoter::amms::metadex_basic::MetadexBasicPool;
+use quoter::amms::metadex_slipstream_v3::MetadexSlipstreamV3Pool;
+use quoter::propamms::metric_prop::MetricPropPool;
+use quoter::amms::pancake_v3::PancakeV3Pool;
+use quoter::amms::rocketpool::{addresses as rocketpool_addresses, RocketPoolConverter};
+use quoter::amms::sky::{SkyConverter, SkyConverterType};
+use quoter::propamms::stelaxis_prop::StelaxisPropPool;
+use quoter::amms::sushi_v2::SushiV2Pool;
+use quoter::propamms::taurusfi_prop::TaurusFiPropPool;
+use quoter::propamms::tempest_prop::TempestPropPool;
+use quoter::amms::uniswap_v2::UniswapV2Pool;
+use quoter::amms::uniswap_v3::UniswapV3Pool;
+use quoter::amms::uniswap_v4::{IPoolManager, UniswapV4Pool};
 use std::str::FromStr;
 use tracing::{info, warn};
 

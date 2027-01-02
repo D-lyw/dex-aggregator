@@ -1315,7 +1315,7 @@ async fn mainnet_fork_route_vectors_execute() -> Result<()> {
     let fork_block_override: Option<u64> = env::var("FORK_BLOCK")
         .ok()
         .and_then(|v| v.trim().parse().ok());
-    // 状态块：向量记录的 `snapshotBlock`（amms 同步/计算时刻的块，状态 = after N）。
+    // 状态块：向量记录的 `snapshotBlock`（quoter 同步/计算时刻的块，状态 = after N）。
     // PropAMM 的 Titan 报价针对 pending 块 N+1：执行时在 N 的状态上调 `blockOverrides`
     // 把区块上下文改成 N+1（number=N+1、time=titanTargetTimestamp），等价于 AAVE
     // Foundry 回放的 `vm.roll(target) + vm.warp(targetTimestamp)`，避免把 N+1 块内

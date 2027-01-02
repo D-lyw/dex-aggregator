@@ -12,7 +12,7 @@ categories = ["cryptography::cryptocurrencies", "finance"]
 
 [dependencies]
 alloy = { version = "=1.0.36", features = ["full"] }
-amms = { git = "https://github.com/D-lyw/amms-rs.git", branch = "main" }
+quoter = { git = "https://github.com/D-lyw/quoter-rs.git", branch = "main" }
 anyhow = "1.0"
 async-trait = "0.1"
 clap = { version = "4.5", features = ["derive", "env"] }

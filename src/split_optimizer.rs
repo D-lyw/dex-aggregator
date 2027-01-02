@@ -7,8 +7,8 @@
 use super::path_finder::SwapPath;
 use crate::timing::RouteTimingStats;
 use alloy::primitives::U256;
-use amms::amms::amm::AutomatedMarketMaker;
-use amms::state_space::StateSpace;
+use quoter::core::amm::AutomatedMarketMaker;
+use quoter::state_space::StateSpace;
 use rayon::prelude::*;
 use std::collections::{HashMap, HashSet};
 use tracing::{debug, warn};

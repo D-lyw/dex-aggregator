@@ -464,7 +464,7 @@ where
         eth_price_usd: f64,
         input_token_price_usd: f64,
         output_token_price_usd: f64,
-        state_guard: &amms::state_space::StateSpace,
+        state_guard: &quoter::state_space::StateSpace,
         timing: &RouteTimingStats,
     ) -> anyhow::Result<crate::interface::RouteOptimizationResult> {
         let mut current_req = request.clone();

@@ -819,33 +819,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "amms"
-version = "1.37.3"
-source = "git+https://github.com/D-lyw/amms-rs.git?branch=main#c0e1214b9f5c0d33c3eeb863075b450c9f0b002c"
-dependencies = [
- "alloy",
- "async-stream",
- "async-trait",
- "brotli",
- "chrono",
- "eyre",
- "futures",
- "itertools 0.14.0",
- "rayon",
- "reqwest",
- "rug",
- "ruint",
- "serde",
- "serde_json",
- "simd-json",
- "thiserror 1.0.69",
- "tokio",
- "tokio-tungstenite",
- "tracing",
- "uniswap_v3_math",
-]
-
-[[package]]
 name = "android_system_properties"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1714,12 +1687,12 @@ name = "dex-aggregator"
 version = "1.0.0"
 dependencies = [
  "alloy",
- "amms",
  "anyhow",
  "async-trait",
  "clap",
  "futures-util",
  "hex",
+ "quoter",
  "rayon",
  "rust_decimal",
  "serde",
@@ -3172,6 +3145,33 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1885c039570dc00dcb4ff087a89e185fd56bae234ddc7f056a945bf36467248d"
 dependencies = [
  "proc-macro2",
+]
+
+[[package]]
+name = "quoter"
+version = "2.0.0"
+source = "git+https://github.com/D-lyw/quoter-rs.git?branch=main#11836a4ae48f806c36716f88b83a5b0be439f453"
+dependencies = [
+ "alloy",
+ "async-stream",
+ "async-trait",
+ "brotli",
+ "chrono",
+ "eyre",
+ "futures",
+ "itertools 0.14.0",
+ "rayon",
+ "reqwest",
+ "rug",
+ "ruint",
+ "serde",
+ "serde_json",
+ "simd-json",
+ "thiserror 1.0.69",
+ "tokio",
+ "tokio-tungstenite",
+ "tracing",
+ "uniswap_v3_math",
 ]
 
 [[package]]

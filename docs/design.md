@@ -28,7 +28,7 @@ The crate deliberately owns only DEX routing:
 | Pool discovery and `PoolIndex` generation | Loading and indexing `PoolIndex` |
 | Liquidation / swap semantics (health factor, bonus, seized assets, repaid shares, swap sizing and slippage policy) | Mapping a neutral `RouteRequest` / `SwapRequest` to swap paths, amounts and steps |
 | Price feeds and gas oracle values (passed per request) | Converting USD/gas inputs into gas-adjusted path scores |
-| Pool state synchronization infrastructure (`amms` crate) | AMM instance construction, `StateSpaceManager` lifecycle, periodic sync configuration |
+| Pool state synchronization infrastructure (`quoter` crate) | AMM instance construction, `StateSpaceManager` lifecycle, periodic sync configuration |
 | Executor contract, calldata submission, MEV strategy | `SwapRoute` / `SwapStep` encoding, protocol ids, `extraData` |
 | Ensuring `PoolIndex` freshness and correctness | Ensuring topology discovery uses only active pools in the pruned index |
 
@@ -45,7 +45,7 @@ flowchart TB
     subgraph Crate["dex-aggregator"]
         CFG["DexAggregatorConfig"]
         PI["PoolIndex<br/>static graph + metadata"]
-        AMM["StateSpaceManager<br/>live AMM state via amms"]
+        AMM["StateSpaceManager<br/>live AMM state via quoter"]
         ROUTE["Route calculation<br/>discover -> evaluate -> split -> search"]
         SWAP["Swap calculation<br/>discover -> evaluate -> split"]
         OUT["AggregatedSwapRoutes<br/>SwapRoute x2"]
@@ -91,7 +91,7 @@ flowchart TB
 | `pricing.rs` | Request-time pricing context and batch pricing snapshot |
 | `notifier.rs` | Optional operational notifier trait (`NoopDexAggregatorNotifier` by default) |
 | `timing.rs` | Read-only timing counters and snapshots for profiling |
-| `amm_builder.rs` | Builds `amms` AMM instances from `PoolInfo` entries for each supported protocol |
+| `amm_builder.rs` | Builds `quoter` AMM instances from `PoolInfo` entries for each supported protocol |
 | `bin/verify_ethereum_routes.rs` | Live route-selection checks against an RPC |
 | `bin/generate_verification_routes.rs` | Scenario runner that emits fork-executable route vectors and timing reports (liquidation scenarios, plus optional `--swap-bench` / `--swap-quotes`) |
 | `bin/generate_propamm_verification_routes.rs` | PropAMM-only vector generator: waits for `processed_head == chain_head`, snapshots the Titan pending block (`titanTargetBlock` / `titanTargetTimestamp` / `titanStateDiff`), and emits executable PropAMM routes |
@@ -104,7 +104,7 @@ There are two fundamentally different kinds of state, and they must not be mixed
 | Layer | Source | Mutability | Used by |
 |---|---|---|---|
 | **Static topology** (`PoolIndex`) | NDJSON file | Immutable after `from_config` prunes it to active pools | `discover_paths`, ERC4626 expansion, bridge token lookup, pair sorting |
-| **Dynamic AMM state** (`StateSpace`) | RPC / `amms` syncing | Changed continuously by `StateSpaceManager` | `simulate_swap` during path evaluation, split optimization, and simulation |
+| **Dynamic AMM state** (`StateSpace`) | RPC / `quoter` syncing | Changed continuously by `StateSpaceManager` | `simulate_swap` during path evaluation, split optimization, and simulation |
 | **Request-scoped state** | `RouteRequest` / `SwapRequest`, pricing, per-request path cache | Lives for one calculation | One `calculate_routes` or `calculate_swap` call |
 | **Instance-scoped caches** | Discovered path lists, token decimals | Shared across requests on one `DexAggregator` | Topology reuse |
 

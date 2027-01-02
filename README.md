@@ -65,7 +65,7 @@ Both entries share discovery, evaluation, split optimization, and the 10 bps tol
 ## What this crate does
 
 - Loads an existing NDJSON `PoolIndex` and builds lookup indexes over pools, token pairs, and tokens.
-- Builds AMM instances from `PoolIndex` entries and synchronizes their state through the `amms` crate (`StateSpaceManager`).
+- Builds AMM instances from `PoolIndex` entries and synchronizes their state through the `quoter` crate (`StateSpaceManager`).
 - Discovers direct, bridge, 3-hop, and ERC4626-expanded swap paths from the static pool topology.
 - Evaluates candidate paths with probe simulations and full-amount simulations, with gas-aware ordering.
 - Optimizes split allocations across multiple paths using shared-pool marginal pricing.

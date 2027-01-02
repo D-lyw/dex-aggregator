@@ -83,7 +83,7 @@ Useful options:
 | `--output <path>` | Route vector output path |
 | `--timing-report <path>` | Timing report path; default is `timing_report.json` next to `--output` |
 | `--warmup-cache` | Before the timed loop, run `discover_paths` (2-hop and 3-hop) for every scenario pair; models a steady-state process with a hot topology cache |
-| `--startup-wait-secs <secs>` | Wait after aggregator initialization before routing/timing (default 10s). `DexAggregator::from_config` spawns the amms realtime subscription in the background; PropAMM venues quote from the Titan pAMM stream, which needs time to connect, apply a snapshot and advance the processed head, otherwise those pools are rejected as `stale quote` |
+| `--startup-wait-secs <secs>` | Wait after aggregator initialization before routing/timing (default 10s). `DexAggregator::from_config` spawns the quoter realtime subscription in the background; PropAMM venues quote from the Titan pAMM stream, which needs time to connect, apply a snapshot and advance the processed head, otherwise those pools are rejected as `stale quote` |
 | `--swap-smoke` | Run generic `SwapCalculator` smoke checks: route generation, `minAmountOut` / `deadline` fields, insufficient-output error, same-asset swap, batch entry, and Step-1 equivalence with the liquidation entry |
 | `--swap-bench` | Also run all scenarios through `calculate_swap` and append their timings to the timing report with `kind=swap` (used by `benchmarks/scripts/run_timing.sh`) |
 | `--swap-quotes <path>` | Write local exact-in swap quotes (amounts, gas, route steps) for external aggregator comparison; requires `--swap-bench` |
@@ -157,19 +157,19 @@ what the Aave project's generator did and exports the override with the routes:
 | `titanStateDiffCount` | Number of entries |
 
 The harness reads those fields automatically: it executes on the state block
-`snapshotBlock` (= amms `processed_head`, state after N) and uses the
+`snapshotBlock` (= quoter `processed_head`, state after N) and uses the
 `eth_call` `blockOverrides` argument to move the block context to the pending
 block (`number = titanTargetBlock`, `time = titanTargetTimestamp`), mirroring
 the Aave Foundry replay (`vm.roll(target) + vm.warp(targetTimestamp)`). It also
 merges `titanStateDiff` entries into the same `eth_call` stateOverride used for
 router funding. In `anvil` mode it applies the diffs via `anvil_setStorageAt`
 and advances the fork to the target timestamp. The generator re-applies the same
-snapshot to the local amms state and clears Metric oracle readings / Tempest
+snapshot to the local quoter state and clears Metric oracle readings / Tempest
 lanes not backed by that snapshot, so local quotes and replay share one
 consistent target block.
 
 The generator requires a WebSocket RPC (`--rpc-url wss://...` or
-`ETHEREUM_RPC_URL=wss://...`): it waits for amms `processed_head` to converge to
+`ETHEREUM_RPC_URL=wss://...`): it waits for quoter `processed_head` to converge to
 the chain head (`newHeads` tracking) and then quotes the pending block
 `processed_head + 1`. On HTTP-only endpoints `processed_head` never advances and
 the generator aborts instead of producing vectors with a stale local state.

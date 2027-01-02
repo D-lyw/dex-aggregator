@@ -1,10 +1,14 @@
 [package]
 name = "dex-aggregator"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 authors = ["D-lyw"]
-description = "Reusable local DEX route aggregator for liquidation systems"
+description = "Local DEX route aggregator for liquidation and atomic arbitrage"
 license = "MIT"
+readme = "README.md"
+repository = "https://github.com/D-lyw/dex-aggregator"
+keywords = ["dex", "aggregator", "ethereum", "defi", "swap-router"]
+categories = ["cryptography::cryptocurrencies", "finance"]
 
 [dependencies]
 alloy = { version = "=1.0.36", features = ["full"] }

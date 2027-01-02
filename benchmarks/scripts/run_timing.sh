@@ -39,7 +39,7 @@ OUT_DIR="$ROOT/benchmarks/results/$NAME"
 mkdir -p "$OUT_DIR"
 
 ARGS=(
-    --pool-index-path test-data/pool_index_1.json
+    --pool-index-path tests/fixtures/pool_index_1.json
     --output "$OUT_DIR/verification_routes.json"
     --timing-report "$OUT_DIR/timing_report.json"
     --swap-bench

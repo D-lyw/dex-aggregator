@@ -1,8 +1,7 @@
 set dotenv-load := true
 
-pool_index := "test-data/pool_index_1.json"
-routes := "test-data/verification_routes.json"
-contracts_env := "contracts/.env"
+pool_index := "tests/fixtures/pool_index_1.json"
+routes := "tests/fixtures/verification_routes.json"
 
 fmt:
     cargo fmt --all
@@ -16,9 +15,13 @@ test:
 verify-eth-routes:
     #!/usr/bin/env bash
     set -euo pipefail
-    source {{contracts_env}}
+    if [[ -z "${MAINNET_RPC_URL:-}" && -f .env ]]; then
+        set -a
+        source .env
+        set +a
+    fi
     if [[ -z "${MAINNET_RPC_URL:-}" ]]; then
-        echo "MAINNET_RPC_URL is required in {{contracts_env}}"
+        echo "MAINNET_RPC_URL is required (environment or repo-root .env)"
         exit 1
     fi
     RUST_LOG=info cargo run --bin verify_ethereum_routes -- --pool-index-path {{pool_index}} --rpc-url "$MAINNET_RPC_URL"
@@ -26,29 +29,49 @@ verify-eth-routes:
 generate-verification-routes:
     #!/usr/bin/env bash
     set -euo pipefail
-    source {{contracts_env}}
+    if [[ -z "${MAINNET_RPC_URL:-}" && -f .env ]]; then
+        set -a
+        source .env
+        set +a
+    fi
     if [[ -z "${MAINNET_RPC_URL:-}" ]]; then
-        echo "MAINNET_RPC_URL is required in {{contracts_env}}"
+        echo "MAINNET_RPC_URL is required (environment or repo-root .env)"
         exit 1
     fi
     RUST_LOG=info cargo run --bin generate_verification_routes -- --pool-index-path {{pool_index}} --output {{routes}} --rpc-url "$MAINNET_RPC_URL"
 
-forge-verify-routes:
+# PropAMM-only route vectors with Titan pending-block stateOverride exported
+# (run `ROUTES_JSON_PATH=<output> just fork-verify-routes` to replay with stateDiff)
+propamm-routes output="benchmarks/results/propamm_verification_routes.json":
     #!/usr/bin/env bash
     set -euo pipefail
-    cd contracts
-    if [[ ! -f .env ]]; then
-        echo "contracts/.env is required. Copy contracts/.env.example and set MAINNET_RPC_URL."
-        exit 1
+    if [[ -z "${MAINNET_RPC_URL:-}" && -f .env ]]; then
+        set -a
+        source .env
+        set +a
     fi
-    source .env
     if [[ -z "${MAINNET_RPC_URL:-}" ]]; then
-        echo "MAINNET_RPC_URL is required in contracts/.env"
+        echo "MAINNET_RPC_URL is required (environment or repo-root .env)"
         exit 1
     fi
-    forge test --match-contract DexRouterRouteVectorForkTest -vvv
+    RUST_LOG=info cargo run --bin generate_propamm_verification_routes -- --pool-index-path {{pool_index}} --output "{{output}}" --rpc-url "$MAINNET_RPC_URL"
 
-full-route-validation: fmt check test verify-eth-routes generate-verification-routes forge-verify-routes
+# Router execution check of generated SwapRoute vectors (direct eth_call + state override)
+fork-verify-routes:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ -z "${MAINNET_RPC_URL:-}" && -f .env ]]; then
+        set -a
+        source .env
+        set +a
+    fi
+    if [[ -z "${MAINNET_RPC_URL:-}" ]]; then
+        echo "MAINNET_RPC_URL is required (environment or repo-root .env)"
+        exit 1
+    fi
+    cargo test --test fork_route_execution -- --nocapture
+
+full-route-validation: fmt check test verify-eth-routes generate-verification-routes fork-verify-routes
 
 # End-to-end route timing benchmark (requires MAINNET_RPC_URL; default warm cache)
 bench-routes mode="warm":

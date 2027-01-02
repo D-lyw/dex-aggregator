@@ -575,7 +575,10 @@ mod tests {
 
     #[test]
     fn loads_all_stelaxis_pools_from_mainnet_pool_index() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/test-data/pool_index_1.json");
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/pool_index_1.json"
+        );
         let index = PoolIndex::load_from_ndjson(
             path,
             AddressNormalizer::new(
@@ -658,7 +661,10 @@ mod tests {
 
     #[test]
     fn loads_all_tempest_pools_from_mainnet_pool_index() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/test-data/pool_index_1.json");
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/pool_index_1.json"
+        );
         let index = PoolIndex::load_from_ndjson(
             path,
             AddressNormalizer::new(
@@ -749,7 +755,10 @@ mod tests {
 
     #[test]
     fn loads_all_kipseli_and_goliath_pools_from_mainnet_pool_index() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/test-data/pool_index_1.json");
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/pool_index_1.json"
+        );
         let index = PoolIndex::load_from_ndjson(
             path,
             AddressNormalizer::new(
@@ -797,7 +806,10 @@ mod tests {
 
     #[test]
     fn loads_all_new_propamm_pools_from_mainnet_pool_index() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/test-data/pool_index_1.json");
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/pool_index_1.json"
+        );
         let index = PoolIndex::load_from_ndjson(
             path,
             AddressNormalizer::new(

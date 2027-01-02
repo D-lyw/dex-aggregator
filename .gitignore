@@ -1,9 +1,5 @@
 /target
-/contracts/out
-/contracts/cache
-/contracts/broadcast
 /.env
-/contracts/.env
 *.log
 
 # Benchmark run outputs (keep baselines and .gitkeep)
@@ -11,3 +7,5 @@ benchmarks/results/*
 !benchmarks/results/.gitkeep
 benchmarks/comparison/results/*
 !benchmarks/comparison/results/.gitkeep
+
+.DS_Store

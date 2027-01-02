@@ -24,7 +24,7 @@ against these exact-in quotes.
 
    ```bash
    cargo run --release --bin generate_verification_routes -- \
-     --pool-index-path test-data/pool_index_1.json \
+     --pool-index-path tests/fixtures/pool_index_1.json \
      --output /tmp/routes.json \
      --timing-report /tmp/timing_report.json \
      --swap-bench \
@@ -122,7 +122,7 @@ per case.
   noise unless blocks are close; large differences should be re-checked from
   `blockNumber`/`raw` details.
 - **Liquidity coverage**: the local engine only routes through pools in the
-  configured `PoolIndex` (507 pools in `test-data/pool_index_1.json`) and
+  configured `PoolIndex` (507 pools in `tests/fixtures/pool_index_1.json`) and
   supported protocols; external aggregators see wider liquidity and may include
   RFQ/market-maker liquidity (especially 0x; Kyber V1 routes also advertise RFQ).
 - **Fees/slippage**: quote endpoints are called without integrator fees; slippage
@@ -144,13 +144,13 @@ python3 benchmarks/comparison/scripts/analyze_route_causes.py \
   --comparison benchmarks/comparison/results/comparison_20270101_local.json \
   --local-quotes benchmarks/results/comparison_local_20270101/swap_quotes.json \
   --raw-dir benchmarks/comparison/results/raw_20270101_local \
-  --pool-index test-data/pool_index_1.json \
+  --pool-index tests/fixtures/pool_index_1.json \
   --sync-log benchmarks/results/comparison_local_20270101/run.log \
   --output benchmarks/comparison/results/route_cause_analysis.json
 ```
 
 It parses the best external provider's raw route, resolves every external pool
-against `test-data/pool_index_1.json` (address, V4 poolId prefix, or config/venue
+against `tests/fixtures/pool_index_1.json` (address, V4 poolId prefix, or config/venue
 aliases), weights route branches/flow by share of the order, and classifies each
 flow into: `in_index_path_not_selected`, `in_index_outside_graph` (>3 hops or
 non-bridge intermediate), `pool_missing_supported`, `pool_sync_skipped`, or

@@ -197,7 +197,7 @@ just check                      # cargo check --all-targets
 
 ETHEREUM_RPC_URL=... just verify-eth-routes
 ETHEREUM_RPC_URL=... just generate-verification-routes
-MAINNET_RPC_URL=... just forge-verify-routes
+MAINNET_RPC_URL=... just fork-verify-routes
 ```
 
 The verification binary supports:

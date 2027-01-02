@@ -629,7 +629,10 @@ mod tests {
 
     #[test]
     fn new_propamm_steps_use_propamm_router_and_venue() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/test-data/pool_index_1.json");
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/pool_index_1.json"
+        );
         let index = super::super::pool_index::PoolIndex::load_from_ndjson(
             path,
             super::super::types::AddressNormalizer::new(

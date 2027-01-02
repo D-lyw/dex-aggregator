@@ -38,7 +38,7 @@ const ETHX_ETH_POOL: Address = address!("59ab5a5b5d617e478a2479b0cad80da7e283149
 #[command(name = "verify_ethereum_routes")]
 #[command(about = "Verify Ethereum liquidation-route selection against a real PoolIndex")]
 struct Args {
-    #[arg(long, default_value = "test-data/pool_index_1.json")]
+    #[arg(long, default_value = "tests/fixtures/pool_index_1.json")]
     pool_index_path: PathBuf,
 
     #[arg(long, env = "ETHEREUM_RPC_URL")]

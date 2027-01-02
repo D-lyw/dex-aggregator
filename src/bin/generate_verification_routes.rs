@@ -16,7 +16,7 @@ use std::path::PathBuf;
 use std::str::FromStr;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use tracing::field::{Field, Visit};
 use tracing::{info, Event, Subscriber};
 use tracing_subscriber::layer::{Context as LayerContext, Layer, SubscriberExt};
@@ -51,10 +51,10 @@ const CRVUSD: Address = address!("f939E0A03FB07F59A73314E73794Be0E57ac1b4E");
 #[command(name = "generate_verification_routes")]
 #[command(about = "Generate mainnet-fork executable DEX route vectors")]
 struct Args {
-    #[arg(long, default_value = "test-data/pool_index_1.json")]
+    #[arg(long, default_value = "tests/fixtures/pool_index_1.json")]
     pool_index_path: PathBuf,
 
-    #[arg(long, default_value = "test-data/verification_routes.json")]
+    #[arg(long, default_value = "tests/fixtures/verification_routes.json")]
     output: PathBuf,
 
     #[arg(long, env = "ETHEREUM_RPC_URL")]
@@ -82,6 +82,10 @@ struct Args {
     /// 导出通用 swap 的本地报价 JSON，供外部聚合器对比脚本使用（需同时开启 --swap-bench）
     #[arg(long)]
     swap_quotes: Option<PathBuf>,
+
+    /// 初始化后等待 amms 实时同步（含 Titan pAMM 报价流）预热的秒数
+    #[arg(long, default_value_t = 10)]
+    startup_wait_secs: u64,
 }
 
 /// Captures the latest `dex_aggregator::timing` event for the current case.
@@ -744,13 +748,34 @@ async fn main() -> Result<()> {
             .erased()
     };
 
-    let snapshot_block = provider.get_block_number().await?;
-    info!("snapshot block number: {}", snapshot_block);
+    let start_block = provider.get_block_number().await?;
+    info!("start block number: {}", start_block);
 
     let config = build_config(&args);
     let dex_aggregator = DexAggregator::<Ethereum, _>::from_config(provider.clone(), config)
         .await?
         .context("dex aggregator disabled")?;
+
+    // DexAggregator::from_config 在后台启动实时订阅，PropAMM 池的报价来自
+    // Titan pAMM 流（需要连接并应用首帧快照、且 processed head 推进后才 fresh）。
+    // 显式等待一小段时间再开始计算，避免首个 case 落在 stale quote 窗口。
+    if args.startup_wait_secs > 0 {
+        info!(
+            "waiting {}s for amms realtime subscription (Titan pAMM stream) warm-up...",
+            args.startup_wait_secs
+        );
+        tokio::time::sleep(Duration::from_secs(args.startup_wait_secs)).await;
+        info!("startup warm-up wait finished");
+    }
+
+    // 回放/执行块取计算时的链头，而不是启动时的链头：普通池状态在同步期间被 pin 在
+    // start_block 附近，但 PropAMM(Titan) 报价针对的是计算时的 head(+1)，同步耗时长时
+    // 两者会差出几十个块；按计算时 head 记录，路由才能在对应状态上正常执行。
+    let snapshot_block = provider.get_block_number().await?;
+    info!(
+        "calculation block number: {} (start block: {})",
+        snapshot_block, start_block
+    );
 
     let pool_index = dex_aggregator.pool_index();
     if args.warmup_cache {

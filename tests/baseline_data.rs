@@ -53,7 +53,7 @@ struct JsonSwapStep {
 
 #[test]
 fn ethereum_pool_index_baseline_contains_required_special_protocol_pools() {
-    let path = Path::new("test-data/pool_index_1.json");
+    let path = Path::new("tests/fixtures/pool_index_1.json");
     let pool_index = PoolIndex::load_from_ndjson(
         path.to_str().unwrap(),
         AddressNormalizer::new(WETH, Vec::new()),
@@ -78,7 +78,7 @@ fn ethereum_pool_index_baseline_contains_required_special_protocol_pools() {
 
 #[test]
 fn migrated_aave_route_vector_baseline_is_contract_executable_shape() {
-    let json = std::fs::read_to_string("test-data/aave_verification_routes_baseline.json")
+    let json = std::fs::read_to_string("tests/fixtures/aave_verification_routes_baseline.json")
         .expect("baseline route vectors must exist");
     let vectors: RouteVectorFile =
         serde_json::from_str(&json).expect("baseline route vectors must parse");

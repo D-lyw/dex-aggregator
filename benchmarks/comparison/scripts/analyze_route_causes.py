@@ -20,7 +20,7 @@ Outputs JSON + Markdown. Usage:
     --comparison benchmarks/comparison/results/comparison_20270101_local.json \
     --local-quotes benchmarks/results/comparison_local_20270101/swap_quotes.json \
     --raw-dir benchmarks/comparison/results/raw_20270101_local \
-    --pool-index test-data/pool_index_1.json \
+    --pool-index tests/fixtures/pool_index_1.json \
     --sync-log benchmarks/results/comparison_local_20270101/run.log \
     --output benchmarks/comparison/results/route_cause_analysis.json
 """
@@ -556,7 +556,7 @@ def main():
     ap.add_argument("--comparison", required=True)
     ap.add_argument("--local-quotes", required=True)
     ap.add_argument("--raw-dir", required=True)
-    ap.add_argument("--pool-index", default="test-data/pool_index_1.json")
+    ap.add_argument("--pool-index", default="tests/fixtures/pool_index_1.json")
     ap.add_argument("--sync-log", default=None)
     ap.add_argument("--output", default="benchmarks/comparison/results/route_cause_analysis.json")
     ap.add_argument("--outlier-bps", type=float, default=-2000.0)

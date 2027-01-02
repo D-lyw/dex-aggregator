@@ -43,7 +43,7 @@ flowchart TB
         OUT["AggregatedSwapRoutes<br/>SwapRoute x2"]
     end
 
-    NF["contracts/.env or RPC"]
+    NF[".env or RPC"]
     NDJSON["PoolIndex NDJSON<br/>upstream-generated"]
 
     NDJSON --> PI

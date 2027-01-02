@@ -46,7 +46,7 @@ flowchart LR
 | `config` | optional | JSON string with protocol-specific configuration for PropAMM / Fermi / Stelaxis / Tempest / Kipseli / Goliath / BopAmm / Jolt / TaurusFi pools, or Ekubo config |
 | `created_at_block`, `amp`, `d`, `fee`, `fee_gamma`, `mid_fee`, `out_fee`, `gamma`, `n_coins`, `swap_fee`, `virtual_price`, `admin_fee` | optional | Extra metadata emitted by index generators; ignored by this crate unless parsed for a specific protocol |
 
-Example (`test-data/pool_index_1.json`):
+Example (`tests/fixtures/pool_index_1.json`):
 
 ```json
 {"address":"0xfaa318479b7755b2dbfdd34dc306cb28b420ad12","created_at_block":12376138,"dex_type":"uniswap_v3","factory":"0x1F98431c8aD98523631AE4a59f267346ea31F984","fee_tier":500,"hooks":"0x0000000000000000000000000000000000000000","pool_type":"standard","token0":"0x1f9840a85d5af5bf1d1762f925bdaddc4201f984","token1":"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2","total_liquidity_usd":231055.1552817514}
@@ -127,7 +127,7 @@ For a given `DexAggregatorConfig`, `PoolIndex`, AMM snapshot, and `RouteRequest`
 
 ### 4.1 Solidity interface
 
-From `contracts/src/interfaces/IDexRouter.sol`:
+Minimal interface (also mirrored by the fork harness in `tests/fork_route_execution.rs`):
 
 ```solidity
 interface IDexRouter {
@@ -211,5 +211,5 @@ The caller remains responsible for:
 2. **Pricing inputs**: gas price in wei and token/native USD prices in `RoutePricingContext` / `RoutePricingSnapshot`.
 3. **State freshness**: triggering calculations against a sufficiently fresh `StateSpace` and deciding whether stale state is acceptable.
 4. **Executing routes**: encoding calldata, setting approvals/recipient, handling slippage (this crate sets `minAmountOut = 0`), MEV protection, transaction submission.
-5. **On-chain validation**: ensuring the deployed `DexRouter` protocol ids and `extraData` decoders match the versions encoded here (use `just forge-verify-routes` to validate vectors on a fork).
+5. **On-chain validation**: ensuring the deployed `DexRouter` protocol ids and `extraData` decoders match the versions encoded here (use `just fork-verify-routes` to validate vectors on a fork).
 6. **Aave/Morpho semantics**: very specifically, `incentive_factor` must be a multiplier such as `1.05`; bps/WAD conversions happen in the calling project. Morpho `repaidShares` never enters this crate.

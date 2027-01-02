@@ -9,3 +9,6 @@ benchmarks/comparison/results/*
 !benchmarks/comparison/results/.gitkeep
 
 .DS_Store
+
+# WorkBuddy local workspace
+.workbuddy/

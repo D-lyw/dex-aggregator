@@ -7,9 +7,10 @@
 ```mermaid
 flowchart LR
     UP["Upstream<br/>PoolIndex NDJSON<br/>RPC state"] -->|"schema + active pools"| CORE["dex-aggregator"]
-    CORE -->|"AggregatedSwapRoutes<br/>SwapRoute x2"| DOWN["Downstream<br/>DexRouter / executor"]
+    CORE -->|"AggregatedSwapRoutes<br/>SwapRoute x2 (liquidation)"| DOWN["Downstream<br/>DexRouter / executor"]
+    CORE -->|"SwapResult<br/>SwapRoute x1 (generic swap)"| DOWN
     DOWN -.->|"execution result / failures"| CALLER["Caller"]
-    CALLER -->|"RouteRequest + pricing"| CORE
+    CALLER -->|"RouteRequest / SwapRequest + pricing"| CORE
 ```
 
 | Contract | Owner | Defined here |
@@ -17,7 +18,8 @@ flowchart LR
 | PoolIndex NDJSON schema and semantics | Upstream producer | §2 |
 | Runtime guarantees of `dex-aggregator` | This crate | §3 |
 | `SwapRoute` / `SwapStep` layout, protocol ids, `extraData` | This crate + `DexRouter` ABI | §4 |
-| Caller responsibilities (not provided by this crate) | Caller | §5 |
+| Generic exact-in swap request/result/error contract | This crate | §5 |
+| Caller responsibilities (not provided by this crate) | Caller | §6 |
 
 ## 2. Upstream contract: `PoolIndex` NDJSON
 
@@ -114,13 +116,14 @@ The caller must ensure:
 
 ## 3. Crate guarantees
 
-For a given `DexAggregatorConfig`, `PoolIndex`, AMM snapshot, and `RouteRequest`:
+For a given `DexAggregatorConfig`, `PoolIndex`, AMM snapshot, and request (`RouteRequest` or `SwapRequest`):
 
 - Path discovery is deterministic (same pool ordering and de-duplication order).
-- All path simulations, split calculations, and downgrade searches use the local AMM snapshot; no external price or RPC calls occur inside `calculate_routes`.
+- All path simulations, split calculations, and downgrade searches use the local AMM snapshot; no external price or RPC calls occur inside `calculate_routes` or `calculate_swap`.
 - `result.routes.input_to_output.simulated_amount_out` equals the `input_to_output` Step 1 output recorded by the final `Full` calculation.
 - If `downgrade_info.is_downgraded == true`, `downgrade_info.new_input_amount` / `new_target_output_amount` are the scaled request amounts used to build the returned routes.
 - On `Err(InsufficientOutput)`, the error carries `max_output`, `expected`, `token_in`, `token_out`, and `amount_in` for diagnostics and optional caller-side fallback.
+- Generic swap guarantees: on `Ok(SwapResult)`, `amount_out >= min_output_amount`, `route.min_amount_out == min_output_amount`, `route.recipient == recipient`, and `route.deadline == deadline`; the input is never rescaled (no downgrade). For a same-asset swap, `route.steps` is empty, `amount_out == input_amount`, and `estimated_gas == 0`.
 - Route results are heuristics (see `design-decisions.md`), not proven global optima.
 
 ## 4. `SwapRoute` / `DexRouter` ABI
@@ -198,18 +201,67 @@ Ids not listed above are unused. This mapping must stay synchronized with the de
 - **First hop of every other split**: `amountIn = allocation.amount_in`.
 - **All subsequent hops** in a split: `amountIn = 0` — the router forwards the previous hop's output.
 - `split_count` records how many split allocations produced the route (0 for an empty route).
-- `minAmountOut = 0`; the liquidation contract is expected to enforce repayment constraints.
-- `recipient` and `deadline` are set from the request / build time (`deadline = now + 900s`).
+- `minAmountOut`: `0` for the liquidation entry (`SwapRouteBuilder::build`; the liquidation contract enforces repayment constraints separately); the caller's `min_output_amount` for the generic swap entry (`build_with_min_out`).
+- `recipient` / `deadline`: set from the request or build time. Liquidation uses the request `recipient` and `deadline = now + 900s`; generic swap forwards the caller's `recipient` and `deadline` (Unix seconds).
 
-A route with no steps is returned as an empty `SwapRoute` (`SwapRoute::empty()`), with zero values and default recipient/deadline.
+A route with no steps is returned as an empty `SwapRoute` (`SwapRoute::empty()`), with zero values and default recipient/deadline; for a same-asset generic swap the empty route still carries the caller's `min_amount_out`, `recipient`, and `deadline`.
 
-## 5. Caller responsibilities (not provided by this crate)
+## 5. Generic swap contract
+
+The generic entry (`SwapCalculator`) shares the `SwapRoute` ABI in §4 and adds the following request/result surface.
+
+### 5.1 Request types
+
+```rust
+pub struct SwapRequest {
+    pub input_asset: Address,
+    pub output_asset: Address,
+    pub input_amount: U256,
+    pub min_output_amount: U256,
+    pub recipient: Address,
+    pub deadline: u64,          // Unix seconds, written to SwapRoute.deadline
+    pub use_split: Option<bool>, // None = input USD value >= split_routing_threshold_usd
+}
+
+pub struct SwapCalculationRequest {
+    pub swap: SwapRequest,
+    pub pricing: RoutePricingContext,
+}
+
+pub struct SwapBatchRequest {
+    pub swaps: Vec<SwapRequest>,
+    pub pricing: Arc<RoutePricingSnapshot>,
+}
+```
+
+### 5.2 Result type
+
+```rust
+pub struct SwapResult {
+    pub route: SwapRoute,        // single route, min_amount_out / recipient / deadline populated
+    pub amount_out: U256,        // simulated output of the route
+    pub estimated_gas: u64,      // sum of split gas estimates (0 for same-asset)
+}
+```
+
+### 5.3 Behavior and errors
+
+- **Success**: simulated output must cover `min_output_amount`; the routed input is always `input_amount`.
+- **`RouteError::InsufficientOutput`**: returned when simulated output (or `input_amount` for a same-asset swap) is below `min_output_amount`; fields `max_output`, `expected`, `token_in`, `token_out`, `amount_in`. There is no downgrade/re-scale pass.
+- **No usable path**: returns an untyped `anyhow` error (`No valid path found from <token_in> to <token_out>`), not `RouteError::NoRouteFound` (which is specific to `replay_cached_routes`).
+- **Same-asset**: returns an empty-step `SwapRoute` with `amount_out = input_amount`, `estimated_gas = 0`; still fails with `InsufficientOutput` if `input_amount < min_output_amount`.
+- **Split**: enabled explicitly via `use_split: Some(bool)`, or by default when the input USD value (using `input_token_price_usd`) is >= `split_routing_threshold_usd`; split allocation follows §4.4 step layout and the same 10 bps tolerance ranking.
+- **Batch**: `batch_calculate_swaps` builds one snapshot over the union of all non-same-asset pairs, shares one `RoutePricingSnapshot`, runs in parallel, and returns `Vec<anyhow::Result<SwapResult>>` with one item per request in request order. Missing token price in the pricing snapshot falls back to `1.0`.
+- **Timing**: each call emits one `dex_aggregator::timing` event with `kind=swap` (`batch=true` for batch items).
+- **Not provided**: slippage protection, deadline enforcement, and route simulation against fresh state; `minAmountOut` / `deadline` are forwarded for the caller's executor to enforce.
+
+## 6. Caller responsibilities (not provided by this crate)
 
 The caller remains responsible for:
 
-1. **Liquidation mapping**: `input_asset` = collateral sold, `output_asset` = debt asset required, `input_amount` = collateral amount to swap, `target_output_amount` = debt amount to cover, `incentive_factor` = liquidation bonus as a multiplier (for example `1.05`, not bps or raw WAD).
+1. **Liquidation mapping**: `input_asset` = collateral sold, `output_asset` = debt asset required, `input_amount` = collateral amount to swap, `target_output_amount` = debt amount to cover, `incentive_factor` = liquidation bonus as a multiplier (for example `1.05`, not bps or raw WAD). For generic swaps, `input_amount` is the exact amount to sell and `min_output_amount` is the minimum acceptable output.
 2. **Pricing inputs**: gas price in wei and token/native USD prices in `RoutePricingContext` / `RoutePricingSnapshot`.
 3. **State freshness**: triggering calculations against a sufficiently fresh `StateSpace` and deciding whether stale state is acceptable.
-4. **Executing routes**: encoding calldata, setting approvals/recipient, handling slippage (this crate sets `minAmountOut = 0`), MEV protection, transaction submission.
+4. **Executing routes**: encoding calldata, setting approvals/recipient, handling slippage (liquidation routes carry `minAmountOut = 0` and are enforced by the liquidation contract; generic swap forwards the caller's `min_output_amount` into `minAmountOut` and the executor must enforce it, along with `deadline`), MEV protection, transaction submission.
 5. **On-chain validation**: ensuring the deployed `DexRouter` protocol ids and `extraData` decoders match the versions encoded here (use `just fork-verify-routes` to validate vectors on a fork).
 6. **Aave/Morpho semantics**: very specifically, `incentive_factor` must be a multiplier such as `1.05`; bps/WAD conversions happen in the calling project. Morpho `repaidShares` never enters this crate.

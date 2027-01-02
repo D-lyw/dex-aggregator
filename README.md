@@ -1,10 +1,10 @@
 # dex-aggregator
 
-Reusable local DEX route aggregator for liquidation systems.
+Reusable local DEX route aggregator with two entry points over one shared routing core: liquidation route pairs (`RouteCalculator`) and generic exact-in swaps (`SwapCalculator`).
 
 `dex-aggregator` computes executable swap routes against locally synchronized AMM state. It is protocol-neutral at the API boundary and keeps a single responsibility:
 
-> **The calling system owns liquidation semantics. This crate owns DEX route discovery, simulation, optimization, and `SwapRoute` construction.**
+> **The calling system owns liquidation / swap semantics. This crate owns DEX route discovery, simulation, optimization, and `SwapRoute` construction.**
 
 ## Architecture at a glance
 
@@ -13,11 +13,14 @@ flowchart LR
     subgraph Upstream["Upstream - owned by the calling system"]
         PI["PoolIndex NDJSON<br/>static topology and metadata"]
         RPC["Ethereum RPC<br/>live AMM state"]
-        REQ["RouteRequest + pricing<br/>input, output, amounts, incentive"]
+        LIQREQ["RouteRequest + pricing<br/>liquidation: input, output, target, incentive"]
+        SWAPREQ["SwapRequest + pricing<br/>generic: input, output, min-out, deadline"]
     end
 
     subgraph Core["dex-aggregator"]
-        AGG["DexAggregator<br/>state sync + orchestration"]
+        AGG["DexAggregator<br/>state sync + snapshots"]
+        LIQENTRY["RouteCalculator<br/>liquidation entry"]
+        SWAPENTRY["SwapCalculator<br/>generic exact-in entry"]
         TOPO["TopologyCache<br/>path discovery cache"]
         FIND["DirectPoolFinder<br/>1-hop / 2-hop / 3-hop"]
         EVAL["evaluate_paths<br/>probes + full simulation"]
@@ -32,21 +35,32 @@ flowchart LR
 
     PI --> AGG
     RPC --> AGG
-    REQ --> AGG
-    AGG --> TOPO
+    LIQREQ --> LIQENTRY
+    SWAPREQ --> SWAPENTRY
+    AGG --> LIQENTRY
+    AGG --> SWAPENTRY
+    LIQENTRY --> TOPO
+    SWAPENTRY --> TOPO
     TOPO --> FIND
     FIND --> EVAL
     EVAL --> SPLIT
     EVAL --> SEARCH
     SPLIT --> SEARCH
     SEARCH --> BUILD
+    SWAPENTRY --> BUILD
     BUILD --> ROUTER
 ```
 
-The crate produces two swap routes per liquidation request:
+Both entries share discovery, evaluation, split optimization, and the 10 bps tolerance ranking. They differ in orchestration:
 
-- `input_to_output`: the route that converts the supplied collateral asset into the required debt asset.
-- `profit_to_native`: the route that converts the surplus output asset into the wrapped native token.
+- **Liquidation (`RouteCalculator`)** produces a route pair per request:
+  - `input_to_output`: converts the supplied collateral asset into the required debt asset.
+  - `profit_to_native`: converts the surplus output asset into the wrapped native token.
+  - If the initial `Full` calculation cannot cover `target_output_amount`, it runs a bounded binary downgrade search; otherwise it runs a ternary profit search when the margin is too thin.
+- **Generic swap (`SwapCalculator`)** produces one exact-in route:
+  - a single `Full` calculation with no target ladder, downgrade search, ternary search, or `profit_to_native` leg;
+  - optional split controlled by `use_split` or the input USD value against `split_routing_threshold_usd`;
+  - validates the simulated output against the caller's `min_output_amount` and fails with `RouteError::InsufficientOutput` instead of rescaling.
 
 ## What this crate does
 
@@ -57,7 +71,7 @@ The crate produces two swap routes per liquidation request:
 - Optimizes split allocations across multiple paths using shared-pool marginal pricing.
 - Handles insufficient-output cases with a bounded binary downgrade search and low-margin cases with a ternary profit search.
 - Encodes the result as a Solidity `DexRouter.SwapRoute`-compatible structure, including protocol-specific `extraData`.
-- Provides a generic exact-in swap entry (`SwapCalculator::calculate_swap`) alongside the liquidation-oriented `RouteCalculator`.
+- Provides a generic exact-in swap entry (`SwapCalculator::calculate_swap` / `batch_calculate_swaps`) alongside the liquidation-oriented `RouteCalculator`: pair-scoped snapshot, single `Full` calculation, optional split (`use_split` or input USD threshold), `min_output_amount` validation (`RouteError::InsufficientOutput`), same-asset empty route, and `SwapRoute` built with caller-supplied `recipient`, `deadline`, and `minAmountOut`.
 - Emits structured per-request timing events on the `dex_aggregator::timing` target without changing routing results.
 
 ## What this crate does not do
@@ -74,8 +88,8 @@ See [`docs/contracts.md`](docs/contracts.md) for the exact upstream/downstream c
 
 | Document | What it covers |
 |---|---|
-| [docs/design.md](docs/design.md) | Core architecture, state model, caches, request lifecycle, public API |
-| [docs/route-pipeline.md](docs/route-pipeline.md) | Path discovery, evaluation, split optimization, liquidation orchestration, binary/ternary search |
+| [docs/design.md](docs/design.md) | Core architecture, state model, caches, request lifecycles (liquidation + generic swap), public API |
+| [docs/route-pipeline.md](docs/route-pipeline.md) | Shared pipeline (path discovery, evaluation, split optimization), liquidation orchestration with binary/ternary search, generic swap entry |
 | [docs/contracts.md](docs/contracts.md) | PoolIndex NDJSON schema, upstream responsibilities, `SwapRoute` / `DexRouter` contract, protocol ids and `extraData` |
 | [docs/design-decisions.md](docs/design-decisions.md) | Design invariants, approximations, performance baseline, known limitations and future work |
 | [docs/route-validation.md](docs/route-validation.md) | Offline baselines, live RPC route checks, route vector generation, fork execution |
@@ -151,7 +165,15 @@ let amount_out = result.amount_out;    // simulated output
 let gas = result.estimated_gas;
 ```
 
-`batch_calculate_swaps` shares one state snapshot and one pricing snapshot across swap requests.
+Behavior of the generic entry:
+
+- Same-asset `input_asset == output_asset`: no pool is touched; returns an empty-step `SwapRoute` with `amount_out = input_amount` and `estimated_gas = 0` (still checked against `min_output_amount`).
+- Simulated output below `min_output_amount`: returns `RouteError::InsufficientOutput` (`max_output`, `expected`, `token_in`, `token_out`, `amount_in`) instead of downscaling the input.
+- No usable candidate path: returns an error (`No valid path found from <token_in> to <token_out>`); there is no typed `RouteError` for this case.
+- `use_split: None` splits only when the input USD value (from `input_token_price_usd`) is at least `split_routing_threshold_usd`.
+- `recipient`, `deadline`, and `min_output_amount` are written into the returned `SwapRoute`; this crate does not enforce slippage or deadlines on-chain.
+
+`batch_calculate_swaps` takes `SwapBatchRequest { swaps, pricing: Arc<RoutePricingSnapshot> }`, builds one AMM snapshot covering all non-same-asset pairs, runs requests in parallel on Rayon, and returns one `Result<SwapResult>` per swap in request order.
 
 ## Configuration
 
@@ -175,7 +197,7 @@ Pricing is passed per request (`RoutePricingContext`) or per batch (`RoutePricin
 
 ## Output model
 
-`RouteOptimizationResult` contains:
+Liquidation (`RouteOptimizationResult`) contains:
 
 - `routes: AggregatedSwapRoutes`
   - `input_to_output`: `SwapRoute`
@@ -188,6 +210,12 @@ Pricing is passed per request (`RoutePricingContext`) or per batch (`RoutePricin
   - `new_input_amount`
   - `new_target_output_amount`
   - `new_target_output_usd`
+
+Generic swap (`SwapResult`) contains:
+
+- `route`: single `SwapRoute` (`steps`, `min_amount_out`, `recipient`, `deadline`, `split_count`)
+- `amount_out`: simulated output of the route
+- `estimated_gas`: sum of split gas estimates (`0` for a same-asset empty route)
 
 ## Validation and benchmarks
 

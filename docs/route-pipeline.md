@@ -1,8 +1,8 @@
 # Route Calculation Pipeline
 
-This document walks through what happens inside one `calculate_routes` call, from the initial state snapshot to the final `SwapRoute` pair. The public request/response contract is in [`contracts.md`](contracts.md); architectural context is in [`design.md`](design.md).
+This document walks through the routing pipeline shared by both public entries — the liquidation `RouteCalculator` and the generic exact-in `SwapCalculator`. The shared core is **§2–§4** (discovery, evaluation, split optimization); **§5–§7** cover the liquidation orchestration (two-step computation, compute modes, binary/ternary search); **§8** covers the generic swap orchestration, which runs the shared core once with the `Full` mode and skips all liquidation-only phases. §9 covers `SwapRoute` construction for both entries and §10 covers timing instrumentation. The public request/response contract is in [`contracts.md`](contracts.md); architectural context is in [`design.md`](design.md).
 
-## 1. End-to-end flow
+## 1. End-to-end flow (liquidation entry)
 
 ```mermaid
 flowchart TD
@@ -21,7 +21,9 @@ flowchart TD
     H --> J["RouteOptimizationResult"]
 ```
 
-Path discovery, evaluation, and split optimization are shared between the initial call, the final Full recomputation, and each binary/ternary search probe. They are described first.
+The generic swap entry (`calculate_swap`) does not use the two-step liquidation computation or the downgrade/profit searches. After the pair snapshot it calls the same shared core once in `Full` mode (`discover_paths` → `evaluate_paths` → 3-hop fallback → split → 10 bps tolerance), checks `min_output_amount`, and builds a single `SwapRoute`; see §8.
+
+Path discovery, evaluation, and split optimization are shared between the initial call, the final Full recomputation, and each binary/ternary search probe (and they are also the core of the generic swap entry). They are described first.
 
 ## 2. Path discovery: `discover_paths`
 
@@ -314,25 +316,43 @@ Search space is `[target / 100, target]` of the current (possibly already downgr
 
 ## 8. Generic swap orchestration (`SwapCalculator`)
 
-`SwapCalculator::calculate_swap` is a second, liquidation-free entry point sharing the same discovery, evaluation, split, and tolerance core:
+`SwapCalculator::calculate_swap` is the liquidation-free entry point. It shares the same discovery (§2), evaluation (§3), split (§4), 3-hop fallback, and 10 bps tolerance core, but runs it exactly once in `Full` mode:
 
 ```mermaid
 flowchart LR
-    REQ["calculate_swap(SwapRequest + pricing)"] --> SNAP["Snapshot state for<br/>(input_asset, output_asset)"]
-    SNAP --> ROUTE["compute_route_for_swap<br/>Full mode: discover -> evaluate -> need_3hop -> split -> tolerance"]
+    REQ["calculate_swap(SwapRequest + pricing)"] --> SAME{"input_asset == output_asset?"}
+    SAME -->|yes| EMPTY["Check min_output_amount<br/>empty-step SwapRoute<br/>amount_out = input_amount, gas 0"]
+    SAME -->|no| SNAP["Snapshot state for<br/>(input_asset, output_asset)"]
+    SNAP --> ROUTE["compute_route_for_swap<br/>Full mode: discover -> evaluate -> need_3hop -> split -> 10 bps tolerance"]
     ROUTE --> CHECK{"total_amount_out >=<br/>min_output_amount ?"}
     CHECK -->|yes| BUILD["SwapRouteBuilder.build_with_min_out<br/>recipient / deadline / min_output_amount"]
     CHECK -->|no| ERR["RouteError::InsufficientOutput"]
     BUILD --> RES["SwapResult { route, amount_out, estimated_gas }"]
 ```
 
-Differences from the liquidation entry:
+### 8.1 Request, snapshot, and split decision
+
+- `SwapRequest` fields: `input_asset`, `output_asset`, `input_amount`, `min_output_amount`, `recipient`, `deadline` (Unix seconds), `use_split: Option<bool>`.
+- The snapshot covers only `(input_asset, output_asset)` and the pools discovered for that pair (with 3-hop enabled); same-asset swaps skip the snapshot entirely.
+- `use_split` default: when `None`, split is enabled iff `input_amount`'s USD value (using `input_token_price_usd`) is at least `split_routing_threshold_usd` (default 200k USD). `Some(true)` / `Some(false)` forces the decision.
+- `compute_route_for_swap` passes `min_output_amount` as the `target_output_amount` argument of `compute_route_cached` in `Full` mode. In `Full` mode that target only gates the conditional 3-hop fallback (`best_output < target`); it never triggers rescaling/downgrade and the split optimizer does not read it. The 10 bps tolerance ranking still applies to path selection, and the final `total_amount_out` is checked against `min_output_amount` after that check.
+- Gas cost is converted into output-token units with the same `gas_price * native_price / output_price` formula used by liquidation Stage 1 (zero if `output_token_price_usd` is not a finite positive value).
+
+### 8.2 Success, errors, and batch behavior
+
+- **Success**: returns `SwapResult { route, amount_out, estimated_gas }`; `amount_out` is the simulated output (`SplitResult::total_amount_out`), `estimated_gas` is the sum of split gas estimates, and `route.min_amount_out == min_output_amount`, `route.recipient == recipient`, `route.deadline == U256(deadline)`.
+- **`min_output_amount` not met**: returns `RouteError::InsufficientOutput { max_output, expected, token_in, token_out, amount_in }`. The input is never rescaled and there is no retry pass.
+- **No path**: returns an `anyhow` error (`No valid path found from <token_in> to <token_out>`) when discovery yields no usable candidate; it is not wrapped as a `RouteError`.
+- **Same-asset**: returns an empty-step `SwapRoute` (with `min_amount_out`, `recipient`, `deadline` set), `amount_out = input_amount`, `estimated_gas = 0`; fails with `InsufficientOutput` if `input_amount < min_output_amount`.
+- **Batch**: `batch_calculate_swaps(SwapBatchRequest { swaps, pricing: Arc<RoutePricingSnapshot> })` builds one snapshot covering the union of all non-same-asset pairs, evaluates swaps in parallel with Rayon using per-swap prices from the pricing snapshot (missing token price falls back to `1.0`), and returns one `Result<SwapResult>` per swap in request order. Each item emits its own `kind=swap, batch=true` timing event.
+
+### 8.3 Differences from the liquidation entry
 
 | Aspect | Liquidation `calculate_routes` | Generic `calculate_swap` |
 |---|---|---|
-| Snapshot pairs | `(input, output)` and `(output, wrapped_native)` | `(input, output)` only |
+| Snapshot pairs | `(input, output)` and `(output, wrapped_native)` | `(input, output)` only (none for same-asset) |
 | Route pipeline | Full / FeasibilityOnly / FastFeasibility modes | one `Full` route calculation |
-| Target semantics | `target_output_amount` triggers `InsufficientOutput` → binary downgrade search | `min_output_amount` is a minimum-out threshold only; no downgrade |
+| Target semantics | `target_output_amount` triggers `InsufficientOutput` → binary downgrade search | `min_output_amount` is a minimum-out threshold only; no downgrade, failure returns `InsufficientOutput` |
 | Profit search | ternary search when net margin is below threshold | none (`incentive_factor` not used) |
 | Second leg | `profit_to_native` (surplus → wrapped native) | none |
 | Split trigger | USD value of target / surplus / mid target >= threshold | `use_split` override, or input amount USD value >= threshold |
@@ -341,18 +361,20 @@ Differences from the liquidation entry:
 | Same-asset input/output | `SplitResult::identity` inside Step 1 | empty-step `SwapRoute`, `amount_out = input_amount`, gas 0 |
 | Result | `AggregatedSwapRoutes` + downgrade info | single `SwapRoute` + simulated output + gas |
 
-`calculate_swap` still records the same `RouteTimingStats` and emits the per-call `route_timing ... kind=swap` tracing event; there is no separate `calculate_swap_with_timing` method.
+`calculate_swap` still records the same `RouteTimingStats` and emits the per-call `route_timing ... kind=swap` tracing event; there is no separate `calculate_swap_with_timing` method. Binary/ternary counters stay zero, and the split phase cost is the only search cost besides discovery/evaluation.
 
 ## 9. Building `SwapRoute`
 
-`build_swap_routes` converts the two `SplitResult`s:
+The shared builder turns one `SplitResult` into one `SwapRoute`. For the liquidation entry, `build_swap_routes` converts the two `SplitResult`s:
 
 - `input_to_output`: built from the Step 1 result.
 - `profit_to_native`: built from the Step 2 result.
 - Gas estimates are summed per route and combined; `estimated_output` is the wrapped-native profit; `simulated_amount_out` is `input_to_output.total_amount_out`.
 - Deadline is `now + 900` seconds at the time of the result build.
 
-`SwapRouteBuilder::build`:
+For the generic swap entry, `build_swap_route` converts its single `SplitResult` with `SwapRouteBuilder::build_with_min_out`, using the caller's `recipient`, `deadline`, and `min_output_amount`; the same step layout rules below apply (including the same-asset empty route).
+
+`SwapRouteBuilder::build` / `build_with_min_out`:
 
 1. Sorts splits by `amount_in` ascending.
 2. For each split, emits one `SwapStep` per hop.
@@ -360,8 +382,8 @@ Differences from the liquidation entry:
 4. `pool` is the protocol's execution pool address (`execution_pool_address()`, which differs from the state-space key for virtual sub-pool protocols such as Fermi).
 5. Native token placeholders are mapped to `wrapped_native` in `token_in` / `token_out`.
 6. `extraData` is protocol-specific (see [`contracts.md`](contracts.md#4-swaproute--dexrouter-abi)).
-7. `min_amount_out = 0` for the liquidation entry (`build`); the generic swap entry uses `build_with_min_out` with the caller's `min_output_amount`.
-8. `minAmountOut = 0`; liquidation contracts enforce repayment checks separately.
+7. `min_amount_out`: `build` (liquidation) sets `0` and liquidation contracts enforce repayment checks separately; `build_with_min_out` (generic swap) writes the caller's `min_output_amount`.
+8. `recipient` / `deadline`: liquidation uses the request recipient and `now + 900s`; generic swap forwards the caller's `recipient` and `deadline` (Unix seconds).
 
 ## 10. Timing instrumentation
 
@@ -371,3 +393,5 @@ Every calculation can be profiled with `RouteTimingStats` (see [`design.md`](des
 - counters: path simulations and hops, discovery calls / 3-hop calls / topology hits & misses, evaluation calls / candidates / probe & full simulations / 3-hop fallbacks, split calls / rounds / candidates / marginal evaluations / simulate counts, binary rounds & points, ternary rounds & points, and mode call counts.
 
 Timers are inclusive per phase and may overlap (for example `binary` contains `evaluate` and `split` work); the topology cache makes `discover` near zero on repeated pairs.
+
+Both entries emit one structured `route_timing` event per call through `RouteTimingSnapshot::emit_log(kind, ok, batch)` (`kind = liquidation | swap`, `batch` distinguishes per-request from batch items); generic swap events naturally show zero binary/ternary phases and no Step 2 work.
